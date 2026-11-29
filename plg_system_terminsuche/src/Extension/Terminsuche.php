@@ -1162,15 +1162,18 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
             'en' => 'Find dates, vote and run surveys. Free, no sign-up, no tracking, end-to-end encrypted. Server in Switzerland.',
         ][$lang];
         $base = rtrim(Uri::root(), '/') . '/media/com_terminsuche/images/';
+        // Seit 2.15.19 – BACKWARD COMPATIBILITY: nur ein Cache-Parameter an den Bildadressen (Dateinamen unverändert). Browser und soziale Netze
+        // laden Favicon und Vorschaubild dadurch nach einem Designwechsel neu. Bei neuen Bildern die Zahl erhöhen.
+        $iv   = '?v=2138';
         $e    = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         // Standard-Symbole von Joomla entfernen
         $head = preg_replace('~<link\b[^>]*(?:joomla-favicon|/favicon\.ico|rel="mask-icon")[^>]*>\s*~i', '', $head) ?? $head;
 
-        $tags = '<link href="' . $e($base . 'favicon.svg') . '" rel="icon" type="image/svg+xml">' . "\n"
-            . '<link href="' . $e($base . 'favicon.ico') . '" rel="alternate icon" sizes="48x48">' . "\n"
-            . '<link href="' . $e($base . 'apple-touch-icon.png') . '" rel="apple-touch-icon" sizes="180x180">' . "\n"
-            . '<link href="' . $e($base . 'icon-192.png') . '" rel="icon" type="image/png" sizes="192x192">' . "\n";
+        $tags = '<link href="' . $e($base . 'favicon.svg' . $iv) . '" rel="icon" type="image/svg+xml">' . "\n"
+            . '<link href="' . $e($base . 'favicon.ico' . $iv) . '" rel="alternate icon" sizes="48x48">' . "\n"
+            . '<link href="' . $e($base . 'apple-touch-icon.png' . $iv) . '" rel="apple-touch-icon" sizes="180x180">' . "\n"
+            . '<link href="' . $e($base . 'icon-192.png' . $iv) . '" rel="icon" type="image/png" sizes="192x192">' . "\n";
 
         if (stripos($head, 'property="og:image"') === false) {
             $title = '';
@@ -1184,12 +1187,12 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
                 . '<meta property="og:locale" content="' . $e($loc) . '">' . "\n"
                 . '<meta property="og:title" content="' . $e($title) . '">' . "\n"
                 . ($desc !== '' ? '<meta property="og:description" content="' . $e($desc) . '">' . "\n" : '')
-                . '<meta property="og:image" content="' . $e($base . $img) . '">' . "\n"
+                . '<meta property="og:image" content="' . $e($base . $img . $iv) . '">' . "\n"
                 . '<meta property="og:image:width" content="1200">' . "\n"
                 . '<meta property="og:image:height" content="630">' . "\n"
                 . '<meta property="og:image:alt" content="terminsuche.ch">' . "\n"
                 . '<meta name="twitter:card" content="summary_large_image">' . "\n"
-                . '<meta name="twitter:image" content="' . $e($base . $img) . '">' . "\n";
+                . '<meta name="twitter:image" content="' . $e($base . $img . $iv) . '">' . "\n";
         }
         // Seit 2.50.3: Kanonische Adresse (zuerst nur Preisseiten, seit 2.8.3 alle bekannten Seiten). Joomla gab den über das Dokument gesetzten Link nicht aus (live geprüft).
         $pk = class_exists(Lang::class) ? Lang::key() : null;

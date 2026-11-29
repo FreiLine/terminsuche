@@ -181,7 +181,7 @@ class Monitor
             . "\n\nWas du tun kannst:\n- Im Backend (Komponente terminsuche → Dashboard) abgelaufene Umfragen löschen («Bereinigen»).\n- Aufbewahrungsdauer prüfen oder Hosting-Kontingent erhöhen.\n- Komponenten-Option «Speichergrenze Umfragedaten» nur bewusst anheben: Sie schützt den Server vor Überlauf.\n"
             . ($this->cfg['dashUrl'] ? "\nDashboard: " . $this->cfg['dashUrl'] . "\n" : '')
             . "\nMails gibt es nur bei Verschlechterung oder als Erinnerung (Warnung alle 7 Tage, kritisch täglich).\n";
-        return MailHtml::send($this->mailer, $to, $subject, $body, 'de');
+        return MailHtml::send($this->mailer, $to, $subject, $body, 'de', 'monitor');
     }
 
     /** Konfiguration aus den Komponenten-Optionen (Registry-ähnliches Objekt mit get()). */

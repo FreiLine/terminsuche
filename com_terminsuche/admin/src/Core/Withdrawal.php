@@ -369,7 +369,7 @@ final class Withdrawal
             [$subj, $body] = self::MAIL[$lang][$kind];
             $reason = $kind === 'rejected' && trim($detail) !== '' ? trim($detail) . "\n\n" : '';
             $rep = ['{n}' => (string) $o['number'], '{name}' => (string) (LicenseService::customerName($b) ?: $to), '{amount}' => self::chf((int) $o['amount']), '{plan}' => $plan, '{reason}' => $reason];
-            $mailed = MailHtml::send($this->mailer, $to, strtr($subj, $rep), strtr($body, $rep), $lang);
+            $mailed = MailHtml::send($this->mailer, $to, strtr($subj, $rep), strtr($body, $rep), $lang, 'wd_' . $kind);
         }
         if (!$toOperator || !$this->mailer) return $mailed;
         $head = ['ok' => 'ERLEDIGT – automatisch zurückerstattet (zur Kenntnis; Rückerstattung im Payrexx-Dashboard kurz prüfen)',
@@ -406,7 +406,7 @@ final class Withdrawal
         $L[] = 'Kundenmail: ' . ($mailed ? 'versendet.' : 'NICHT versendet – bitte Kunden selbst informieren.');
         $base = rtrim((string) ($this->o['baseUrl'] ?? ''), '/');
         if ($base !== '') $L[] = 'Backend: ' . $base . '/administrator/index.php?option=com_terminsuche&view=orders&filter=withdrawals';
-        MailHtml::sendPriority($this->mailer, $this->operator(), $subjOp, implode("\n", $L));
+        MailHtml::sendPriority($this->mailer, $this->operator(), $subjOp, implode("\n", $L), 'op_' . $kind);
         return $mailed;
     }
 }

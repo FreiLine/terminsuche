@@ -345,7 +345,7 @@ final class LicenseService
         if ($mail && $this->mailer && $to !== '') {
             $subject = trim(preg_replace('/[\r\n]+/', ' ', $subject) ?? ''); $body = trim(str_replace("\r", '', $body));
             if ($subject === '' || $body === '') [$subject, $body] = $this->clubMailDraft($o, 'clubno');
-            $mailed = $this->deliver($to, mb_substr($subject, 0, 200), mb_substr($body, 0, 4000), (string) $o['lang']);
+            $mailed = $this->deliver($to, mb_substr($subject, 0, 200), mb_substr($body, 0, 4000), (string) $o['lang'], 'clubno');
         }
         return ['ok' => true, 'code' => 'rejected', 'released' => $released, 'charged' => $charged, 'mailed' => $mailed];
     }
@@ -365,7 +365,7 @@ final class LicenseService
             $this->log((int) $r['license_seq'], (int) $r['seq'], 'club_expired', 'system', ['number' => $r['number'], 'released' => $released]);
             [$subj, $body] = $this->clubMailDraft($r, 'clubexp');
             $to = (string) ($r['billing']['email'] ?? '');
-            if ($this->mailer && $to !== '') $this->deliver($to, $subj, $body, (string) $r['lang']);
+            if ($this->mailer && $to !== '') $this->deliver($to, $subj, $body, (string) $r['lang'], 'clubexp');
             $this->notify('Vereinsbestellung ' . $r['number'] . ' ist verfallen (nicht rechtzeitig entschieden)' . ($released === false ? '; Reservation bitte im Payrexx-Dashboard prüfen/freigeben.' : '.'));
             $n++;
         }
@@ -515,7 +515,7 @@ final class LicenseService
             [$subj, $body] = LicenseTexts::mail((string) $row['lang'], 'admincode');
             $rep = ['{name}' => (string) (self::customerName($b) ?: $to), '{plan}' => LicenseTexts::planName((string) $row['lang'], (string) $row['plan'], (string) $row['period'], !empty($b['manual'])),
                 '{admin}' => self::formatAdmin($code), '{contact}' => (string) (($this->o['contactMail'] ?? '') ?: 'kontakt@terminsuche.ch')];
-            $mailed = $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $row['lang']);
+            $mailed = $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $row['lang'], 'admincode');
         }
         if ($mustMail && !$mailed) return ['admin' => '', 'mailed' => false, 'stored' => false];
         $stored = $this->storeAdmin($licSeq, $code);
@@ -1147,7 +1147,7 @@ final class LicenseService
             $rep = ['{name}' => (string) (self::customerName(['name' => $in['name'], 'company' => $in['company']]) ?: $to), '{plan}' => LicenseTexts::planName($lang, $in['plan'], 'year', true), '{key}' => self::formatKey($key),
                 '{until}' => self::isUnlimited($until) ? LicenseTexts::unlimited($lang) : self::d($until)];
             $body = $admin !== '' ? LicenseTexts::withAdmin($lang, $body) : $body;
-            $mailed = $this->deliver($to, strtr($subj, $rep), strtr($body, $rep + ['{admin}' => $admin !== '' ? self::formatAdmin($admin) : '']), $lang);
+            $mailed = $this->deliver($to, strtr($subj, $rep), strtr($body, $rep + ['{admin}' => $admin !== '' ? self::formatAdmin($admin) : '']), $lang, 'issued');
         }
         return ['seq' => $seq, 'key' => $key, 'admin' => $admin, 'mailed' => $mailed];
     }
@@ -1229,7 +1229,7 @@ final class LicenseService
         if ($mail && $this->mailer && $to !== '') {
             [$subj, $body] = LicenseTexts::mail((string) $row['lang'], 'reissue');
             $rep = ['{name}' => (string) (self::customerName($b) ?: $to), '{plan}' => LicenseTexts::planName((string) $row['lang'], (string) $row['plan'], (string) $row['period']), '{key}' => self::formatKey($key)];
-            $mailed = $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $row['lang']);
+            $mailed = $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $row['lang'], 'reissue');
         }
         return ['key' => $key, 'mailed' => $mailed];
     }
@@ -1318,7 +1318,7 @@ final class LicenseService
             '{admin}' => $admin !== null && $admin !== '' ? self::formatAdmin($admin) : '',
         ];
         $to = (string) ($b['email'] ?? '');
-        $sent = $this->mailer && $to !== '' && $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $order['lang']);
+        $sent = $this->mailer && $to !== '' && $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $order['lang'], $kind);
         $this->db->exec('UPDATE ' . $this->db->t('orders') . ' SET mail_sent = ? WHERE seq = ?', [$sent ? 1 : 0, $order['seq']]);
     }
 
@@ -1329,18 +1329,18 @@ final class LicenseService
         [$subj, $body] = LicenseTexts::mail((string) $order['lang'], $kind);
         if ($admin !== null && $admin !== '') { $body = LicenseTexts::withAdmin((string) $order['lang'], $body); $extra['{admin}'] = self::formatAdmin($admin); } // seit 2.128.0
         $rep = ['{n}' => $order['number'], '{name}' => (string) (($b['name'] ?? '') ?: ($b['company'] ?? '')), '{plan}' => LicenseTexts::planName((string) $order['lang'], $order['plan'], $order['period'])] + $extra;
-        $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $order['lang']);
+        $this->deliver($to, strtr($subj, $rep), strtr($body, $rep), (string) $order['lang'], $kind);
     }
 
     /** Seit 2.77.0: Infomails als HTML (mit Klartext als Alternative), sofern der Mailer das kann; sonst wie bisher Klartext. */
-    private function deliver(string $to, string $subject, string $text, string $lang): bool
+    private function deliver(string $to, string $subject, string $text, string $lang, string $kind = ''): bool
     {
-        return MailHtml::send($this->mailer, $to, $subject, $text, $lang);
+        return MailHtml::send($this->mailer, $to, $subject, $text, $lang, $kind); // seit 2.139.0: Mailart für Symbol/Kennzeichnung im Design-System
     }
 
     private function notify(string $text): void
     {
         $to = (string) ($this->o['notify'] ?? '');
-        if ($this->mailer && $to !== '' && FormApi::validEmail($to)) MailHtml::send($this->mailer, $to, 'terminsuche.ch Premium', $text, 'de');
+        if ($this->mailer && $to !== '' && FormApi::validEmail($to)) MailHtml::send($this->mailer, $to, 'terminsuche.ch Premium', $text, 'de', 'op_notice');
     }
 }

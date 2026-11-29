@@ -202,7 +202,7 @@ final class FormApi
         $k = Support::str($b, 'k');
         if ($k !== '' && preg_match('/\A[A-Za-z0-9_-]{20,64}\z/D', $k) !== 1) $k = '';
         [$subj, $text] = $this->orgInviteMailText(self::lang($b), (string) $r['org'], (string) $r['member'], $code, $k);
-        $r['mailed'] = MailHtml::send($this->mailer(), $email, $subj, $text, self::lang($b));
+        $r['mailed'] = MailHtml::send($this->mailer(), $email, $subj, $text, self::lang($b), 'org_invite');
         return [$status, $r];
     }
 
@@ -246,7 +246,7 @@ final class FormApi
             if ($send && self::validEmail($addr)) {
                 // Die Mail nennt keine Namen (der Server kennt sie nicht) – nur den Hinweis und den Link zum Konto.
                 [$subj, $text] = $this->orgJoinMailText($ml);
-                try { MailHtml::send($this->mailer(), $addr, $subj, $text, $ml); } catch (\Throwable) { /* Info-Mail ist best effort */ }
+                try { MailHtml::send($this->mailer(), $addr, $subj, $text, $ml, 'org_join'); } catch (\Throwable) { /* Info-Mail ist best effort */ }
             }
         }
         return $r;
@@ -968,7 +968,7 @@ final class FormApi
         catch (\Throwable) { throw new ApiException('user_taken', 409); } // gleichzeitig vergeben
         if ($withMail) {
             [$subj, $text] = $this->keyMailText(self::lang($b), $user, $code, $comfort);
-            if (!MailHtml::send($this->mailer(), $user, $subj, $text, self::lang($b))) {
+            if (!MailHtml::send($this->mailer(), $user, $subj, $text, self::lang($b), 'account_key')) {
                 $this->db->exec("DELETE FROM $t WHERE account_key = ?", [$key]);
                 throw new ApiException('mail_failed', 502);
             }
@@ -1125,7 +1125,7 @@ final class FormApi
         }
         if ($send !== null) {
             [$subj, $text] = $this->resetMailText(self::lang($b), $user, $send);
-            MailHtml::send($this->mailer(), $user, $subj, $text, self::lang($b));
+            MailHtml::send($this->mailer(), $user, $subj, $text, self::lang($b), 'account_reset');
         }
         usleep(random_int(100000, 250000));
         return [200, ['ok' => true]];
@@ -1183,7 +1183,7 @@ final class FormApi
             return ['ok' => true];
         });
         [$subj, $text] = $this->keyMailText(self::lang($b), $user, $code, $comfortNow);
-        if (!MailHtml::send($this->mailer(), $user, $subj, $text, self::lang($b))) {
+        if (!MailHtml::send($this->mailer(), $user, $subj, $text, self::lang($b), 'account_key')) {
             // Versand fehlgeschlagen → alten Code wiederherstellen, damit die alte Mail gültig bleibt.
             $this->accountOp($user, function (array &$acc) use ($old) {
                 if ($old[0] !== null) { $acc['recHash'] = $old[0]; $acc['wrappedRec'] = $old[1]; $acc['type'] = $old[2]; unset($acc['escrow']); if ($old[3] !== null) $acc['escrow'] = $old[3]; }
@@ -1249,7 +1249,7 @@ final class FormApi
             return ['ok' => true];
         });
         [$subj, $text] = $this->emailChangeMailText(self::lang($b), $new, $accKey, $code);
-        if (!MailHtml::send($this->mailer(), $new, $subj, $text, self::lang($b))) {
+        if (!MailHtml::send($this->mailer(), $new, $subj, $text, self::lang($b), 'account_email')) {
             $this->accountOp($user, function (array &$acc) { unset($acc['pend']); $acc['lastMail'] = 0; return ['ok' => true]; });
             throw new ApiException('mail_failed', 502);
         }
