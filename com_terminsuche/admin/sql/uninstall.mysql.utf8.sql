@@ -1,0 +1,2 @@
+-- Bewusst leer: Beim Deinstallieren bleiben alle Daten erhalten (Schutz vor Datenverlust).
+-- Zum endgültigen Entfernen die Tabellen #__terminsuche_* manuell löschen.

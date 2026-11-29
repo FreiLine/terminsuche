@@ -1,0 +1,1554 @@
+/*
+ * terminsuche – gemeinsame Effekte für alle Seiten (seit 2.5.0), Gegenstück zu common.js.
+ * Wird von Terminsuche, Umfragen und Konto geladen sowie – über das Systemplugin – auf den
+ * übrigen Seiten der Website (Startseite). Reine Darstellung.
+ *
+ * @copyright  (C) 2026 FreiLine GmbH
+ * @license    GNU Affero General Public License version 3 or later; see LICENSE.txt
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/* 1. Hintergrundpartikel – überall gleich */
+#particleCanvas{position:fixed;top:0;left:0;right:0;bottom:0;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.72}
+/* Eigener Stapelkontext für body: Die Punkte liegen so über einem Seitenhintergrund, den das
+   Template auf body setzt (z. B. Cassiopeia-Verlauf), aber weiterhin unter allen Inhalten. */
+body{isolation:isolate}
+
+/* 2. Einblenden beim Scrollen (nur wenn common.js läuft – ohne JavaScript bleibt alles sichtbar).
+   Seit 2.132.1 wieder aktiv (Entscheid Inhaber 26.11.2026: Animationen der Startseiten-Kacheln bleiben). */
+html.tsu-fx .reveal{opacity:0;transform:translateY(12px);transition:transform .25s ease-out,opacity .25s ease-out}
+html.tsu-fx .reveal.in{opacity:1;transform:none}
+
+/* 3. Karten-Animation beim Scrollen auf Touch-Geräten und schmalen Bildschirmen:
+      dieselbe Wirkung wie der Hover-Effekt am Desktop, gesteuert über --mobile-progress (common.js).
+      Seit 2.67.11 (BROWSER-KOMPATIBILITAET): Bedingung deckt jetzt auch Geräte mit grobem Zeiger ab (pointer:coarse, z. B. Tablets
+      mit angeschlossener Maus) – dieselbe Bedingung wie in common.js; sonst liefen JS und CSS auseinander.
+      Die Zustände :active/:focus-visible bewegen die Karten hier nicht zusätzlich, sonst springt die Karte beim Aufsetzen des Fingers.
+      Jede color-mix()-Zeile hat davor eine einfache Rückfallfarbe (ältere Browser ignorieren sonst die ganze Zeile). */
+@media (max-width:820px), (hover:none), (pointer:coarse){
+  .steps > div,.steps > div:active{
+    --mobile-progress:0;
+    transform:translateY(calc(-6px * var(--mobile-progress)));
+    border-color:rgba(91,67,232,.24);
+    border-color:color-mix(in srgb,#5B43E8 calc(15% + 22% * var(--mobile-progress)),transparent);
+    transition:border-color .2s ease;will-change:transform
+  }
+  .steps > div::before{opacity:var(--mobile-progress);transition:none}
+  .steps > div::after{transform:scaleX(calc(.28 + .72 * var(--mobile-progress)));transition:none}
+
+  .ts-card,.ts-card:active{
+    --mobile-progress:0;
+    transform:translateY(calc(-8px * var(--mobile-progress)));
+    border-color:rgba(91,67,232,.3);
+    border-color:color-mix(in srgb,var(--card-tone,#5B43E8) calc(16% + 26% * var(--mobile-progress)),transparent);
+    transition:none;will-change:transform
+  }
+  /* Seit 2.67.12: Der Balken oben füllt sich beim Scrollen selbstständig (Klasse bar-on, gesetzt von common.js sobald die Karte im Bild ist) – gleiche Animation wie am Desktop beim Darüberfahren. */
+  .ts-card::before{transform:scaleX(.22);transition:transform .45s cubic-bezier(.2,.75,.25,1)}
+  .ts-card.bar-on::before{transform:scaleX(1)}
+  .ts-card::after{transform:translate(calc(-14px * var(--mobile-progress)),calc(-10px * var(--mobile-progress))) scale(calc(1 + .12 * var(--mobile-progress)));transition:none}
+  .ts-card .sppb-icon,.ts-card .sppb-icon-container{transform:translateY(calc(-3px * var(--mobile-progress))) rotate(calc(-3deg * var(--mobile-progress)));transition:background-color .25s ease,color .25s ease}
+  .ts-card.mobile-icon-active .sppb-icon,.ts-card.mobile-icon-active .sppb-icon-container{background:var(--card-tone,#5B43E8)!important;color:#fff!important}
+}
+
+/* 4. Tipp-Feedback: auf Touch-Geräten sichtbar, ohne «hängenbleibende» Hover-Zustände */
+/* Seit 2.132.1: Karten (Startseiten-Kacheln) geben beim Antippen wieder leicht nach; Klickziele (Knöpfe, Optionen) bewegen sich nicht (BROWSER-KOMPATIBILITAET). */
+.steps > div:active,.feature-card:active,.ts-card:active{
+  transform:translateY(-1px) scale(.985);transition-duration:.1s
+}
+.acc-item:active,.choice:active,.add-menu button:active,.type-choice label:active,.icon-btn:active,.admin-row-btn:active{transform:none}
+.btn:active,.acc-btn:active{transform:none}
+@media (hover:none){
+  html .btn:hover{transform:none}
+  html .btn:active{transform:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #particleCanvas{display:none}
+  html.tsu-fx .reveal{opacity:1;transform:none;transition:none}
+  /* Bewegung reduzieren: keine Verschiebung/Skalierung; der Farbwechsel beim Scrollen (Rahmen, Symbol) bleibt (common.js) */
+  .steps > div,.ts-card,.feature-card,.btn,.ts-card::before,.ts-card::after,.steps > div::before,.steps > div::after,.ts-card .sppb-icon,.ts-card .sppb-icon-container,.feature-card .feature-icon{transform:none!important;transition:none!important}
+}
+
+/* Seit 2.9.0: Teilnehmer-Link im Admin-Bereich */
+.part-link{width:100%;margin:0 0 var(--s2,14px);padding:14px 16px;border:1px solid rgba(91,67,232,.28);border-radius:14px;background:#F4F2FF}
+.part-link strong{display:block;margin-bottom:2px}
+.part-link .hint{display:block;margin:0 0 10px}
+.tsi-copy{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='3'/%3E%3Cpath d='M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5'/%3E%3C/svg%3E")}
+.tsi-pen{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19.2 8.8a2.8 2.8 0 0 0-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E")} /* seit 2.131.0: Bearbeiten */
+.tsi-chat{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.4-4.2A8.5 8.5 0 1 1 8.2 18.7z'/%3E%3Cpath d='M9 10h6M9 13.5h4'/%3E%3C/svg%3E")}
+.tsi-mail{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='M4 7.5l8 6 8-6'/%3E%3C/svg%3E")}
+.tsi-share{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='12' r='2.6'/%3E%3Ccircle cx='17.5' cy='5.5' r='2.6'/%3E%3Ccircle cx='17.5' cy='18.5' r='2.6'/%3E%3Cpath d='M8.3 10.8l6.9-3.8M8.3 13.2l6.9 3.8'/%3E%3C/svg%3E")}
+.btn.btn-ic{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+/* WhatsApp-Gruen (bunte Flaeche bleibt im Dunkelmodus unveraendert) */
+.btn.btn-wa{background:#25D366;border-color:#25D366;color:#0a2a14}
+/* 2.87.4 – Desktop: Link und Kopieren-Schaltflaeche nebeneinander, Teilen-Zeile darunter (wie im Teilnehmer-Link-Feld der Admin-Ansicht); Mobil unveraendert */
+@media(min-width:721px){.link-row{display:flex;gap:10px;align-items:stretch}.link-row .linkbox{flex:1 1 auto;min-width:0;margin:8px 0 0;display:flex;align-items:center}.link-row .btn{flex:0 0 auto;align-self:stretch;margin-top:8px}.link-block .share-row{margin-top:12px}}
+.share-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:var(--s2,8px)}
+.share-row[hidden],.share-row .btn[hidden]{display:none}
+/* 2.129.0 – E-Mail mit Vorlage «Per Sie» / «Per Du»: Auswahlmenü am Knopf «E-Mail» (Erfolgsseite, Teilnehmer-Link der Admin-Ansicht).
+   Gestaltung wie das Sprachmenü (Fläche weiss, Rand, Schatten), Menüpunkte zweizeilig (Anrede fett, erste Zeile des Textes darunter), Tippfläche ≥ 48 px.
+   Keine transform-Effekte an Klickzielen (Firefox), Pfeil dreht sich nur als Dekoration. Dunkel: Abschnitt «DARK von Hand (seit 2.129.0)» am Ende. */
+.mail-menu{position:relative;display:inline-flex}
+.mail-menu-btn .mm-chev{width:.95em;height:.95em;margin-left:-2px;opacity:.75}
+@media (prefers-reduced-motion:no-preference){.mail-menu-btn .mm-chev{transition:none}}
+.mail-menu-btn[aria-expanded="true"] .mm-chev{transform:rotate(180deg)}
+.btn:hover .mm-chev.tsi{transform:none}.mail-menu-btn[aria-expanded="true"]:hover .mm-chev{transform:rotate(180deg)}
+.mail-menu-list{position:absolute;left:0;top:calc(100% + 8px);z-index:1200;min-width:220px;max-width:min(320px,calc(100vw - 32px));padding:6px;background:#fff;border:1px solid var(--line,#e2dff3);border-radius:10px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+.mail-menu-list.up{top:auto;bottom:calc(100% + 8px)}
+.mail-menu-list[hidden]{display:none}
+.mm-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;margin:0;padding:8px 12px;border:0;border-radius:6px;background:transparent;color:var(--ink,#1A1730);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mm-item+.mm-item{margin-top:2px}
+.mm-item:hover{background:rgba(91,67,232,.08)}
+.mm-item:focus-visible{outline:3px solid rgba(91,67,232,.45);outline-offset:-1px;background:rgba(91,67,232,.08)}
+.mm-t{font-weight:700;font-size:.9375rem;line-height:1.25}
+.mm-s{font-size:.8125rem;line-height:1.3;color:var(--ink-soft,#5A5672)}
+.mail-menu-list.mm-ptr .mm-item:focus-visible{outline:none;background:transparent}.mail-menu-list.mm-ptr .mm-item:hover{background:rgba(91,67,232,.08)} /* 2.129.1: mit Maus geöffnet – kein Fokusrahmen, bis eine Taste gedrückt wird */
+.mm-s:empty{display:none}
+@media print{.mail-menu-list{display:none!important}}
+/* 2.129.0 – Symbole Pfeil (Menü), Vergrössern, Verkleinern */
+.tsi-chev{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.tsi-expand{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E")}
+.tsi-shrink{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7'/%3E%3C/svg%3E")}
+.part-link-row{display:flex;gap:10px;flex-wrap:wrap}
+.part-link-row input{flex:1 1 220px;min-width:0;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line,#d9d6ee);border-radius:6px;background:#fff}
+.part-link-row .btn{min-height:44px}
+
+/* 5. Sprachmenü (seit 2.23.0): Dropdown mit Symbol – in den Werkzeugen und im Kopf der Website-Seiten */
+.ts-lang{position:relative;display:inline-block;vertical-align:middle;font-family:inherit;line-height:1}
+.ts-lang-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 12px 5px 6px;margin:0;border:1px solid var(--line,#e2dff3);border-radius:6px;background:#fff;color:var(--ink,var(--ts-ink,#1f2340));font:700 .875rem/1 var(--body,var(--ts-font,inherit));cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .12s ease,box-shadow .12s ease}
+.ts-lang-btn:hover,.ts-lang-btn[aria-expanded="true"]{border-color:#5B43E8;box-shadow:none}
+.ts-lang-btn:focus-visible,.ts-lang-menu a:focus-visible{outline:3px solid rgba(91,67,232,.45);outline-offset:2px}
+.ts-lang-ico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:6px 6px 6px 4px;background:rgba(91,67,232,.12);color:#5B43E8;flex:none}
+.ts-lang-cur{letter-spacing:.02em;white-space:nowrap}
+.ts-lang-chev{flex:none;color:var(--ink-soft,#5a6078);transition:none}
+.ts-lang-btn[aria-expanded="true"] .ts-lang-chev{transform:rotate(180deg)}
+.ts-lang-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:1200;min-width:230px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line,#e2dff3);border-radius:10px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+.ts-lang-menu[hidden]{display:none}
+.ts-lang-menu li{margin:0;padding:0;list-style:none}
+.ts-lang-menu a{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:6px;color:var(--ink,var(--ts-ink,#1f2340))!important;text-decoration:none!important;font:700 .9375rem/1.2 var(--body,var(--ts-font,inherit))}
+.ts-lang-menu a b{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:5px 8px;border-radius:6px 6px 6px 3px;background:rgba(91,67,232,.1);color:#5B43E8;font-size:.8125rem;font-weight:700;letter-spacing:.03em}
+.ts-lang-menu a:hover{background:rgba(91,67,232,.07)}
+.ts-lang-menu a[aria-current]{background:rgba(91,67,232,.12)}
+.ts-lang-menu a[aria-current] b{background:#5B43E8;color:#fff}
+header .hdr-right{display:flex;align-items:center;gap:10px}
+.container-nav .ts-lang{margin-left:10px}
+.container-nav p{display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap}
+@media(max-width:420px){.ts-lang-cur{display:none}.ts-lang-btn{padding-right:10px}}
+@media(prefers-reduced-motion:reduce){.ts-lang-btn,.ts-lang-chev{transition:none}}
+
+/* 2.39.3 – Symbole statt Emojis: Umrissicons als Maske (Farbe = Textfarbe). Verwendung: <span class="tsi tsi-lock" aria-hidden="true"></span> */
+.tsi{display:inline-block;width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--tsi) center/contain no-repeat;mask:var(--tsi) center/contain no-repeat}
+.tsi-sheet{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4' width='17' height='16' rx='3'/%3E%3Cpath d='M3.5 9.5h17M3.5 14.5h17M9.5 9.5V20'/%3E%3C/svg%3E")}
+.tsi-print{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V4h10v5'/%3E%3Crect x='3.5' y='9' width='17' height='8' rx='2.5'/%3E%3Cpath d='M7 14h10v6H7z'/%3E%3C/svg%3E")}
+.tsi-refresh{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14.3-4.6L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.6l1.7-2.1M20 20v-4.5h-4.5'/%3E%3C/svg%3E")}
+.tsi-link{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1'/%3E%3C/svg%3E")}
+.tsi-trash{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.2A2 2 0 0 0 9.3 21h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6'/%3E%3C/svg%3E")}
+.tsi-unlock{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 7.5-2'/%3E%3C/svg%3E")} /* seit 2.131.1: Symbole der Admin-Knöpfe */
+.tsi-lock{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")}
+.tsi-warn{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9.5 17h-19z'/%3E%3Cpath d='M12 10v4M12 17.3h.01'/%3E%3C/svg%3E")}
+.tsi-key{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='M11 12l9-9M16 7l3 3'/%3E%3C/svg%3E")}
+.tsi-shield{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E")}
+.tsi-flask{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3'/%3E%3Cpath d='M7.5 15h9'/%3E%3C/svg%3E")}
+.tsi-check{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M8 12.5l2.7 2.7L16.3 9'/%3E%3C/svg%3E")}
+.tsi-user{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")}
+.tsi-calendar{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+.tsi-clip{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.7 1.7 0 0 1-2.4-2.4L14 7.7'/%3E%3C/svg%3E")}
+.tsi-star{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z'/%3E%3C/svg%3E")}
+.tsi-eye{--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.beta-notice .beta-icon:empty{display:inline-block;width:1.25em;height:1.25em;background:currentColor;-webkit-mask:var(--tsi) center/contain no-repeat;mask:var(--tsi) center/contain no-repeat;--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3'/%3E%3Cpath d='M7.5 15h9'/%3E%3C/svg%3E")}
+.pro-badge::before,.pro-note::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.4em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--tsi) center/contain no-repeat;mask:var(--tsi) center/contain no-repeat;--tsi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z'/%3E%3C/svg%3E")}
+.pro-note::before{flex:0 0 auto;margin-top:.2em}
+@media (prefers-reduced-motion:no-preference){.tsi{transition:none}.btn:hover .tsi,.note:hover>.tsi,.warn:hover>.tsi{transform:none}}
+
+/* ===== Organisation (2.46.0) ===== */
+.org-root{margin-top:26px}
+.org-root:empty{display:none}
+.org-box{margin:0}
+.org-h{margin:0 0 10px}
+.org-tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line,#e5e2f5)}
+.org-tab{appearance:none;border:0;background:none;padding:9px 14px;font:inherit;font-weight:700;color:var(--ink-soft,#5b5875);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.org-tab[aria-selected="true"]{color:var(--accent,#5B43E8);border-bottom-color:var(--accent,#5B43E8)}
+/* Seit 2.89.20: gleitende Tab-Linie (common.js, TSU_TABS). Ohne JS/Animation bleibt die Unterstreichung am Reiter. Farbe = Akzent (Hell/Dunkel unverändert). */
+.org-tabs,.dash-tabs{position:relative}
+.tab-ink{position:absolute;left:0;bottom:0;width:100px;height:3px;background:var(--accent,#5B43E8);transform-origin:0 0;pointer-events:none}
+.dash-tabs.ink-on button[aria-selected="true"]{border-bottom-color:transparent}
+@media(min-width:601px){.org-tabs.ink-on .org-tab[aria-selected="true"]{border-bottom-color:transparent}}
+@media(max-width:600px){.org-tabs .tab-ink{display:none}}
+@media print{.tab-ink{display:none}}
+.org-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.org-chip{appearance:none;border:1px solid var(--line,#e5e2f5);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:.875rem;cursor:pointer;color:inherit}
+.org-chip.on{background:var(--accent,#5B43E8);border-color:var(--accent,#5B43E8);color:#fff}
+.org-folders .org-add{border-style:dashed}
+.org-folder-tools{margin:0 0 12px;gap:8px}
+.org-items .acc-item{margin-bottom:10px}
+.org-items select,.org-save select{width:auto}
+.org-items select,.org-new select,.org-new input,.org-addlink input,.org-link input{min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line,#d9d5ee);border-radius:6px;background:#fff}
+.org-addlink{margin-top:18px}
+.org-addlink .row,.org-new,.org-link .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.org-addlink input,.org-new input,.org-link input{flex:1 1 220px}
+.org-admin h4,.org-addlink h4{margin:20px 0 8px}
+.org-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0}
+.org-row-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.org-member{border-top:1px solid var(--line,#e5e2f5);padding:4px 0 10px}
+.org-teamchecks{display:flex;flex-wrap:wrap;gap:6px 16px;padding:2px 0 4px}
+.org-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:.9375rem}
+.org-link{margin:8px 0 4px}
+.org-invite-out{margin-top:10px}
+.org-danger{margin-top:26px;padding-top:14px;border-top:1px dashed var(--line,#e5e2f5)}
+.org-priv{margin-top:18px}
+.org-setup summary{cursor:pointer;font-weight:700}
+.org-inv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.org-save{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Seit 2.89.6: aktueller Ablageort als eigene Zeile */
+.offer.org-save>span.org-here:not([aria-hidden]){flex:0 0 100%;margin:-2px 0 0;font-size:.875rem}
+.org-save select{font:inherit;padding:7px 10px;border:1px solid var(--line,#d9d5ee);border-radius:6px;background:#fff;max-width:100%}
+/* Unterordner und Team-Verwaltung (seit 2.63.0) */
+.org-crumbs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 10px;font-size:.875rem}
+.org-crumb{appearance:none;border:0;background:none;padding:6px 2px;font:inherit;color:var(--accent,#5B43E8);cursor:pointer;text-decoration:underline}
+.org-crumb-sep{color:#8a86a8}
+.org-subfolders{margin-left:10px;padding-left:12px;border-left:2px solid var(--line,#e5e2f5)}
+.org-tarole{margin-left:8px;font-size:.875rem}
+.org-tahint{margin:0 0 8px}
+.org-tsec{padding:12px 0;border-top:1px solid var(--line,#e5e2f5)}
+.org-tadmin h5{margin:14px 0 4px;font-size:.9375rem}
+.org-folder-hint{margin:0 0 12px}
+.org-invplan{border:1px solid var(--line,#e5e2f5);border-radius:10px;margin:12px 0;padding:8px 14px}
+.org-invplan legend{padding:0 6px;font-weight:700;font-size:.875rem}
+.org-invplan-row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:4px 0}
+.org-invplan-row strong{min-width:140px}
+@media(max-width:600px){.org-row-actions{margin-left:0}.org-tab{padding:9px 10px}}
+/* Seit 2.89.1: Organisation gegliedert (Tabs, Einladen eingeklappt, Team-Zuordnung je Mitglied eingeklappt) */
+/* Seit 2.89.16: Reiterleisten (Team-Ablage/Organisation und Dashboard) scrollen nur bei zu wenig Breite waagrecht (nie senkrecht, kein Umbruch nach unten); die Bildlaufleiste bleibt dann sichtbar (auch bei Overlay-Scrollbars) und zeigt, dass man scrollen kann. */
+.org-tabs,.dash-tabs{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+/* BROWSER-KOMPATIBILITAET: Chromium/Safari: eigene, immer sichtbare Leiste (::-webkit-scrollbar); Firefox: dünne Standard-Leiste (scrollbar-width). Beides nur, wenn Überlauf besteht. */
+@supports not selector(::-webkit-scrollbar){.org-tabs,.dash-tabs{scrollbar-width:thin;scrollbar-color:rgba(91,67,232,.55) transparent}}
+.org-tabs::-webkit-scrollbar,.dash-tabs::-webkit-scrollbar{height:8px}
+.org-tabs::-webkit-scrollbar-track,.dash-tabs::-webkit-scrollbar-track{background:transparent}
+.org-tabs::-webkit-scrollbar-thumb,.dash-tabs::-webkit-scrollbar-thumb{background:rgba(91,67,232,.55);border-radius:6px}
+.org-tabs .org-tab{margin-bottom:0;flex:0 0 auto;white-space:nowrap}
+.org-tab{white-space:nowrap;flex:0 0 auto;min-height:44px}
+.org-invbox{border:1px solid var(--line,#e5e2f5);border-radius:10px;padding:4px 16px;margin:0 0 18px}
+.org-invbox>summary{cursor:pointer;font-weight:700;padding:10px 0;line-height:24px}
+.org-invbox[open]>summary{margin-bottom:8px}
+.org-mdet>summary{cursor:pointer;color:var(--ink-soft,#5b5875);font-size:.875rem;padding:8px 0;line-height:24px}
+/* Das Namensfeld der Organisation trug dieselbe Klasse wie die Ordner-Einträge der Team-Ablage (.org-name) und erbte deren Schaltflächen-Layout → hier zurückgesetzt */
+.org-admin .field.org-name{display:block;padding:0;border-radius:0;text-align:left;cursor:auto;justify-content:flex-start}
+/* Die Überschrift «Organisation» wiederholt den Tab-Namen: nur für Hilfstechnik behalten */
+#dashOrg .org-box>.org-h{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:600px){.org-row-actions{width:100%}.org-row-actions .btn{width:auto;flex:1 1 40%;min-width:0}}
+/* UX-Prüfung 2.89.1 (ui-ux-pro-max): Fokus sichtbar (innen, damit der scrollbare Tab-Streifen ihn nicht abschneidet), ≥8 px Abstand zwischen Tippzielen, kein horizontales Scrollen der Organisations-Tabs auf Mobilgeräten (stattdessen umbrechende Tabs) */
+.org-tab:focus-visible,.org-invbox>summary:focus-visible,.org-mdet>summary:focus-visible{outline:3px solid rgba(91,67,232,.45);outline-offset:-3px;border-radius:6px}
+@media(max-width:600px){.org-row-actions{gap:8px}.org-tabs{flex-wrap:nowrap;gap:8px;border-bottom:0;margin-bottom:16px;padding-bottom:6px}.org-tab{border:1px solid var(--line,#e5e2f5);border-radius:999px;margin:0;padding:8px 14px}.org-tab[aria-selected="true"]{border-color:var(--accent,#5B43E8)}}
+.org-danger h4{margin:0 0 10px}
+/* Seit 2.89.1: Konto-Menü im Seitenkopf (Dashboard / Abmelden), siehe common.js */
+.ts-accmenu{position:fixed;z-index:2147483000;min-width:220px;max-width:calc(100vw - 16px);background:#fff;color:#1A1730;border:1px solid rgba(91,67,232,.22);border-radius:10px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));padding:6px;font:400 .9375rem/1.4 inherit;font-family:inherit}
+.ts-accmenu-who{padding:8px 12px 6px;font-size:.8125rem;color:#5A5672;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-accmenu .ts-accmenu-item{display:flex;align-items:center;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:6px;background:none;color:#1A1730!important;font:inherit;font-weight:700;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.ts-accmenu .ts-accmenu-item:hover,.ts-accmenu .ts-accmenu-item:focus-visible{background:#F7F6FB;outline:none;text-decoration:none}
+/* «Abmelden» immer rot (Schutz vor versehentlichem Klick), unabhängig von Template-Farben */
+.ts-accmenu .ts-accmenu-out{color:#c43d4f!important}
+.ts-accmenu .ts-accmenu-item:focus-visible{box-shadow:inset 0 0 0 3px rgba(91,67,232,.45)}
+#accBtn[aria-haspopup="menu"]::after,a.ts-login[aria-haspopup="menu"]::after{content:"";display:inline-block;width:6px;height:6px;margin:-3px 0 0 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);vertical-align:middle}
+#accBtn[aria-expanded="true"]::after,a.ts-login[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:3px}
+.ts-accnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:10px;background:#1A1730;color:#fff;font:700 .9375rem/1.4 inherit;font-family:inherit;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+
+/* Seit 2.48.0: Schweber-Schild (Datenschutz-Hero). Platzhalter <div class="tsh-stage" data-tsh></div> in einer Seite; common.js füllt ihn.
+   Schwebt, pulsierende Kreise, 3D-Neigung bei Maus/Touch. Reine Darstellung. */
+.tsh-stage{position:relative;display:block;width:clamp(150px,36vw,220px);aspect-ratio:1/1.05;margin:0 auto 12px;perspective:700px;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:pointer;clear:none}
+@media(min-width:721px){.tsh-stage{float:right;width:clamp(180px,24vw,260px);margin:0 0 12px 28px}}
+.tsh-float{position:relative;width:100%;height:100%;display:grid;place-items:center;animation:tshFloat 5.2s ease-in-out infinite}
+.tsh-tilt{position:relative;width:100%;height:100%;display:grid;place-items:center;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+.tsh-ring{position:absolute;left:50%;top:50%;width:76%;aspect-ratio:1;margin:-38% 0 0 -38%;border-radius:50%;border:2px solid rgba(130,110,255,.65);opacity:0;animation:tshPulse 3.6s ease-out infinite;transform:translateZ(-40px)}
+.tsh-ring.r2{animation-delay:1.2s}.tsh-ring.r3{animation-delay:2.4s}
+.tsh-glow{position:absolute;left:50%;top:50%;width:72%;aspect-ratio:1;margin:-36% 0 0 -36%;border-radius:50%;background:radial-gradient(circle,rgba(142,124,255,.5),transparent 68%);transform:translateZ(-60px);animation:tshGlow 3.6s ease-in-out infinite}
+.tsh-shield{position:relative;width:58%;height:auto;transform:translateZ(46px);filter:drop-shadow(0 14px 18px rgba(40,25,140,.45))}
+@keyframes tshFloat{0%,100%{transform:translateY(-6px)}50%{transform:translateY(8px)}}
+@keyframes tshPulse{0%{transform:translateZ(-40px) scale(.62);opacity:.8}100%{transform:translateZ(-40px) scale(1.5);opacity:0}}
+@keyframes tshGlow{0%,100%{opacity:.65;transform:translateZ(-60px) scale(.94)}50%{opacity:1;transform:translateZ(-60px) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.tsh-float,.tsh-ring,.tsh-glow{animation:none}.tsh-ring{opacity:.3}.tsh-ring.r2,.tsh-ring.r3{display:none}.tsh-tilt{transform:none!important}}
+
+/* Seit 2.48.1: Handy-Feinschliff für die Seiten des Page Builders (Tippflächen, Lesbarkeit; reine Darstellung) */
+body .ts-footer .sppb-addon-content p{font-size:.875rem;line-height:1.6}
+body .ts-footer .sppb-addon-content p a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0}
+body .ts-badge,body .tsd-badge{font-size:.8125rem}
+body .ts-server-note{font-size:.875rem}
+body .tsd details>summary{display:block;min-height:44px;padding:10px 0;box-sizing:border-box;cursor:pointer}
+
+/* ===== Seit 2.117.0: FAQ (Page Builder) – Suche, Rubriken-Leiste, Aufklapp-Symbol, Direktlink je Frage =====
+   Nur aktiv, wenn die Seite einen Block mit [data-tsd-faq] enthält (common.js setzt dann body.tsd-faq-on). Ganze Fragezeile ist Klickfläche (≥ 48 px),
+   Pfeil zeigt den Zustand (Text bleibt die Hauptinformation), sichtbarer Fokus, keine transform an Klickzielen (nur am Pfeil-Pseudoelement). */
+.tsd-faq-on .tsd details{padding:0;overflow:hidden}
+.tsd-faq-on .tsd details[hidden]{display:none!important}
+.tsd-faq-on .tsd details>summary{list-style:none;position:relative;display:block;min-height:48px;padding:13px 52px 13px 18px;margin:0;box-sizing:border-box;line-height:1.4;border-radius:10px}
+.tsd-faq-on .tsd details>summary::-webkit-details-marker{display:none}
+.tsd-faq-on .tsd details>summary::marker{content:""}
+.tsd-faq-on .tsd details>summary::after{content:"";position:absolute;right:21px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid #5B43E8;border-bottom:2px solid #5B43E8;transform:rotate(45deg);transition:margin-top .2s ease}
+.tsd-faq-on .tsd details[open]>summary::after{transform:rotate(225deg);margin-top:-2px}
+.tsd-faq-on .tsd details>summary:hover{background:rgba(91,67,232,.05)}
+.tsd-faq-on .tsd details>summary:focus-visible{outline:2px solid #5B43E8;outline-offset:-2px}
+.tsd-faq-on .tsd details[open]{border-color:rgba(91,67,232,.45)}
+.tsd-faq-on .tsd details[open]>summary{margin:0}
+.tsd-faq-on .tsd details>:not(summary){margin-left:18px;margin-right:18px}
+.tsd-faq-on .tsd details>summary+*{margin-top:2px}
+.tsd-faq-on .tsd details>:last-child{margin-bottom:14px}
+.tsd-faq-on .tsd h2,.tsd-faq-on .tsd details{scroll-margin-top:96px}
+.tsd details figure.tsd-shot{margin:12px 18px 6px;max-width:760px}
+.tsd details figure.tsd-shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid rgba(91,67,232,.2);box-shadow:none}
+.tsd-faq-tools{margin:22px 0 0;max-width:760px}
+.tsd-faq-lbl{display:block;font-weight:700;margin:0 0 8px;color:var(--ts-ink,#1d1b3a)}
+.tsd-faq-search{position:relative}
+.tsd-faq-search>svg{position:absolute;left:15px;top:50%;margin-top:-10px;width:20px;height:20px;color:#5A5672;pointer-events:none}
+.tsd-faq-search input{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0;padding:12px 50px 12px 46px;border:1.5px solid rgba(91,67,232,.35);border-radius:6px;background:#fff;color:#1d1b3a;font:inherit;font-size:1rem;line-height:1.4;-webkit-appearance:none;-moz-appearance:none;appearance:none;box-shadow:none}
+.tsd-faq-search input::placeholder{color:#7a809a;opacity:1}
+.tsd-faq-search input:focus{outline:none;border-color:#5B43E8;box-shadow:0 0 0 3px rgba(91,67,232,.22)}
+.tsd-faq-search input::-webkit-search-cancel-button,.tsd-faq-search input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.tsd-faq-clear{position:absolute;right:4px;top:50%;margin-top:-22px;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:transparent;color:#5A5672;cursor:pointer;display:grid;place-items:center}
+.tsd-faq-clear[hidden]{display:none}
+.tsd-faq-clear:hover{background:rgba(91,67,232,.08);color:#1d1b3a}
+.tsd-faq-clear:focus-visible{outline:2px solid #5B43E8;outline-offset:0}
+.tsd-faq-status{margin:8px 0 0!important;min-height:1.4em;font-size:.9375rem;color:#5A5672}
+.tsd-faq-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.tsd-faq-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:999px;background:#fff;border:1px solid rgba(91,67,232,.28);color:#1d1b3a!important;text-decoration:none!important;font-weight:700;font-size:.9375rem;line-height:1.2;white-space:nowrap}
+.tsd-faq-chip b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:rgba(91,67,232,.12);color:#4b36c9;font-size:.8125rem;font-weight:700}
+.tsd-faq-chip:hover{border-color:#5B43E8;background:rgba(91,67,232,.06)}
+.tsd-faq-chip:focus-visible{outline:2px solid #5B43E8;outline-offset:2px}
+.tsd-faq-chip[hidden]{display:none}
+.tsd-faq-none{margin:14px 0 0!important;padding:14px 18px;border-radius:0 10px 10px 0;background:rgba(91,67,232,.07);border-left:4px solid #5B43E8}
+.tsd-faq-none[hidden]{display:none}
+.tsd .tsd-faq-link{margin-top:6px!important}
+.tsd-faq-copy{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:0 0 0 -10px;padding:6px 10px;border:0;border-radius:6px;background:transparent;color:#5a45e0;font:inherit;font-size:.875rem;font-weight:700;cursor:pointer}
+.tsd-faq-copy svg{width:16px;height:16px;flex:none}
+.tsd-faq-copy:hover{background:rgba(91,67,232,.08)}
+.tsd-faq-copy:focus-visible{outline:2px solid #5B43E8;outline-offset:0}
+.tsd mark.tsd-hit{background:rgba(255,200,0,.42);color:inherit;border-radius:3px;padding:0 1px}
+@media (max-width:600px){
+ .tsd-faq-nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:2px 4px 6px}
+ .tsd-faq-nav::-webkit-scrollbar{display:none}
+ .tsd-faq-chip{flex:none}
+ .tsd-faq-on .tsd details>summary{padding-left:16px}
+ .tsd-faq-on .tsd details>:not(summary){margin-left:16px;margin-right:16px}
+ .tsd details figure.tsd-shot{margin-left:12px;margin-right:12px}
+}
+@media (prefers-reduced-motion:reduce){.tsd-faq-on .tsd details>summary::after{transition:none}}
+@media print{.tsd-faq-tools,.tsd-faq-link{display:none!important}}
+
+/* ===== Seit 2.49.0: Rechtsseiten (Impressum/Datenschutz) im Page Builder – Hero, Inhaltsverzeichnis, Karten, Spalten =====
+   Reine Darstellung. Inhalte stehen als Text-Blöcke im Page Builder; Nummern und Inhaltsverzeichnis entstehen automatisch.
+   Aufbau je Seite: Zeile 1 = Text-Block mit .tsh (Hero), Zeile 2 = zwei Spalten: links Block mit [data-tsl-toc], rechts Text-Blöcke mit Klasse tsl-card. */
+/* Breite Ansicht: Abschnitt wird über die Seitenspalte hinaus bis fast an den Bildschirmrand verbreitert (Handy/Tablet: normale Spaltenbreite) */
+@media(min-width:984px){
+ .sppb-section:has(.tsh),.sppb-section:has(.tsl-card),.sppb-section:has([data-tsl-toc]){width:min(1680px,calc(100vw - 48px));margin-left:calc(50% - min(840px,calc(50vw - 24px)))!important}
+}
+main:has(.tsh),main:has(.tsl-card),.sp-page-builder:has(.tsh),.sp-page-builder:has(.tsl-card),.container-component:has(.tsh){min-width:0}
+.tsl-toc{margin:0 0 20px}
+.sppb-section:has(.tsh),.sppb-section:has(.tsl-card),.sppb-section:has([data-tsl-toc]){max-width:none}
+.sppb-section:has(.tsh) .sppb-row-container,.sppb-section:has(.tsl-card) .sppb-row-container,.sppb-section:has([data-tsl-toc]) .sppb-row-container{max-width:none;padding-left:0;padding-right:0}
+.sppb-section:has(.tsh) .sppb-column,.sppb-section:has(.tsl-card) .sppb-column,.sppb-section:has([data-tsl-toc]) .sppb-column{padding-left:0;padding-right:0}
+.tsh{--a:#8E7CFF;--b:#5B43E8;--d1:#3A2AA8;--d2:#1B1245;position:relative;overflow:hidden;isolation:isolate;margin:0 0 28px;padding:clamp(28px,5vw,56px) clamp(20px,5vw,56px);border-radius:14px;color:#fff;background:radial-gradient(120% 120% at 15% 0%,var(--d1) 0%,var(--d2) 72%);box-shadow:none;font-family:inherit}
+.tsh *{box-sizing:border-box}
+.tsh::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 60% at 85% 20%,rgba(142,124,255,.35),transparent 70%),radial-gradient(40% 50% at 5% 100%,rgba(120,90,255,.25),transparent 70%)}
+.tsh-in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr);gap:clamp(16px,4vw,48px);align-items:center;max-width:1180px;margin:0 auto}
+.tsh-txt{min-width:0}
+.tsh .tsh-kick{display:inline-block;margin:0 0 12px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);font-size:.8125rem;font-weight:600;letter-spacing:.02em;color:#fff}
+.tsh h1{margin:0 0 12px;color:#fff;font-size:clamp(1.6rem,3.5vw,2.35rem);line-height:1.1;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#D4CCFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;overflow-wrap:break-word;hyphens:manual}
+.tsh .tsh-zk{margin:0 0 18px;font-size:.98rem;line-height:1.6;color:rgba(255,255,255,.84);max-width:56ch}
+.tsh .tsh-zk strong{color:#fff}
+.tsh .tsh-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.tsh .tsh-chips li{margin:0;padding:6px 13px;border-radius:99px;font-size:.84rem;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff}
+.tsh .tsh-chips li::before{content:"✓";margin-right:6px;color:#B9ACFF}
+.tsh .tsh-stage{float:none;margin:0;justify-self:center;width:clamp(150px,30vw,300px);aspect-ratio:1/1.05;display:grid;place-items:center}
+.tsh .tsh-shield{width:56%}
+.tsh .tsh-berg{width:68%;position:relative;transform:translateZ(46px);filter:drop-shadow(0 16px 22px rgba(10,5,60,.55))}
+.tsh .tsh-ring{border-color:rgba(170,150,255,.6)}
+.tsh-fs{animation:tshFs 2.3s ease-in-out infinite;animation-delay:calc(var(--i)*-.07s)}
+@keyframes tshFs{0%,100%{transform:translateY(calc(var(--a)*-1.3px))}50%{transform:translateY(calc(var(--a)*1.3px))}}
+@media(max-width:720px){
+ .tsh{border-radius:14px;padding-left:16px;padding-right:16px}
+ .tsh-in{grid-template-columns:1fr;text-align:center}
+ .tsh h1{font-size:clamp(1.1rem,5.7vw,2.1rem)}
+ .tsh .tsh-stage{order:-1;width:clamp(140px,44vw,210px)}
+ .tsh .tsh-zk{margin-left:auto;margin-right:auto}
+ .tsh .tsh-chips{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.tsh-fs{animation:none}}
+/* Seit 2.124.0: AGB-Hero «Vertrag» (data-tsh="vertrag"): Unterschrift zeichnet sich, Siegel stempelt. Reine Darstellung. */
+.tsh .tsh-doc{width:62%;height:auto;position:relative;transform:translateZ(46px);filter:drop-shadow(0 16px 22px rgba(10,5,60,.55));overflow:visible}
+.tsh-sig{stroke-dasharray:1;stroke-dashoffset:1;animation:tshSig 5.6s ease-in-out infinite}
+.tsh-seal{transform-box:fill-box;transform-origin:center;animation:tshSeal 5.6s ease-in-out infinite}
+@keyframes tshSig{0%{stroke-dashoffset:1;opacity:1}32%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes tshSeal{0%,34%{transform:scale(1) rotate(0)}39%{transform:scale(1.22) rotate(-10deg)}44%{transform:scale(.92) rotate(4deg)}49%,100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.tsh-sig,.tsh-seal{animation:none}.tsh-sig{stroke-dashoffset:0}}
+/* BROWSER-KOMPATIBILITAET: Firefox – wie bei der Fahne (Impressum) keine Animation unter dem Schatten-Filter; Unterschrift steht fertig da. */
+@supports (-moz-appearance:none){.tsh-sig,.tsh-seal{animation:none}.tsh-sig{stroke-dashoffset:0}}
+/* Karten */
+.sppb-column-addons:has(.tsl-card){column-width:26rem;column-gap:24px;orphans:3;widows:3;counter-reset:tsl}
+.sppb-column-addons:has(.tsl-card)>*{break-inside:avoid;-webkit-column-break-inside:avoid}
+.sppb-addon.tsl-card{position:relative;overflow:hidden;background:rgba(255,255,255,.82);border:1px solid rgba(91,67,232,.16);border-radius:14px;padding:clamp(20px,4vw,32px);margin:0 0 24px;box-shadow:none;transition:box-shadow .2s ease}
+.sppb-addon.tsl-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);opacity:.7}
+@media(hover:hover){.sppb-addon.tsl-card:hover{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.sppb-addon.tsl-card{transition:none}.sppb-addon.tsl-card:hover{transform:none}}
+.tsl-card h2{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:1.125rem;line-height:1.3;scroll-margin-top:90px}
+.tsl-card h2::before{counter-increment:tsl;content:counter(tsl);flex:0 0 auto;display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;font-size:.9375rem;font-weight:700;box-shadow:none}
+.tsl-card h3{margin:20px 0 10px;font-size:1rem;line-height:1.3}
+.tsl-card.tsl-sub h3{margin-top:0}
+.tsl-card h3:first-child{margin-top:0}
+.tsl-card .sppb-addon-content p,.tsl-card .sppb-addon-content li{line-height:1.65}
+.tsl-card ul{margin:0 0 16px 22px;padding:0}
+.tsl-card li{margin-bottom:6px}
+/* Inhaltsverzeichnis (wird aus den Überschriften der Karten erzeugt) */
+.tsl-toc details{background:rgba(255,255,255,.82);border:1px solid rgba(91,67,232,.16);border-radius:14px;padding:4px 16px;box-shadow:none}
+.tsl-toc summary{cursor:pointer;font-weight:700;font-size:1rem;padding:12px 0;min-height:44px;box-sizing:border-box;color:inherit;list-style:none}
+.tsl-toc summary::-webkit-details-marker{display:none}
+.tsl-toc summary::after{content:"▾";float:right;color:#5B43E8}
+.tsl-toc ol{list-style:none;margin:0;padding:0 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 16px}
+.tsl-toc li{margin:0}
+.tsl-toc a{display:flex;gap:10px;align-items:center;padding:8px 6px;border-radius:6px;color:#5A5672;text-decoration:none;font-size:.9375rem;line-height:1.35;min-height:44px}
+.tsl-toc a b{flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:rgba(91,67,232,.12);color:#5B43E8;font-size:.8125rem}
+.tsl-toc a:hover,.tsl-toc a:focus-visible{background:rgba(91,67,232,.1);color:inherit}
+.sppb-section:has([data-tsl-toc]) .sppb-addon-wrapper{margin:0}
+@media(max-width:983px){.sppb-column-addons:has(.tsl-card){column-width:auto;column-count:1}}
+@media(min-width:1180px){
+ /* Spalten des Page Builders (setzen sonst je 100 %): links 25 % Inhaltsverzeichnis (klebt beim Scrollen), rechts 75 % Karten */
+ .sppb-section:has([data-tsl-toc]) .sppb-row{flex-wrap:nowrap}
+ .sppb-section:has([data-tsl-toc]) .sppb-row-column:has([data-tsl-toc]){flex:0 0 25%!important;max-width:25%!important;width:25%!important;padding-right:24px!important;box-sizing:border-box;position:sticky!important;top:84px;align-self:flex-start!important}
+ .sppb-section:has([data-tsl-toc]) .sppb-row-column:has(.tsl-card){flex:0 0 75%!important;max-width:75%!important;width:75%!important}
+ .sppb-section .tsl-toc{position:static!important;top:auto!important}
+ .tsl-toc summary{cursor:default;pointer-events:none}.tsl-toc summary::after{content:none}
+ .tsl-toc ol{display:block}
+}
+
+/* Seit 2.51.1: Einheitliche Fusszeile (Modul im Footer-Bereich) – Desktop mittig und in Inhaltsbreite statt linksbündig/schmal (reine Darstellung) */
+footer.container-footer .mod-sppagebuilder{width:100%;max-width:1040px;margin-inline:auto}
+
+/* ===== Zwei-Faktor-Authentifizierung (seit 2.54.0, mfa.js) ===== */
+/* Seit 2.127.0: Der Bereich ist eine Kachel (.panel) wie «Lizenz» und «Laufzeit und Verlängerung» (Rand, Rundung, Schatten, Innenabstand kommen von .panel in survey.css;
+   Überschrift und Einleitung wie dort, Unterabschnitte mit Trennlinie wie .term-sec). Farben nur über Variablen (--line, --ink, --ink-soft) → Hell/Dunkel ohne Zusatzregeln.
+   BACKWARD COMPATIBILITY: reine Darstellung, Kennungen (mfa, mfaH, mfaRoot) und Abläufe unverändert.
+   BROWSER-KOMPATIBILITAET: nur Flex/Rahmen, keine transform-/Filter-Effekte (Chromium, Firefox, Safari). */
+.mfa-box{margin:22px 0 0}
+.mfa-box h3{margin:0 0 6px}.mfa-box h3+.hint{margin:0 0 14px}.mfa-box h4{margin:18px 0 6px;font-size:1rem}
+.mfa-box h4.mfa-sub{margin:20px 0 10px;padding:18px 0 0;border-top:1px solid var(--line,#e5e2f5);font-size:1rem;font-weight:700}
+.mfa-box h4.mfa-sub+.mfa-item{border-top:0;padding-top:0}
+.mfa-box h4.mfa-sub+.hint{margin:0 0 4px}
+.mfa-box>.hint+.btn{margin-top:8px}
+.mfa-status{display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.875rem;background:#f3f1fc;color:var(--ink-soft,#5b5875)}
+.mfa-status.on{background:#e8f7ee;color:#17623a}
+.mfa-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line,#e5e2f5)}
+.mfa-info{display:flex;flex-direction:column;gap:2px;min-width:0}.mfa-info strong{overflow-wrap:anywhere}
+.mfa-box .row,.mfa-dlg .row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.mfa-qr{display:block;margin:10px 0;width:200px;height:200px;max-width:100%;border:1px solid var(--line,#e5e2f5);border-radius:10px;background:#fff}
+.mfa-secret{display:block;margin:4px 0 12px;padding:10px 12px;border-radius:6px;background:#f6f4ff;font:700 .9375rem/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere;user-select:all}
+.mfa-codes{margin:14px 0;padding:14px;border:1px solid var(--line,#e5e2f5);border-radius:10px;background:#faf9ff}
+.mfa-codelist{margin:10px 0;padding:12px 14px;border-radius:6px;background:#fff;border:1px dashed var(--line,#cfc9ee);font:700 1rem/1.7 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;columns:2;column-gap:28px;white-space:pre}
+.mfa-box .field,.mfa-dlg .field{display:block;margin:12px 0}.mfa-box .field span,.mfa-dlg .field span{display:block;font-weight:700;font-size:.875rem;margin-bottom:4px}
+.mfa-box input[type=text],.mfa-dlg input[type=text]{width:100%;min-height:46px;padding:10px 13px;font:inherit;font-size:16px;border:1px solid var(--line,#d9d5ee);border-radius:6px;background:#fff;color:inherit;box-sizing:border-box}
+.mfa-dlg{margin:auto;border:1px solid var(--line,#e5e2f5);border-radius:14px;padding:22px;max-width:min(92vw,440px);width:100%;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));color:var(--ink,#1f2340);background:#fff;box-sizing:border-box}
+.mfa-dlg::backdrop{background:rgba(23,32,51,.45)}.mfa-dlg h2{margin:0 0 6px;font-size:1.25rem}
+.mfa-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.mfa-tab[aria-selected=true]{background:var(--accent,#5B43E8);border-color:var(--accent,#5B43E8);color:#fff}
+.mfa-err{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#fff1ee;color:#8a2a12;font-size:.875rem}
+.mfa-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+@media(max-width:480px){.mfa-codelist{columns:1}.mfa-box .row .btn,.mfa-dlg .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.mfa-dlg{transition:none}}
+.org-mfa{margin:4px 0 16px;padding:12px 14px;border:1px solid var(--line,#e5e2f5);border-radius:10px;background:#faf9ff}.org-mfa .hint{margin:6px 0 0}
+.org-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;background:#f3f1fc;color:var(--ink-soft,#5b5875)}.org-badge.mfa-yes{background:#e8f7ee;color:#17623a}.org-badge.mfa-no{background:#fff1ee;color:#8a2a12}
+/* Seit 2.133.0: Passkeys (passkey.js) – einmalige Einladung (Dialog), Bereich in «Mein Konto», Knopf «Mit Passkey anmelden».
+   Farben über Variablen (--surface, --surface-2, --line, --line-s, --ink, --ink-soft, --accent, --accent-t, --accent-tx) → gelten in Hell und Dunkel;
+   feste Farben (Erfolg, Fehler) im Abschnitt «DARK von Hand (seit 2.133.0)». BROWSER-KOMPATIBILITAET: keine transform/Filter an Klickzielen, kein backdrop-filter, Bewegung keine. */
+.pk-dlg{max-width:min(92vw,480px);padding:26px}
+.pk-dlg h2{margin:0 0 8px;font-size:1.375rem;line-height:1.3;text-wrap:balance}
+.pk-badge{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 0 16px;border-radius:10px;background:var(--accent-t,#EEEBFD);color:var(--accent-tx,#4A33D1)}
+.pk-badge .pk-ic{width:26px;height:26px}
+.pk-badge-ok{background:#E8F7EE;color:#17623A}
+.pk-lead{margin:0 0 16px}
+.pk-points{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:12px;font-size:.9375rem}
+.pk-points li{display:flex;gap:12px;align-items:flex-start}
+.pk-points .pk-ic{flex:0 0 auto;width:20px;height:20px;margin-top:2px;color:var(--accent,#5B43E8)}
+.pk-note{margin:0 0 20px;padding:10px 12px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:var(--surface-2,#FBFAFE);color:var(--ink-soft,#5A5672);font-size:.875rem}
+.pk-acts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+.pk-acts-end{justify-content:flex-end;margin-top:6px}
+.pk-acts .btn{min-height:44px}
+.pk-wait{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:14px;border-radius:10px;background:var(--accent-t,#EEEBFD);color:var(--accent-tx,#4A33D1);font-weight:700}
+.pk-wait::before{content:"";flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--accent,#5B43E8)}
+.pk-wait[hidden]{display:none}
+.pk-err{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#FFF1EE;color:#8A2A12;font-size:.9375rem}
+.pk-dlg .field,.pk-box .field{display:block;margin:12px 0}
+.pk-dlg .field span,.pk-box .field span{display:block;margin-bottom:4px;font-weight:700;font-size:.875rem}
+.pk-dlg input[type=text],.pk-box input[type=text]{width:100%;max-width:420px;min-height:46px;padding:10px 13px;font:inherit;font-size:16px;border:1px solid var(--line-s,#CFCAE0);border-radius:6px;background:var(--surface,#fff);color:inherit;box-sizing:border-box}
+.pk-dlg input[type=text]{max-width:none}
+.pk-codes{margin:0}
+.pk-h3{margin:0;font-size:1.125rem}
+.pk-h4{margin:0 0 4px;font-size:1rem}
+.pk-box{margin-top:22px}
+.pk-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:6px}
+.pk-pill{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--accent-t,#EEEBFD);color:var(--accent-tx,#4A33D1);font-size:.8125rem;font-weight:700;white-space:nowrap}
+.pk-pill-on{background:#E8F7EE;color:#17623A}
+.pk-list{list-style:none;margin:14px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pk-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:14px 16px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:var(--surface,#fff)}
+.pk-item .pk-acts{margin:0}
+.pk-info{min-width:0;flex:1 1 240px}
+.pk-info .hint{display:block;margin:2px 0 0}
+.pk-name{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.pk-name strong{overflow-wrap:anywhere}
+.pk-ren{flex:1 1 240px;margin:0!important}
+.pk-add{margin:14px 0 4px;padding:18px;border:1px solid var(--line-s,#CFCAE0);border-radius:10px;background:var(--surface-2,#FBFAFE)}
+.pk-fine{margin:-6px 0 12px;font-size:.8125rem}
+.pk-privacy{margin:16px 0 8px;padding:10px 12px;border-radius:10px;background:var(--accent-t,#F4F2FF);color:var(--accent-tx,#4A3F7A);font-size:.875rem}
+.pk-stale{margin:12px 0}
+.pk-login-wrap{margin:0 0 4px}
+.pk-login{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px}
+.pk-login .pk-ic{width:20px;height:20px}
+.pk-login[aria-busy=true]{opacity:.7;cursor:progress}
+.pk-or{display:flex;align-items:center;gap:10px;margin:18px 0 6px;color:var(--ink-soft,#5A5672);font-size:.875rem}
+.pk-or::before,.pk-or::after{content:"";flex:1;height:1px;background:var(--line,#E3E0EE)}
+@media(max-width:480px){.pk-dlg{padding:22px 18px}.pk-acts-end{flex-direction:column-reverse}.pk-acts-end .btn,.pk-item .pk-acts .btn{flex:1 1 auto}}
+/* 2.59.4: Startseite/Seiten mit Karten (SP Page Builder «Feature»): Karten einer Reihe gleich hoch; steht direkt unter einer Karte ein Knopf, sitzt er unten in der Karte. Nur Darstellung, ohne :has() bleibt das bisherige Layout. */
+.sppb-column-addons:has(>.addon-root-feature){display:flex;flex-direction:column}
+.sppb-column-addons:has(>.addon-root-feature)>.addon-root-feature{flex:1 1 auto;display:flex;flex-direction:column}
+.sppb-column-addons:has(>.addon-root-feature)>.addon-root-feature>.clearfix{flex:1 1 auto;display:flex;flex-direction:column}
+.sppb-column-addons:has(>.addon-root-feature)>.addon-root-feature .sppb-addon-feature{flex:1 1 auto}
+.sppb-column-addons:has(>.addon-root-feature+.addon-root-button){position:relative}
+.sppb-column-addons:has(>.addon-root-feature+.addon-root-button)>.addon-root-feature .sppb-addon-feature{padding-bottom:88px}
+.sppb-column-addons:has(>.addon-root-feature+.addon-root-button)>.addon-root-button{position:absolute;left:26px;bottom:22px;margin:0;z-index:2}
+
+/* Seit 2.59.11: Fehlerseite 404 (Plugin 2.15.0, Option «error_page»). Wiederverwendet das Hero-Design (.tsh) von Impressum/Datenschutz.
+   Grosse, pulsierende «404» in Ringen; reine CSS-Animation, mit prefers-reduced-motion abgeschaltet. */
+/* Seit 2.132.6: Breite = Inhaltsbreite (Template-Raster 1040 px, user.css); vorher 1180 px → 12 px waagrechter Überlauf bei 1280 px */
+.site-grid>.ts404-wrap{grid-column:1/-1;justify-self:center;width:100%;max-width:1180px;margin:28px auto 8px;padding:0}
+.ts404.tsh{margin:0}
+.ts404 .tsh-in{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.ts404 .tsh-stage{cursor:default;width:clamp(190px,34vw,340px);aspect-ratio:1/1;overflow:visible}
+.ts404 .tsh-ring{width:80%;margin:-40% 0 0 -40%}
+.ts404 .tsh-glow{width:84%;margin:-42% 0 0 -42%}
+.ts404-num{position:relative;z-index:1;font-weight:700;font-size:clamp(4.2rem,15vw,8.6rem);line-height:1;letter-spacing:-.045em;color:#fff;
+  background:linear-gradient(180deg,#fff 15%,#CFC6FF 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 16px rgba(142,124,255,.6));animation:ts404Pulse 2.4s ease-in-out infinite;transform-origin:50% 55%;user-select:none}
+@keyframes ts404Pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 12px rgba(142,124,255,.5))}50%{transform:scale(1.08);filter:drop-shadow(0 0 34px rgba(176,158,255,.95))}}
+.ts404-btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.ts404 a.ts404-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:6px;font-weight:700;font-size:.95rem;line-height:1.2;
+  text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.ts404 a.ts404-btn:hover,.ts404 a.ts404-btn:focus-visible{background:rgba(255,255,255,.2);transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(10,5,60,.7);color:#fff}
+.ts404 a.ts404-btn-p{background:#fff;color:#2A1D8F;border-color:#fff}
+.ts404 a.ts404-btn-p:hover,.ts404 a.ts404-btn-p:focus-visible{background:#EFEBFF;color:#2A1D8F}
+.ts404 a.ts404-btn:focus-visible,.ts404 .ts404-links a:focus-visible{outline:3px solid #B9ACFF;outline-offset:2px}
+.ts404-links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.ts404-links li{margin:0}
+.ts404 .ts404-links a{display:inline-block;padding:6px 13px;border-radius:99px;font-size:.84rem;font-weight:600;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.ts404 .ts404-links a:hover{background:rgba(255,255,255,.2);color:#fff}
+/* Seit 2.132.4: Kennzeichnungen im Hero der Systemseiten nach Design-System (Variante B «getönt ohne Rahmen», Radius 6 px) mit eigenem Symbol je Aussage
+   (Symbole setzt common.js; ohne JavaScript bleibt das Häkchen). Hero selbst, Animation und Reaktion unverändert. */
+.tsh .tsh-kick{border-radius:6px;border-color:transparent;background:rgba(255,255,255,.12);font-weight:700;letter-spacing:0}
+.tsh .tsh-chips li{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:6px;border-color:transparent;background:rgba(255,255,255,.12);font-size:.875rem;font-weight:700;line-height:1.3;white-space:nowrap}
+.tsh .tsh-chips.has-ic li::before{content:none}
+.tsh-ci{width:16px;height:16px;flex:0 0 auto;color:#CFC6FF}
+.ts404 .ts404-links a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px 6px 10px;border-radius:6px;border-color:transparent;background:rgba(255,255,255,.12);font-size:.875rem;font-weight:700;transition:background-color .15s ease}
+.ts404 .ts404-links a:hover{background:rgba(255,255,255,.22)}
+@media (max-width:380px){.tsh .tsh-chips li{white-space:normal}}
+
+@media(max-width:720px){
+ .site-grid>.ts404-wrap{width:calc(100vw - 24px);margin-top:16px}
+ .ts404 .tsh-in{grid-template-columns:1fr}
+ .ts404 .tsh-stage{width:clamp(170px,56vw,250px)}
+ .ts404-btns,.ts404-links{justify-content:center}
+ .ts404 a.ts404-btn{flex:1 1 100%;max-width:340px}
+}
+@media(prefers-reduced-motion:reduce){.ts404-num{animation:none}.ts404 a.ts404-btn{transition:none}}
+
+/* Seit 2.59.17: 3D-Neigung der «404» (common.js, .ts404-stage): Tiefe der Zahl; Ringe/Glühen liegen bereits hinter der Ebene */
+.ts404 .tsh-stage{cursor:pointer;touch-action:pan-y}
+.ts404 .tsh-float,.ts404 .tsh-tilt{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.ts404 .tsh-tilt>.tsh-ring,.ts404 .tsh-tilt>.tsh-glow{position:absolute}
+.ts404-z{position:relative;z-index:1;transform:translateZ(46px)}
+
+/* Ordner-Seitenleiste wie in Outlook (seit 2.65.2) */
+.org-ablage{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:18px;align-items:start}
+.org-tree{border:1px solid var(--line,#e5e2f5);border-radius:10px;background:#fff;padding:8px;position:sticky;top:12px}
+.org-tree-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 8px}
+.org-tree-new{appearance:none;border:1px solid var(--line,#d9d5ee);background:#fff;color:var(--ink,#1f2340);border-radius:999px;padding:5px 12px;font:inherit;font-size:.875rem;font-weight:700;cursor:pointer}
+/* Seit 2.89.15: Ordnerzeile mit Textfeld in der Ordnerablage (Baum) */
+.org-trow.org-edit{box-shadow:inset 0 0 0 2px var(--accent,#5B43E8);background:#f4f2ff}
+.org-treeform{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;margin:0;padding:3px 4px 3px 0}
+.org-treeform input{flex:1 1 auto;min-width:0;width:100%;padding:6px 8px;font-size:.9375rem}
+.org-treeform button{appearance:none;flex:none;width:30px;height:30px;border:1px solid var(--line,#d9d5ee);background:#fff;color:var(--ink,#1f2340);border-radius:6px;font:inherit;font-size:.875rem;font-weight:700;cursor:pointer;line-height:1;padding:0}
+.org-treeform .org-tf-ok{background:var(--accent,#5B43E8);border-color:var(--accent,#5B43E8);color:#fff}
+.org-tree-list{list-style:none;margin:0;padding:0}
+.org-trow{display:flex;align-items:center;gap:2px;border-radius:10px;position:relative;min-height:40px}
+.org-trow:hover{background:#f4f2ff}
+.org-trow.on,.org-trow.on:hover{background:transparent;box-shadow:inset 0 0 0 2px var(--accent,#5B43E8)} /* seit 2.89.4: gewählter Ordner nur umrandet */
+.org-trow.on .org-name{font-weight:700}
+.org-tog,.org-tog-sp{flex:none;width:28px;height:36px;display:inline-flex;align-items:center;justify-content:center}
+.org-tog{appearance:none;border:0;background:none;color:#6b6788;cursor:pointer;font-size:.8125rem;border-radius:6px}
+.org-tog span{display:inline-block;transition:none}
+.org-tog.open span{transform:rotate(90deg)}
+.org-name{appearance:none;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 6px;border-radius:6px}
+.org-name-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-cnt{flex:none;font-size:.8125rem;opacity:.7}
+.org-plus,.org-more{flex:none;appearance:none;border:0;background:none;width:34px;height:34px;border-radius:6px;font:inherit;font-size:1.125rem;line-height:1;color:var(--accent,#5B43E8);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.org-more{color:#6b6788;letter-spacing:1px}
+.org-plus:hover,.org-more:hover,.org-tog:hover{background:rgba(91,67,232,.14)}
+.org-tree button:focus-visible,.org-ablage button:focus-visible{outline:3px solid var(--accent,#5B43E8);outline-offset:1px}
+.org-menu-wrap{position:relative;flex:none}
+.org-menu.org-menu-l{left:0;right:auto}
+.org-fpanel .org-bsec{border-top:0;margin-top:0;padding-top:0}
+.org-folder-tools{align-items:center}
+.org-menu{position:absolute;right:0;top:100%;z-index:20;min-width:210px;background:#fff;color:#1A1730;border:1px solid var(--line,#d9d5ee);border-radius:10px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));padding:6px;display:flex;flex-direction:column}
+.org-menu button{appearance:none;border:0;background:none;font:inherit;text-align:left;padding:10px 12px;border-radius:6px;cursor:pointer;color:inherit}
+.org-menu button:hover{background:#f4f2ff}
+.org-menu .danger{color:#b3261e}
+.org-menu .hint{margin:4px 10px;font-size:.8125rem}
+.org-tree-empty{margin:8px 6px}
+.org-main{min-width:0}
+@media (max-width:760px){.org-ablage{grid-template-columns:minmax(0,1fr)}.org-tree{position:static;max-height:300px;overflow:auto}}
+@media (prefers-reduced-motion:reduce){.org-tog span{transition:none}}
+.org-trow.lv1{padding-left:4px}.org-trow.lv2{padding-left:20px}.org-trow.lv3{padding-left:36px}.org-trow.lv4{padding-left:52px}
+/* Seit 2.66.0: Vorlagen & Branding (Organisation → Team → Ordner), Erstellen aus dem Ordner */
+.org-brand{display:grid;gap:10px;margin:10px 0}
+.org-brand-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.org-brand-l{flex:none;min-width:64px;font-weight:700}
+.org-brand input[type=color]{width:44px;height:36px;padding:2px;border:1px solid var(--line,#d9d5ee);border-radius:6px;background:#fff;cursor:pointer}
+.org-brand input[type=file]{max-width:100%;font:inherit;font-size:.875rem}
+.org-brand-logo{max-width:120px;max-height:48px;object-fit:contain;border:1px solid var(--line,#e5e2f5);border-radius:6px;padding:4px;background:#fff}
+.org-bsec h4{margin:0 0 6px}
+.org-tpls{display:grid;gap:6px;margin:8px 0}
+.org-tplrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line,#e5e2f5);border-radius:10px}
+.org-tplrow strong{min-width:0;overflow-wrap:anywhere}
+.org-fpanel{margin:0 0 14px}
+.org-fpanel .field{margin:10px 0}
+.org-create{margin:0 0 14px;padding:12px;border:1px dashed var(--accent,#5B43E8);border-radius:10px}
+.org-create .row{gap:8px;flex-wrap:wrap}
+.org-create .hint{margin:8px 0 0}
+.org-brand input[type=range]{width:min(220px,60%);accent-color:var(--accent,#5B43E8)}.org-size-out{font-weight:700;min-width:4ch}
+
+/* Seit 2.66.8: Eigene Akzentfarbe (Premium-Branding): Fusszeile bleibt im Standard-Design, Weltkugel/Sprachwahl nimmt die Akzentfarbe an.
+   Nur aktiv mit html.tsu-branded (gesetzte Akzentfarbe). BACKWARD COMPATIBILITY: ohne Branding unverändert (#6F5CFF). */
+html.tsu-branded footer,html.tsu-branded .container-footer,html.tsu-branded .ts-footer{--accent:#5B43E8;--accent-2:#FF7A59;--on-accent:initial}
+html.tsu-branded .ts-lang-ico{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+html.tsu-branded .ts-lang-btn:hover,html.tsu-branded .ts-lang-btn[aria-expanded="true"]{border-color:var(--accent);box-shadow:none}
+html.tsu-branded .ts-lang-btn:focus-visible,html.tsu-branded .ts-lang-menu a:focus-visible{outline-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+html.tsu-branded .ts-lang-menu a b{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+html.tsu-branded .ts-lang-menu a:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+html.tsu-branded .ts-lang-menu a[aria-current]{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+html.tsu-branded .ts-lang-menu a[aria-current] b{background:var(--accent);color:var(--on-accent,#fff)}
+
+/* BROWSER-KOMPATIBILITAET (seit 2.67.3) – Chromium, Safari, Firefox.
+   Schaltflächen und Klickziele verschieben/skalieren sich bei :hover/:active NICHT mehr. Firefox löst «click» nur aus, wenn mousedown und mouseup
+   auf demselben Element liegen; bewegte Klickziele (translateY/scale) führten dort zu verlorenen Klicks («mehrfach klicken»). Rückmeldung nur per Schatten/Filter. */
+html .btn:hover,html .btn:active,html .acc-btn:active,html .vote-cell:hover,html .vote-cell:active,html .icon-btn:active,html .admin-row-btn:active,
+html .add-menu button:active,html .type-choice label:active,html .choice:active,
+html .date-picker-trigger:hover .date-picker-btn,html .time-input-combo:hover .time-picker-btn{transform:none!important}
+html .btn:active,html .acc-btn:active,html .vote-cell:active{filter:brightness(.93)}
+
+/* Seit 2.68.0: Organisation wählen (mehrere Organisationen pro Konto), Austreten, Organisationsname */
+.org-pick{margin:0 0 14px}
+.org-pick select{width:100%;max-width:460px;min-height:44px;font:inherit;padding:9px 12px;border:1px solid var(--line,#d9d5ee);border-radius:6px;background:#fff;color:inherit}
+.org-pick .hint{margin:6px 0 0}
+.org-leave{margin-top:18px}
+/* BUGFIX 2.101.0: nur das Namensfeld der Organisation (.field.org-name) – die Ordnerzeilen der Team-Ablage (.org-trow .org-name) erbten sonst 16 px Abstand nach unten */
+.field.org-name{margin:0 0 16px}
+.field.org-name .row{display:flex;flex-wrap:wrap;gap:8px}
+.field.org-name input{flex:1 1 220px;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line,#d9d5ee);border-radius:6px;background:#fff;color:inherit}
+
+/* 2.83.1: auffällige Einladungskarte (Konto-Seite) und stärkeres Beitritts-Banner */
+.inv-card{border:2px solid var(--accent,#5B43E8);background:#f4f1ff;border-radius:14px;padding:16px 18px;margin:0 0 16px;color:#2a2350;box-shadow:none}
+.inv-card[hidden]{display:none}
+.inv-card .inv-h{display:block;font-size:1.125rem;color:var(--accent,#5B43E8);margin-bottom:6px}
+.inv-card p{margin:0 0 8px}
+.inv-card ol{margin:0;padding-left:1.3em}
+.inv-card li{margin:4px 0}
+.org-inv{border:2px solid var(--accent,#5B43E8);background:#f4f1ff;border-radius:10px;padding:14px 16px;font-weight:700}
+
+/* ===== FIREFOX-OPTIMIERUNG (seit 2.84.0) – BROWSER-KOMPATIBILITAET =====
+   Nur Firefox (und Firefox-Forks wie LibreWolf, Waterfox, Tor Browser; @supports -moz-appearance trifft ausschliesslich Gecko). Andere Browser unverändert.
+   Reine Darstellung, keine Änderung an Daten/Layout: Firefox zeichnet animierte Filter und viele gleichzeitig animierte SVG-Gruppen auf dem Hauptthread neu. */
+button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0}
+@supports (-moz-appearance:none){
+  /* Datenschutz-Hero: die Streifen-Welle der Schweizer Fahne (je Streifen eine Animation unter einem Schatten-Filter) steht still; Schweben, Ringe und Glühen bleiben. */
+  .tsh-fs{animation:none}
+  /* 404-Seite: Puls nur noch über transform statt über einen animierten Filter (drop-shadow wird sonst jedes Bild neu berechnet). */
+  .ts404-num{animation-name:ts404PulseFx;filter:drop-shadow(0 0 22px rgba(142,124,255,.55))}
+  @keyframes ts404PulseFx{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+}
+
+/* Seit 2.85.0: Darstellungs-Umschalter in der Fusszeile (Automatisch / Hell / Dunkel). common.js fügt ihn ein; die Wahl steht nur im localStorage dieses Browsers («tsu_theme»). */
+.ts-theme{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px auto 0;font-size:.875rem}
+.ts-theme label{font-weight:700;color:var(--ink-soft,#5A5672)}
+.ts-theme select,footer .ts-theme select{appearance:auto;width:auto;min-width:190px;max-width:100%;min-height:40px;padding:6px 12px;border:1px solid var(--line,#E3E0EE);border-radius:6px;background:#fff;color:var(--ink,#1A1730);font:inherit;cursor:pointer}
+.ts-theme select:focus-visible{outline:3px solid rgba(91,67,232,.35);outline-offset:2px}
+html[data-theme="light"]{color-scheme:light}
+/* Seit 2.89.3: Team-Liste (Variante B) – Ordnerbaum direkt unter dem gewählten Team, Reihenfolge per Menü «⋯» (kein Ziehen nötig) */
+.org-teamcol{min-width:0}
+.org-teams-h{display:block;margin:0 0 6px}
+.org-teams-hint{margin:0 0 8px;font-size:.8125rem}
+.org-teams{list-style:none;margin:0;padding:0}
+.org-team{margin:0 0 6px}
+.org-tm-row{display:flex;align-items:center;gap:4px;min-height:44px;border:1px solid var(--line,#ddd5ee);border-radius:10px;background:#fff;padding:0 6px 0 4px;position:relative}
+.org-tm-row:hover{background:#f4f2ff}
+.org-tm-row.on,.org-tm-row.on:hover{background:#efe8fb;border-color:var(--accent,#5B43E8)}
+.org-tm-name{flex:1;min-width:0;appearance:none;border:0;background:none;font:inherit;font-weight:700;text-align:left;color:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 6px;border-radius:6px}
+.org-tm-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-tm-caret{width:14px;flex:none;font-size:.75rem;color:#6b6788}
+.org-tm-n{flex:none;font-size:.8125rem;color:#5d5879;background:#f1edf9;border-radius:999px;padding:2px 8px}
+.org-tm-more{width:40px;height:40px}
+.org-teamcol button:focus-visible{outline:3px solid var(--accent,#5B43E8);outline-offset:1px}
+.org-team-body{margin:6px 0 10px 12px;border-left:3px solid var(--accent,#5B43E8)}
+.org-team-body .org-tree{position:static;border-left:0;border-radius:0 10px 10px 0}
+/* Seit 2.89.7/2.89.8: Kopfzeile (Logo, Anmelden, Sprache) steht auf allen Seiten an derselben Stelle. Referenz ist die Startseite:
+   Am Desktop (ab 900 px) steht das Logo linksbündig und die Sprachwahl rechtsbündig mit den Blöcken der Startseite
+   (Seitenbreite 1040 px, innen 67 px = Template-Rand 16 + Komponentenrand 36 + Page-Builder-Rand 15); auf schmalen Bildschirmen Rand clamp(16px,4vw,36px).
+   Kopfzeile 75 px hoch (14 px oben/unten, 46 px Inhalt, 1 px Linie). Gilt für die Joomla-Kopfzeile (Startseite, FAQ, Funktionen …)
+   und die Kopfzeilen der Komponentenseiten (Umfragen/Dashboard: header>.wrap, Terminsuche: header>.hdr-wrap).
+   BACKWARD COMPATIBILITY: reine Geometrie; Farben, Hell/Dunkel und Funktion unverändert. */
+:root{--ts-hdr-w:1040px;--ts-hdr-pad:clamp(16px,4vw,36px)}
+@media(min-width:900px){:root{--ts-hdr-pad:67px}}
+.container-header>.grid-child:not(.container-nav){width:100%!important;max-width:var(--ts-hdr-w)!important;margin:0 auto!important;padding:14px var(--ts-hdr-pad)!important;box-sizing:border-box!important;min-height:74px;align-items:center!important}
+.container-header>.container-nav{top:14px!important;left:auto!important;right:max(var(--ts-hdr-pad),calc((100% - var(--ts-hdr-w))/2 + var(--ts-hdr-pad)))!important;width:auto!important;height:46px!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:flex-end!important}
+.container-header .ts-hdr-actions{gap:10px!important}
+.container-header .ts-login{padding:6px 12px!important;gap:3px!important}
+.container-header .ts-lang-btn{box-sizing:border-box!important;height:46px!important;min-height:46px!important}
+header>.wrap,header>.hdr-wrap{width:100%;max-width:var(--ts-hdr-w);margin:0 auto;padding-inline:var(--ts-hdr-pad);box-sizing:border-box}
+/* Seit 2.89.9: gleiche Inhaltsbreite wie die Startseite (1040 px Seite, 67 px Rand = 906 px Blöcke bei 1512 px) auf Umfragen, Dashboard, Terminsuche und Premium-Seiten.
+   Ausnahme: Umfrageansicht (.wrap.poll-view) – mindestens dieselbe Breite, bei breiter Auswertungstabelle darf sie wachsen (siehe termin.css/fitPollWidth).
+   Datenschutz/Impressum (Page-Builder-Seiten) bleiben bewusst unverändert. BACKWARD COMPATIBILITY: reine Geometrie. */
+.wrap:not(.poll-view){max-width:var(--ts-hdr-w);padding-inline:var(--ts-hdr-pad);box-sizing:border-box}
+@media(min-width:900px){.tsu-premium{padding-inline:15px}}
+/* Entwürfe (seit 2.99.0): Liste gespeicherter Entwürfe, Statuszeile und zweite Aktion neben «Erstellen».
+   Farben nur über Variablen (--ink, --ink-soft, --line, --danger, --accent) bzw. transparente Violett-Töne → gelten unverändert in Hell und Dunkel (kein Eintrag im DARK-Block nötig).
+   Keine Animation, keine transform-/Filter-Effekte (Firefox, Safari gleichrangig). */
+.dr-wrap{margin:0 0 16px}
+.dr-wrap[hidden]{display:none}
+.dr-box>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.dr-box>summary:focus-visible{outline:2px solid var(--accent,#5B43E8);outline-offset:3px;border-radius:6px}
+.dr-hint-top{margin:2px 0 12px}
+.dr-dash-h{margin:18px 0 8px}
+.dr-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dr-item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent,#5B43E8) 6%,transparent)}
+.dr-main{flex:1 1 220px;min-width:0}
+.dr-title{margin:0;font-weight:700;overflow-wrap:anywhere}
+.dr-meta{margin:2px 0 0}
+.dr-src{font-weight:700}
+.dr-src-acct{color:var(--accent,#5B43E8)}
+.dr-kind{display:inline-block;margin-right:8px;padding:2px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;border:1px solid color-mix(in srgb,var(--accent,#5B43E8) 45%,transparent);background:color-mix(in srgb,var(--accent,#5B43E8) 14%,transparent)}
+.dr-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dr-del{color:var(--danger,#c43d4f)}
+.dr-hint{margin:0 0 14px;padding:8px 12px;font-size:.9375rem;line-height:1.45;color:var(--ink);border-left:4px solid var(--accent,#5B43E8);border-radius:2px 10px 10px 2px;background:color-mix(in srgb,var(--accent,#5B43E8) 8%,transparent)}
+.dr-hint[hidden]{display:none}
+.dr-bar{margin-top:16px}
+.dr-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.sticky-actions #btnDraft{white-space:normal;line-height:1.2}
+.sticky-actions .size-info:empty{display:none} /* leeres Feld nimmt sonst eine Lücke der Leiste ein (Handy: Vorschau und Entwurf nebeneinander) */
+@media (max-width:560px){
+  .dr-btns{flex-direction:column-reverse}
+  .dr-btns .btn{width:100%}
+  .dr-actions{width:100%}
+  .dr-actions .btn{flex:1 1 0}
+  .sticky-actions #btnPreview,.sticky-actions #btnDraft{width:auto;flex:1 1 calc(50% - 5px);min-width:0;padding-left:12px;padding-right:12px}
+  .sticky-actions #btnCreate{flex:1 1 100%}
+}
+/* ===== Organisation – vereinfachte Oberfläche (seit 2.101.0) =====
+   Segment-Leiste (4 Reiter), Kopf mit Name/Kennzahlen, Team-Auswahlfeld, Ordnerbaum (≤ 760 px eingeklappt), Zeilen mit Menü «⋯», Menü als Blatt von unten (≤ 600 px),
+   Mitglieder-Filter und Team-Chips. Reine Darstellung; Daten, API und Verschlüsselung unverändert.
+   BROWSER-KOMPATIBILITAET: keine transform-/Filter-Effekte an Klickzielen, kein backdrop-filter, Blatt per position:fixed (Chromium, Firefox, Safari inkl. iOS). Dunkel: Einträge im DARK-Block. */
+.org-box .pill{display:inline-block} /* BUGFIX: survey.css blendet .pill bis 480 px aus – im Organisationsbereich tragen Pillen Status (Eingeladen/abgelaufen) und Art (Terminsuche/Umfrage) */
+.org-box .btn{width:auto} /* survey.css macht Schaltflächen bis 480 px vollbreit; im Organisationsbereich stehen sie in Zeilen */
+.org-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.org-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 12px}
+.org-top-name{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+.org-top-meta{font-size:.875rem;color:var(--ink-soft,#5A5672)}
+.org-tabs.org-seg{display:flex;flex-wrap:nowrap;gap:4px;margin:0 0 16px;padding:4px;border:1px solid var(--line,#E3E0EE);border-radius:6px;background:#fff;overflow-x:auto}
+.org-tabs.org-seg .org-tab{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:8px 14px;min-height:42px;border:0;border-radius:6px;background:transparent;color:var(--ink-soft,#5A5672);white-space:nowrap}
+.org-tabs.org-seg .org-tab:hover{background:rgba(91,67,232,.08)}
+.org-tabs.org-seg .org-tab[aria-selected="true"],.org-tabs.org-seg .org-tab[aria-selected="true"]:hover{background:var(--accent,#5B43E8);color:#fff;border:0}
+.org-tabs.org-seg .tab-ink{display:none}
+/* Seit 2.107.0: gleitende Markierung der Segment-Leiste (common.js, TSU_TABS.seg). «seg-on» setzt erst das Skript – ohne es färbt sich der gewählte Reiter
+   wie bisher selbst. Die Markierung liegt unter den Reitern und ist kein Klickziel; die Reiter bewegen sich nicht (Firefox). Dunkel: DARK-Block (von Hand). */
+.org-seg-thumb{position:absolute;left:0;top:0;z-index:0;background:var(--accent,#5B43E8);pointer-events:none}
+.org-tabs.org-seg.seg-on .org-tab{position:relative;z-index:1}
+.org-tabs.org-seg.seg-on .org-tab[aria-selected="true"],.org-tabs.org-seg.seg-on .org-tab[aria-selected="true"]:hover{background:transparent}
+@media print{.org-seg-thumb{display:none}.org-tabs.org-seg.seg-on .org-tab[aria-selected="true"]{background:var(--accent,#6f5cff)}}
+.org-gear{display:none;width:1.2em;height:1.2em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:600px){.org-tabs.org-seg .org-tab{padding:8px 8px;font-size:.9375rem}.org-tab-set{flex:0 0 48px!important}.org-tab-set .org-tab-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.org-gear{display:inline-block}}
+/* Team-Ablage */
+.org-side{display:flex;flex-direction:column;gap:12px;min-width:0;position:sticky;top:12px}
+.org-side .org-tree{position:static}
+.org-side-l{display:block;margin:0 2px 6px;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft,#5A5672)}
+.org-teampick-row{display:flex;align-items:center;gap:6px}
+.org-teampick select,.org-imove select{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-weight:700;padding:8px 12px;border:1px solid var(--line,#E3E0EE);border-radius:6px;background:#fff;color:inherit}
+.org-imove select{font-weight:400;flex:0 1 280px}
+.org-team1{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff}
+.org-fpick{display:none}
+.org-ftoggle{appearance:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.org-ftoggle-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-ftoggle[aria-expanded="true"] .org-caret{display:inline-block;rotate:180deg}
+.org-ftoggle:focus-visible,.org-teampick select:focus-visible,.org-fchip:focus-visible,.org-ilink:focus-visible{outline:3px solid var(--accent,#5B43E8);outline-offset:1px}
+@media(max-width:760px){.org-side{position:static}.org-fpick{display:block}.org-side:not(.ftree-open) .org-tree{display:none}.org-side .org-tree{max-height:none}}
+.org-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 12px}
+.org-bar .org-crumbs{margin:0;min-width:0}
+.org-bar .org-folder-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0;align-items:center}
+.org-menu.org-menu-r{right:0;left:auto}
+.org-items{border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff;padding:2px 14px}
+.org-items .org-empty{margin:12px 0}
+.org-irow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid rgba(91,67,232,.12)}
+.org-irow:first-child{border-top:0}
+.org-ilink{display:block;min-width:0;padding:4px 2px;border-radius:6px;color:inherit;text-decoration:none}
+a.org-ilink:hover .org-ititle{color:var(--accent,#5B43E8);text-decoration:underline}
+.org-ititle{display:block;font-weight:700;overflow-wrap:anywhere}
+.org-imeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px;font-size:.875rem;color:var(--ink-soft,#5A5672)}
+.org-imeta .pill{padding:1px 8px;font-size:.75rem}
+.org-irow.expired .org-ilink{opacity:.62}
+.org-iopen-sp{display:block;width:0}
+.org-imove{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 0 8px}
+.org-imove label{font-size:.875rem;font-weight:700}
+.org-addlink{margin:0 0 12px;padding:12px 14px;border:1px dashed var(--accent,#5B43E8);border-radius:10px}
+.org-addlink-h{display:block;font-weight:700;margin:0 0 8px}
+.org-box .org-more{width:40px;height:40px;font-size:1.25rem}
+.org-teampick .org-more{border:1px solid var(--line,#E3E0EE);height:44px;width:44px}
+.org-sheet-bg,.org-sheet-h{display:none}
+@media(max-width:600px){
+  .org-irow .org-iopen,.org-irow .org-iopen-sp{display:none}
+  .org-irow{grid-template-columns:minmax(0,1fr) auto}
+  .org-box .org-more{width:44px;height:44px}
+  .org-bar .org-crumbs{flex:1 1 100%}
+  .org-sheet-bg{display:block;position:fixed;inset:0;z-index:1000;background:rgba(23,32,51,.45)}
+  .org-menu.org-sheet{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:1001;min-width:0;max-height:80vh;overflow:auto;border-radius:10px 10px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(20,16,40,.12)}
+  .org-sheet .org-sheet-h{display:block;padding:4px 6px 10px;font-size:1rem;overflow-wrap:anywhere}
+  .org-sheet button[role="menuitem"]{min-height:48px;border-radius:0;border-top:1px solid rgba(91,67,232,.12)}
+}
+/* Verwaltung: Teams und Mitglieder als Liste */
+.org-rows{border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff;padding:2px 14px;margin:0 0 12px}
+.org-lrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid rgba(91,67,232,.12)}
+.org-lrow:first-child{border-top:0}
+.org-lrow>.org-menu-wrap{grid-column:-2/-1;grid-row:1}
+.org-rows .org-member{border-top:1px solid rgba(91,67,232,.12);padding:10px 0}
+.org-rows .org-member:first-child{border-top:0}
+.org-lmain{min-width:0;display:flex;flex-direction:column;gap:4px}
+.org-lname{overflow-wrap:anywhere}
+.org-lmeta{font-size:.875rem;color:var(--ink-soft,#5A5672)}
+.org-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.org-pills .pill{padding:1px 8px;font-size:.75rem}
+.org-box .pill.pill-ok{color:#17623a;border-color:#bfe3d0;background:#f1faf5}
+.org-box .pill.pill-wait{color:#7a4f00;border-color:#efd9a8;background:#fff8e8}
+.org-box .pill.pill-bad{color:#a12a3a;border-color:#f0c6cd;background:#fdf3f5}
+.org-pills .org-badge{padding:1px 8px;font-size:.75rem}
+.org-tchips{display:flex;flex-wrap:wrap;gap:4px}
+.org-tchip{font-size:.8125rem;font-weight:700;color:#4b3fc4;background:rgba(91,67,232,.10);border-radius:6px;padding:1px 7px}
+.org-star{color:#b7791f}
+.org-lpanel{grid-column:1/-1;margin:4px 0 2px;padding:12px 14px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:rgba(91,67,232,.04)}
+.org-lpanel .org-tsec{border-top:0;padding-top:0}
+.org-mtop{margin:0 0 12px}
+.org-box .org-invbox{padding:12px 16px}
+.org-fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.org-fchip{appearance:none;flex:none;min-height:36px;padding:5px 12px;border:1px solid var(--line,#E3E0EE);border-radius:999px;background:#fff;color:var(--ink-soft,#5A5672);font:inherit;font-size:.875rem;font-weight:700;cursor:pointer}
+.org-fchip[aria-pressed="true"]{background:rgba(91,67,232,.12);border-color:rgba(91,67,232,.45);color:var(--accent,#5B43E8)}
+.org-fchip-n{font-weight:400;opacity:.8}
+.org-newteam{margin:0 0 14px}
+.org-filebtn{position:relative;cursor:pointer}
+.org-filebtn:focus-within{outline:3px solid var(--accent,#5B43E8);outline-offset:2px}
+@media(max-width:600px){.org-lrow{grid-template-columns:minmax(0,1fr) auto}.org-lrow>.btn{grid-row:2;grid-column:1;justify-self:start}.org-fchip{min-height:40px}}
+.org-pills .pill{white-space:nowrap}
+@media print{.org-sheet-bg{display:none}}
+
+@media(min-width:601px){.org-menu.org-sheet{min-width:230px}.org-menu.org-sheet button[role="menuitem"]{white-space:nowrap}} /* 2.102.1: Menüeinträge am Desktop ohne Zeilenumbruch («In Ordner verschieben …») */
+/* Team-Admin-Ansicht (seit 2.102.0): Kopf mit Team, Kennzahlen, «+ Person einladen» und Menü «⋯»; Einladen mit sichtbaren Beschriftungen. Farben nur über Variablen bzw. bestehende Klassen (Dunkel über vorhandene Einträge). */
+.org-tadmin .org-teampick{margin:0 0 14px}
+.org-tahead{display:flex;align-items:center;gap:8px 10px;margin:0 0 12px}
+.org-tahead>.org-lmain{flex:1 1 auto}
+.org-tahead-name{font-size:1.125rem;overflow-wrap:anywhere}
+.org-tainv{margin:0 0 12px}
+.org-tainv-h{display:block;margin:0 0 8px}
+.org-tainv-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.org-tainv-f .field{margin:0 0 10px}
+.org-tainv-f input,.org-tainv-f select{width:100%;min-height:44px}
+.org-tapanel{margin:0 0 12px}
+.org-tanote{margin:4px 0 0;font-size:.875rem}
+@media(max-width:600px){.org-tahead{flex-wrap:wrap}.org-tahead>.org-lmain{flex:1 1 calc(100% - 60px)}.org-tahead .org-invbtn{order:3;flex:1 1 100%}}
+
+/* Klick auf den Namen öffnet/schliesst die Bearbeitung (seit 2.103.0). Kein transform am Klickziel (Firefox); nur der Pfeil dreht sich. */
+.org-ltoggle{appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;margin:0;padding:2px 0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.org-ltoggle-t{overflow-wrap:anywhere}
+.org-ltoggle:hover .org-ltoggle-t{color:var(--accent,#5B43E8);text-decoration:underline;text-underline-offset:3px}
+.org-ltoggle:focus-visible{outline:3px solid var(--accent,#5B43E8);outline-offset:2px;border-radius:6px}
+.org-ltoggle .org-caret{display:inline-block;font-size:.8em;color:var(--ink-soft,#5A5672)}
+.org-ltoggle[aria-expanded="true"] .org-caret{rotate:180deg}
+.org-tahead .org-ltoggle{font-size:1.125rem}
+.org-ledit .org-ledit-name{margin:0 0 12px}
+.org-ledit .org-ledit-name .row{display:flex;flex-wrap:wrap;gap:8px}
+.org-ledit .org-ledit-name input{flex:1 1 220px;min-width:0;min-height:44px}
+.org-ledit .org-bsec{margin-top:12px}
+@media(max-width:600px){.org-ltoggle{min-height:44px}}
+
+/* Rolle je Team als Segment-Schalter (seit 2.104.0). Klickziel ist das label; das Radio bleibt fokussierbar (Tastatur), ist aber visuell versteckt. Kein transform/:has(). */
+.org-roles{margin:0 0 6px}
+.org-rolerow{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-top:1px solid rgba(91,67,232,.12)}
+.org-rolerow:first-child{border-top:0}
+.org-rolerow-n{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.org-role{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;flex:none;gap:3px;margin:0;padding:3px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff}
+/* 2.104.2: gleitende Markierung (nicht klickbar, darum transform erlaubt); gleiche Dauer/Kurve wie die Tab-Linie */
+.org-role-thumb{position:absolute;top:3px;bottom:3px;left:3px;z-index:0;width:calc((100% - 6px - (var(--n,3) - 1) * 3px) / var(--n,3));border-radius:6px;background:rgba(91,67,232,.12);box-shadow:inset 0 0 0 1px rgba(91,67,232,.45);transform:translateX(calc(var(--i,0) * (100% + 3px)));transition:background-color .2s ease,box-shadow .2s ease;pointer-events:none}
+.org-role-thumb.adm{background:var(--accent,#5B43E8);box-shadow:none}
+.org-role-o{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:38px;padding:6px 12px;border-radius:6px;font-size:.875rem;font-weight:700;color:var(--ink-soft,#5A5672);white-space:nowrap;cursor:pointer;user-select:none}
+.org-role-o input{position:absolute;inset:auto;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.org-role-o:hover{background:rgba(91,67,232,.08)}
+.org-role-o{transition:color .2s ease}
+.org-role-o.on{color:var(--accent,#5B43E8)}
+.org-role-o.on:hover{background:transparent}
+.org-role-o.on.adm{color:#fff}
+@media(prefers-reduced-motion:reduce){.org-role-thumb,.org-role-o{transition:none}}
+.org-role-o input:focus-visible~.org-role-l,.org-role-o input:focus-visible~.org-role-s{outline:3px solid var(--accent,#5B43E8);outline-offset:9px;border-radius:4px} /* 2.104.2: Fokusrahmen nur bei Tastaturbedienung (nicht nach Mausklick) */
+.org-role-s{display:none}
+.org-invplan .org-rolerow{padding:6px 0}
+@media(max-width:600px){.org-rolerow{flex-wrap:wrap}.org-role{display:grid;flex:1 1 100%}.org-role-o{min-width:0;min-height:44px;padding:6px 4px}.org-role-l{display:none}.org-role-s{display:inline}}
+
+/* Beitritt per Code (seit 2.105.0): Schalter, Code, Eingabe, Wartezustand, Anfragen. Kein transform an Klickzielen (Firefox), kein backdrop-filter.
+   Schalter-Knopf ist kein Klickziel (pointer-events:none) und darf darum gleiten. Dunkel: Einträge im DARK-Block (von Hand ergänzt). */
+.org-jsec{margin-top:18px;padding-top:14px;border-top:1px solid rgba(91,67,232,.14)}
+.org-jhead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.org-jhead h4{margin:0 0 2px}
+.org-jhead .hint{margin:0}
+.org-switch{position:relative;flex:none;width:52px;height:30px;margin:2px 0 0;padding:0;border:0;border-radius:999px;background:#cfcbe8;cursor:pointer;transition:background-color .2s ease}
+.org-switch[aria-checked="true"]{background:var(--accent,#5B43E8)}
+.org-switch-k{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(23,32,51,.25);transition:none;pointer-events:none}
+.org-switch[aria-checked="true"] .org-switch-k{transform:translateX(22px)}
+.org-switch:focus-visible{outline:3px solid var(--accent,#5B43E8);outline-offset:3px}
+.org-switch::before{content:"";position:absolute;inset:-8px}
+.org-jcode{margin:6px 0 10px;padding:12px 14px;border:1px dashed rgba(91,67,232,.55);border-radius:6px;background:#f4f2ff;color:#3a2f99;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.25rem;letter-spacing:.08em;text-align:center;overflow-wrap:anywhere;user-select:all}
+.org-jsec>.org-side-l{display:block;margin:14px 0 0}
+.org-join .field{margin-top:12px}
+.org-jbtns{flex-wrap:wrap;gap:8px}
+.org-jbtns .btn{width:auto}
+.org-jmail{margin-top:12px}
+.org-jmail .row{margin-top:8px}
+.org-join{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff}
+.org-join h4{margin:0 0 4px}
+.org-join>.hint{margin-top:0}
+.org-jcode-in{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.org-jstat{margin:5px 0 0}
+.org-jstat.ok{color:#1d7a52;font-weight:700}
+/* 2.128.1: Organisation einrichten – Fehler zum Verwaltungscode direkt am Feld (rot; Dunkel-Entsprechung im Abschnitt nach DARK-END) */
+.org-adm-err{margin:6px 0 0;color:#c43d4f;font-weight:700}
+#orgAdm[aria-invalid="true"]{border-color:#c43d4f}
+.org-jstat.bad{color:var(--danger,#c43d4f);font-weight:700}
+.org-jact{justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.org-join .org-jact{justify-content:flex-start}
+.org-jact .btn{width:auto}
+.org-box .btn.org-jdecl{color:var(--danger,#c43d4f)}
+.org-jreq .org-lpanel{margin-top:8px;padding:0;border:0;background:transparent}
+.org-jwait{margin:0 0 12px;padding:14px 16px;border:1px solid #efd9a8;border-radius:10px;background:#fff8e8;color:#5a3d00}
+.org-jwait p{margin:4px 0 8px}
+.org-jwait-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.org-jwait .btn{width:auto}
+.org-jmore{margin:0 0 12px}
+.org-jbanner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid #efd9a8;border-radius:10px;background:#fff8e8;color:#5a3d00;font-weight:700}
+.org-jbanner .btn{width:auto}
+.org-tbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#d9480f;color:#fff;font-size:.75rem;font-weight:700;line-height:20px;vertical-align:1px}
+.org-jreq{background:#fffdf6;border-top-color:#efd9a8;padding-left:10px;padding-right:10px;border-radius:10px;margin:0 0 6px;border:1px solid #efd9a8}
+.org-jlogin{font-size:.875rem;color:var(--ink,#1A1730);overflow-wrap:anywhere}
+.org-jdate{font-size:.8125rem;color:var(--ink-soft,#5A5672)}
+.org-leave.row{display:flex;flex-wrap:wrap;gap:8px}
+.org-leave.row .btn{width:auto}
+@media(max-width:600px){.org-jact .btn{flex:1 1 auto}.org-jcode{font-size:1.125rem}}
+@media(prefers-reduced-motion:reduce){.org-switch,.org-switch-k{transition:none}}
+
+/* Einstellungen der Organisation neu gegliedert (seit 2.106.0): Abschnitte mit Überschrift und gleichem Abstand, Schalterzeilen (Titel + Erklärung links,
+   Schieberegler rechts), Einladungsnachricht zum Beitritt per Code. Kein transform an Klickzielen (Firefox), kein backdrop-filter, kein :has().
+   Farben über Variablen (--line, --ink-soft, --danger); Dunkel: Einträge im DARK-Block (von Hand ergänzt). */
+.org-set .org-ssec{margin:0;padding:22px 0;border-top:1px solid var(--line,#e5e2f5)}
+.org-set .org-ssec:first-of-type{padding-top:4px;border-top:0}
+.org-set .org-ssec>h4,.org-set .org-srow h4{margin:0 0 12px;font-size:1rem}
+.org-set .org-srow h4{margin-bottom:2px}
+.org-set .field.org-name{margin:0}
+.org-srow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.org-srow-t{flex:1 1 auto;min-width:0}
+.org-srow-l{font-weight:700}
+.org-srow label{cursor:pointer}
+.org-srow .hint{margin:2px 0 0;max-width:68ch}
+/* Seit 2.134.0: zweiter Schieberegler im selben Abschnitt («Sicherheit»): Abstand und feine Trennlinie, nur für diese Zeile (andere Abschnitte unverändert). Hell und Dunkel über die Variable --line. */
+.org-srow.org-srow-next{margin-top:16px;padding-top:16px;border-top:1px solid var(--line,#e5e2f5)}
+.org-set .org-jmail{margin-top:18px;padding-top:18px;border-top:1px dashed var(--line,#e5e2f5)}
+.org-set .org-danger .btn{color:var(--danger,#c43d4f);border-color:currentColor}
+.org-jmsg{margin:14px 0 4px;padding:16px;border:1px solid var(--line,#e5e2f5);border-radius:10px;background:#faf9ff}
+.org-jmsg h5{margin:0 0 4px;font-size:1rem}
+.org-jmsg>.hint{margin:0 0 12px;max-width:68ch}
+.org-jmsg .field{margin:0 0 12px}
+.org-jmsg .field label{display:block;margin:0 0 4px;font-weight:700;font-size:.875rem}
+.org-jmsg select{min-height:44px;max-width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line,#d9d5ee);border-radius:6px;background:#fff;color:inherit}
+.org-jmsg-prev{margin:0 0 12px;max-height:440px;overflow:auto;border:1px solid var(--line,#e5e2f5);border-radius:10px;background:#f4f3fb;color:#1b1633;color-scheme:light;text-align:left}
+.org-jmsg-prev:focus-visible{outline:3px solid var(--accent,#5B43E8);outline-offset:2px}
+.org-jmsg-prev a{cursor:default}
+.org-jmsg-prev img{max-width:none}
+.org-jmsg-prev h1,.org-jmsg-prev h2,.org-jmsg-prev p{max-width:none;text-wrap:wrap}
+.org-jmsg-act{flex-wrap:wrap;gap:8px}
+.org-jmsg-act .btn{width:auto}
+@media(max-width:600px){.org-jmsg{padding:12px}.org-jmsg-act .btn{flex:1 1 auto;text-align:center}}
+
+/* Seit 2.109.0: fliegender Stellvertreter des Erstellen-Knopfs (common.js, TSU_TABS.fly). Kein Klickziel, nur während der Bewegung im Dokument;
+   Aussehen wie die violetten Hauptknöpfe (bunte Fläche: im Dunkelmodus unverändert). Zwei Beschriftungen übereinander für den fliessenden Textwechsel. */
+.tsu-fly{position:fixed;left:0;top:0;z-index:70;display:block;overflow:hidden;pointer-events:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));will-change:transform}
+.tsu-fly>span{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+@media print{.tsu-fly{display:none}}
+/* Seit 2.108.0: Platz der Bildlaufleiste im Dashboard reservieren (Klasse setzt common.js), damit die Seite beim Reiterwechsel nicht seitlich rutscht. */
+html.tsu-gutter{scrollbar-gutter:stable}
+
+/* seit 2.122.0: Formatierte Beschreibungen (richtext.js) – Werkzeugleiste, Eingabefeld und Anzeige (Umfragen und Terminsuche).
+   Feste Farbpalette (Kontrast ≥ 4.5:1 auf Weiss und dem hellvioletten Hintergrund; dunkel eigene, helle Töne). Druck bleibt hell.
+   BROWSER-KOMPATIBILITAET: keine transform/Filter an Klickzielen; Fokus über :focus-visible bzw. .rt-focus (Chromium, Firefox, Safari inkl. iOS). */
+.rt-b{font-weight:700}
+.rt-i{font-style:italic}
+.rt-u{text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.18em}
+.rt-c-red{color:#c92a2a}.rt-c-orange{color:#b54708}.rt-c-green{color:#2b7a3b}.rt-c-blue{color:#1864ab}.rt-c-violet{color:#6741d9}.rt-c-gray{color:#5c6370}
+.rt-bg-red{background:#c92a2a}.rt-bg-orange{background:#b54708}.rt-bg-green{background:#2b7a3b}.rt-bg-blue{background:#1864ab}.rt-bg-violet{background:#6741d9}.rt-bg-gray{background:#5c6370}
+textarea.rt-src,.rt-src[hidden]{display:none!important}
+.rt-wrap{position:relative;width:100%;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:rgba(255,255,255,.95)}
+.rt-wrap.rt-focus{border-color:var(--accent,#5B43E8);outline:3px solid rgba(91,67,232,.18)}
+.rt-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 6px 5px;border-bottom:1px solid var(--line,#E3E0EE)}
+.rt-btn,.rt-swb{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:38px;height:38px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink,#1A1730);font:700 1rem/1 var(--body,inherit);cursor:pointer;touch-action:manipulation}
+.rt-btn:hover,.rt-swb:hover{background:rgba(91,67,232,.08)}
+.rt-btn[aria-pressed="true"]{background:rgba(91,67,232,.14);border-color:rgba(91,67,232,.35);color:var(--accent,#5B43E8)}
+.rt-btn:focus-visible,.rt-swb:focus-visible{outline:3px solid rgba(91,67,232,.45);outline-offset:1px}
+.rt-g{font-family:Georgia,'Times New Roman',serif;font-size:1.125rem;line-height:1}
+.rt-gb{font-weight:700}.rt-gi{font-style:italic;font-weight:700}.rt-gu{text-decoration:underline;text-underline-offset:.15em;font-weight:700}.rt-ga{font-weight:700}
+.rt-sep{width:1px;height:22px;margin:0 4px;background:var(--line,#E3E0EE)}
+.rt-cwrap{position:relative;display:inline-flex}
+.rt-cbtn{flex-direction:column;gap:2px;padding-top:4px}
+.rt-sw{display:block;width:18px;height:4px;border-radius:2px;background:var(--ink,#1A1730)}
+.rt-caret{display:none}
+.rt-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;display:grid;grid-template-columns:repeat(7,auto);gap:4px;padding:8px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+.rt-pop[hidden]{display:none}
+.rt-swb{min-width:38px;padding:0}
+.rt-swb[aria-pressed="true"]{border-color:var(--accent,#5B43E8)}
+.rt-dot{display:block;width:22px;height:22px;border-radius:50%}
+.rt-dot-default{background:var(--ink,#1A1730);box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)} /* seit 2.122.1: Schwarz = Standardfarbe (dunkel: weiss über --ink) */
+.rt-ed{display:block;width:100%;padding:10px 13px;font:400 1rem/1.55 var(--body,inherit);color:var(--ink,#1A1730);white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text;max-height:60vh;overflow:auto}
+.rt-ed:empty::before{content:attr(data-ph);color:var(--ink-soft,#5A5672)}
+@media(max-width:480px){.rt-btn,.rt-swb{min-width:44px;height:44px}.rt-pop{grid-template-columns:repeat(4,auto)}}
+@media print{.rt-c-red,.rt-c-orange,.rt-c-green,.rt-c-blue,.rt-c-violet,.rt-c-gray{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* DARK-BEGIN (seit 2.85.0) – automatisch erzeugt aus den Hellmodus-Regeln, nicht von Hand ändern */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]){color-scheme:dark;--ink:#fff;--ink-soft:#B9B3D4;--paper:#151027;--line:#2F2850;--danger:#ff8a98;--ts-ink:#fff}
+html:not([data-theme="light"]) body{background-color:#151027;color:#fff}
+html:not([data-theme="light"]) ::placeholder{color:#9b95bc;opacity:1}
+html:not([data-theme="light"]) ::selection{background:#5B43E8;color:#fff}
+html:not([data-theme="light"]) .site-grid,html:not([data-theme="light"]) main,html:not([data-theme="light"]) .container-component,html:not([data-theme="light"]) .container-footer,html:not([data-theme="light"]) footer.footer{background-color:transparent;color:#fff}
+html:not([data-theme="light"]) .ts-theme select{background:#1C1733;color:#fff;border-color:#3D3563}
+html:not([data-theme="light"]) .ts-theme label{color:#B9B3D4}
+html:not([data-theme="light"]){--ts-ink:#fff;--ts-ink-soft:#B9B3D4;--ts-paper:#151027;--ts-line:#3D3563;--body-color:#fff;--cassiopeia-color-primary:#fff;--cassiopeia-color-hover:#b9acff}
+html:not([data-theme="light"]) body.site{background:var(--paper);color:#fff}
+html:not([data-theme="light"]) body.site a:hover,html:not([data-theme="light"]) body.site a:focus{color:#b9acff}
+html:not([data-theme="light"]) .container-header{background:var(--ts-surface)!important;border-bottom-color:var(--ts-line)}
+html:not([data-theme="light"]) .container-header .site-description,html:not([data-theme="light"]) .ts-badge{background:none;border-color:transparent;color:#B9B3D4}html:not([data-theme="light"]) .ts-tag{background:#2A2250;border-color:transparent;color:#C9BFFF}
+html:not([data-theme="light"]) .ts-login,html:not([data-theme="light"]) .ts-login a,html:not([data-theme="light"]) .container-header .mod-menu a.ts-login{background:#1C1733;color:#fff!important;border-color:#3D3563}
+html:not([data-theme="light"]) .ts-card{background:#1C1733;border-color:rgba(255,255,255,.12)}
+html:not([data-theme="light"]) .ts-card:hover{background:#1C1733}
+html:not([data-theme="light"]) .ts-card .sppb-icon,html:not([data-theme="light"]) .ts-card .sppb-icon-container{background:#241D45!important;background:color-mix(in srgb,var(--card-tone) 18%,#1C1733)!important;color:#fff!important}html:not([data-theme="light"]) .ts-card:hover .sppb-icon,html:not([data-theme="light"]) .ts-card:hover .sppb-icon-container,html:not([data-theme="light"]) .ts-card.mobile-icon-active .sppb-icon,html:not([data-theme="light"]) .ts-card.mobile-icon-active .sppb-icon-container{background:var(--card-tone)!important}
+html:not([data-theme="light"]) .ts-poll{background:#1C1733;border-color:rgba(255,255,255,.12);box-shadow:none}
+html:not([data-theme="light"]) .ts-server-note{background:none;color:var(--ts-ink-soft);border-color:transparent}
+html:not([data-theme="light"]) body.site .ts-beta{background:#241D45;color:#fff;border-color:transparent;box-shadow:none}
+html:not([data-theme="light"]) body.site .ts-beta a:hover,html:not([data-theme="light"]) body.site .ts-beta a:focus-visible{color:#DCD5FF}
+html:not([data-theme="light"]) .ts-logo-img{filter:invert(1) hue-rotate(170deg) brightness(1.2) saturate(1.2)}
+html:not([data-theme="light"]) body.site .ts-account-icon{background:#241D45!important;background:color-mix(in srgb,var(--card-tone) 18%,#1C1733)!important;color:#fff;border-color:transparent}
+html:not([data-theme="light"]) body.site .ts-account-icon svg{color:#fff}
+html:not([data-theme="light"]) body .tsd details{background:#1C1733;color:#fff;border-color:rgba(111,92,255,.45)}
+html:not([data-theme="light"]) body .tsd details[open]{border-color:rgba(111,92,255,.7)}
+html:not([data-theme="light"]) body .tsd summary,html:not([data-theme="light"]) body .tsd details p,html:not([data-theme="light"]) body .tsd details li{color:#fff}
+html:not([data-theme="light"]) body .tsd details code{background:#151027;color:#e6e1ff}
+html:not([data-theme="light"]) body .tsd-ico{background:color-mix(in srgb,currentColor 16%,#1C1733)!important}
+/* Seit 2.88.2: Feedback-Formular (Convert Forms) im Dunkelmodus: Beschriftung hell, Felder schwarz mit weisser Schrift */
+html:not([data-theme="light"]) body .convertforms .cf-label,html:not([data-theme="light"]) body #feedback-formular .cf-label,html:not([data-theme="light"]) body .convertforms .cf-text-left,html:not([data-theme="light"]) body .convertforms .captcha-equation{color:#B9B3D4!important}
+html:not([data-theme="light"]) body .convertforms input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]),html:not([data-theme="light"]) body .convertforms select,html:not([data-theme="light"]) body .convertforms textarea,html:not([data-theme="light"]) body #feedback-formular .cf-input,html:not([data-theme="light"]) body #feedback-formular .choices__inner{background:#1C1733!important;color:#fff!important;border-color:#3D3563!important}
+html:not([data-theme="light"]) body .convertforms input::placeholder,html:not([data-theme="light"]) body .convertforms textarea::placeholder{color:#9b95bc!important}
+html:not([data-theme="light"]) .part-link{background:#151027}
+html:not([data-theme="light"]) .part-link-row input{border:1px solid var(--line,#383550);background:#1C1733}
+html:not([data-theme="light"]) .ts-lang-btn{border:1px solid var(--line,#2F2850);background:#1C1733;color:var(--ink,var(--ts-ink,#B9B3D4))}
+html:not([data-theme="light"]) .ts-lang-chev{color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .ts-lang-menu{background:#1C1733;border:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .ts-lang-menu a{color:var(--ink,var(--ts-ink,#B9B3D4))!important}
+html:not([data-theme="light"]) .org-tabs{border-bottom:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-tab{color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .org-chip{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-items select,html:not([data-theme="light"]) .org-new select,html:not([data-theme="light"]) .org-new input,html:not([data-theme="light"]) .org-addlink input,html:not([data-theme="light"]) .org-link input{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-member{border-top:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-danger{border-top:1px dashed var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-save select{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-tree-new{background:#1C1733;color:#fff;border-color:var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-crumb-sep{color:#B9B3D4}
+html:not([data-theme="light"]) .org-subfolders{border-left:2px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-tsec{border-top:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-invplan{border:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-invbox{border:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .ts-accmenu{background:#1C1733;border:1px solid var(--line,#2F2850);color:#fff}
+html:not([data-theme="light"]) .ts-accmenu-who{color:#B9B3D4}
+html:not([data-theme="light"]) .ts-accmenu .ts-accmenu-item{color:#fff!important}
+html:not([data-theme="light"]) .ts-accmenu .ts-accmenu-out{color:#ff8a98!important}
+html:not([data-theme="light"]) .ts-accmenu-item:hover,html:not([data-theme="light"]) .ts-accmenu-item:focus-visible{background:rgba(111,92,255,.28)}
+html:not([data-theme="light"]) .ts-accnote{background:#2b2057;color:#fff}
+html:not([data-theme="light"]) .org-mdet>summary{color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .sppb-addon.tsl-card{background:#1C1733}
+html:not([data-theme="light"]) .tsl-toc details{background:#1C1733}
+html:not([data-theme="light"]) .tsl-toc a{color:#B9B3D4}
+html:not([data-theme="light"]) .mfa-status{background:#1b1632;color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .mfa-status.on{background:#192e22;color:#b5eecf}
+html:not([data-theme="light"]) .mfa-item{border-top:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .mfa-box h4.mfa-sub{border-top:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .mfa-qr{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .mfa-secret{background:#151027}
+html:not([data-theme="light"]) .mfa-codes{border:1px solid var(--line,#2F2850);background:#151027}
+html:not([data-theme="light"]) .mfa-codelist{background:#1C1733;border:1px dashed var(--line,#373154)}
+html:not([data-theme="light"]) .mfa-box input[type=text],html:not([data-theme="light"]) .mfa-dlg input[type=text]{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .mfa-dlg{border:1px solid var(--line,#2F2850);color:var(--ink,#B9B3D4);background:#1C1733}
+html:not([data-theme="light"]) .mfa-err{background:#371710;color:#ef9781}
+html:not([data-theme="light"]) .org-mfa{border:1px solid var(--line,#2F2850);background:#151027}
+html:not([data-theme="light"]) .org-badge{background:#1b1632;color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .org-badge.mfa-yes{background:#192e22;color:#b5eecf}
+html:not([data-theme="light"]) .org-badge.mfa-no{background:#371710;color:#ef9781}
+html:not([data-theme="light"]) .org-tree{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-trow:hover{background:#151027}
+html:not([data-theme="light"]) .org-trow.org-edit{background:#151027}
+html:not([data-theme="light"]) .org-treeform button{background:#1C1733;color:#fff;border-color:var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-treeform .org-tf-ok{background:#5B43E8;border-color:#5B43E8;color:#fff}
+html:not([data-theme="light"]) .org-tog{color:#B9B3D4}
+html:not([data-theme="light"]) .org-more{color:#B9B3D4}
+html:not([data-theme="light"]) .org-menu{background:#1C1733;color:#c0cbe2;border:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-menu button:hover{background:#151027}
+html:not([data-theme="light"]) .org-menu .danger{color:#eb8a85}
+html:not([data-theme="light"]) .org-brand input[type=color]{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-brand-logo{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-tplrow{border:1px solid var(--line,#2F2850)}
+html:not([data-theme="light"]) .org-pick select{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-name input{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .inv-card{background:#151027;color:#c5bfe3}
+html:not([data-theme="light"]) .org-inv{background:#151027}
+html:not([data-theme="light"]) .ts-theme label{color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .ts-theme select,html:not([data-theme="light"]) footer .ts-theme select{border:1px solid var(--line,#343055);background:#1C1733;color:var(--ink,#c0cbe2)}
+html:not([data-theme="light"]) .org-tm-row{border:1px solid var(--line,#2F2850);background:#1C1733}
+html:not([data-theme="light"]) .org-tm-row:hover{background:#151027}
+html:not([data-theme="light"]) .org-tm-row.on,html:not([data-theme="light"]) .org-tm-row.on:hover{background:#151027;border-color:var(--accent,#5B43E8)}
+html:not([data-theme="light"]) .org-tm-caret{color:#B9B3D4}
+html:not([data-theme="light"]) .org-tm-n{color:#B9B3D4;background:#1a1540}
+html:not([data-theme="light"]) .org-tm-more{color:#B9B3D4}
+/* Organisation, vereinfachte Oberfläche (seit 2.101.0) – von Hand ergänzt; bei Neugenerierung erhalten */
+html:not([data-theme="light"]) .org-tabs.org-seg{background:#1C1733;border-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-tabs.org-seg .org-tab{color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .org-tabs.org-seg .org-tab:hover{background:#151027}
+html:not([data-theme="light"]) .org-tabs.org-seg .org-tab[aria-selected="true"]{background:#5B43E8;color:#fff}
+/* Gleitende Segment-Markierung (seit 2.107.0) – von Hand ergänzt */
+html:not([data-theme="light"]) .org-seg-thumb{background:#5B43E8}
+html:not([data-theme="light"]) .org-tabs.org-seg.seg-on .org-tab[aria-selected="true"],html:not([data-theme="light"]) .org-tabs.org-seg.seg-on .org-tab[aria-selected="true"]:hover{background:transparent}
+html:not([data-theme="light"]) .org-teampick select,html:not([data-theme="light"]) .org-imove select,html:not([data-theme="light"]) .org-team1,html:not([data-theme="light"]) .org-ftoggle,html:not([data-theme="light"]) .org-items,html:not([data-theme="light"]) .org-rows,html:not([data-theme="light"]) .org-fchip{background:#1C1733;color:#fff;border-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-fchip[aria-pressed="true"]{background:#151027;border-color:#5B43E8;color:#cfc6ff}
+html:not([data-theme="light"]) .org-irow,html:not([data-theme="light"]) .org-lrow,html:not([data-theme="light"]) .org-rows .org-member{border-top-color:#2F2850}
+html:not([data-theme="light"]) .org-tchip{background:#151027;color:#cfc6ff}
+html:not([data-theme="light"]) .org-lpanel{background:#120c2e;border-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-box .pill.pill-ok{background:#192e22;color:#b5eecf;border-color:#2c5a40}
+html:not([data-theme="light"]) .org-box .pill.pill-wait{background:#33260b;color:#f3d38e;border-color:#5c4718}
+html:not([data-theme="light"]) .org-box .pill.pill-bad{background:#371710;color:#ef9781;border-color:#6a2c22}
+html:not([data-theme="light"]) .org-star{color:#f3c56b}
+html:not([data-theme="light"]) .org-sheet button[role="menuitem"]{border-top-color:#2F2850}
+html:not([data-theme="light"]) .org-addlink{border-color:#8e7cff}
+/* Rolle je Team (seit 2.104.0) – von Hand ergänzt */
+html:not([data-theme="light"]) .org-role{background:#1C1733;border-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-role-o{color:#B9B3D4}
+html:not([data-theme="light"]) .org-role-o:hover{background:#151027}
+html:not([data-theme="light"]) .org-role-o.on{color:#cfc6ff}
+html:not([data-theme="light"]) .org-role-thumb{background:#151027;box-shadow:inset 0 0 0 1px #5B43E8}
+html:not([data-theme="light"]) .org-role-o.on.adm{color:#fff}
+html:not([data-theme="light"]) .org-role-thumb.adm{background:#5B43E8;box-shadow:none}
+html:not([data-theme="light"]) .org-rolerow{border-top-color:#2F2850}
+/* Beitritt per Code (seit 2.105.0) – von Hand ergänzt */
+html:not([data-theme="light"]) .org-switch{background:#3D3563}
+html:not([data-theme="light"]) .org-switch[aria-checked="true"]{background:#5B43E8}
+html:not([data-theme="light"]) .org-jcode{background:#1C1733;color:#cfc6ff;border-color:#5B43E8}
+html:not([data-theme="light"]) .org-join{background:#1C1733;border-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-jstat.ok{color:#7fd8a8}
+html:not([data-theme="light"]) .org-jwait{background:#33260b;color:#f3d38e;border-color:#5c4718}
+html:not([data-theme="light"]) .org-jbanner{background:#33260b;color:#f3d38e;border-color:#5c4718}
+html:not([data-theme="light"]) .org-jreq{background:#1a1406;border-color:#5c4718}
+html:not([data-theme="light"]) .org-jsec{border-top-color:#2F2850}
+html:not([data-theme="light"]) .org-jreq .org-lpanel{background:transparent}
+/* Einstellungen neu gegliedert + Einladungsnachricht (seit 2.106.0) – von Hand ergänzt; die Vorschau der Nachricht bleibt hell (wie Druck/PDF) */
+html:not([data-theme="light"]) .org-set .org-ssec{border-top-style:solid;border-top-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-set .org-jmail{border-top-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-jmsg{background:#151027;border-color:var(--line,#3D3563)}
+html:not([data-theme="light"]) .org-jmsg select{background:#1C1733;border-color:var(--line,#2F2850);color:#fff}
+html:not([data-theme="light"]) .org-jmsg-prev{border-color:var(--line,#3D3563)}
+}
+@media screen{
+html[data-theme="dark"]{color-scheme:dark;--ink:#fff;--ink-soft:#B9B3D4;--paper:#151027;--line:#2F2850;--danger:#ff8a98;--ts-ink:#fff}
+html[data-theme="dark"] body{background-color:#151027;color:#fff}
+html[data-theme="dark"] ::placeholder{color:#9b95bc;opacity:1}
+html[data-theme="dark"] ::selection{background:#5B43E8;color:#fff}
+html[data-theme="dark"] .site-grid,html[data-theme="dark"] main,html[data-theme="dark"] .container-component,html[data-theme="dark"] .container-footer,html[data-theme="dark"] footer.footer{background-color:transparent;color:#fff}
+html[data-theme="dark"] .ts-theme select{background:#1C1733;color:#fff;border-color:#3D3563}
+html[data-theme="dark"] .ts-theme label{color:#B9B3D4}
+html[data-theme="dark"]{--ts-ink:#fff;--ts-ink-soft:#B9B3D4;--ts-paper:#151027;--ts-line:#3D3563;--body-color:#fff;--cassiopeia-color-primary:#fff;--cassiopeia-color-hover:#b9acff}
+html[data-theme="dark"] body.site{background:var(--paper);color:#fff}
+html[data-theme="dark"] body.site a:hover,html[data-theme="dark"] body.site a:focus{color:#b9acff}
+html[data-theme="dark"] .container-header{background:var(--ts-surface)!important;border-bottom-color:var(--ts-line)}
+html[data-theme="dark"] .container-header .site-description,html[data-theme="dark"] .ts-badge{background:none;border-color:transparent;color:#B9B3D4}html[data-theme="dark"] .ts-tag{background:#2A2250;border-color:transparent;color:#C9BFFF}
+html[data-theme="dark"] .ts-login,html[data-theme="dark"] .ts-login a,html[data-theme="dark"] .container-header .mod-menu a.ts-login{background:#1C1733;color:#fff!important;border-color:#3D3563}
+html[data-theme="dark"] .ts-card{background:#1C1733;border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .ts-card:hover{background:#1C1733}
+html[data-theme="dark"] .ts-card .sppb-icon,html[data-theme="dark"] .ts-card .sppb-icon-container{background:#241D45!important;background:color-mix(in srgb,var(--card-tone) 18%,#1C1733)!important;color:#fff!important}html[data-theme="dark"] .ts-card:hover .sppb-icon,html[data-theme="dark"] .ts-card:hover .sppb-icon-container,html[data-theme="dark"] .ts-card.mobile-icon-active .sppb-icon,html[data-theme="dark"] .ts-card.mobile-icon-active .sppb-icon-container{background:var(--card-tone)!important}
+html[data-theme="dark"] .ts-poll{background:#1C1733;border-color:rgba(255,255,255,.12);box-shadow:none}
+html[data-theme="dark"] .ts-server-note{background:none;color:var(--ts-ink-soft);border-color:transparent}
+html[data-theme="dark"] body.site .ts-beta{background:#241D45;color:#fff;border-color:transparent;box-shadow:none}
+html[data-theme="dark"] body.site .ts-beta a:hover,html[data-theme="dark"] body.site .ts-beta a:focus-visible{color:#DCD5FF}
+html[data-theme="dark"] .ts-logo-img{filter:invert(1) hue-rotate(170deg) brightness(1.2) saturate(1.2)}
+html[data-theme="dark"] body.site .ts-account-icon{background:#241D45!important;background:color-mix(in srgb,var(--card-tone) 18%,#1C1733)!important;color:#fff;border-color:transparent}
+html[data-theme="dark"] body.site .ts-account-icon svg{color:#fff}
+html[data-theme="dark"] body .tsd details{background:#1C1733;color:#fff;border-color:rgba(111,92,255,.45)}
+html[data-theme="dark"] body .tsd details[open]{border-color:rgba(111,92,255,.7)}
+html[data-theme="dark"] body .tsd summary,html[data-theme="dark"] body .tsd details p,html[data-theme="dark"] body .tsd details li{color:#fff}
+html[data-theme="dark"] body .tsd details code{background:#151027;color:#e6e1ff}
+html[data-theme="dark"] body .tsd-ico{background:color-mix(in srgb,currentColor 16%,#1C1733)!important}
+/* Seit 2.88.2: Feedback-Formular (Convert Forms) im Dunkelmodus: Beschriftung hell, Felder schwarz mit weisser Schrift */
+html[data-theme="dark"] body .convertforms .cf-label,html[data-theme="dark"] body #feedback-formular .cf-label,html[data-theme="dark"] body .convertforms .cf-text-left,html[data-theme="dark"] body .convertforms .captcha-equation{color:#B9B3D4!important}
+html[data-theme="dark"] body .convertforms input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]),html[data-theme="dark"] body .convertforms select,html[data-theme="dark"] body .convertforms textarea,html[data-theme="dark"] body #feedback-formular .cf-input,html[data-theme="dark"] body #feedback-formular .choices__inner{background:#1C1733!important;color:#fff!important;border-color:#3D3563!important}
+html[data-theme="dark"] body .convertforms input::placeholder,html[data-theme="dark"] body .convertforms textarea::placeholder{color:#9b95bc!important}
+html[data-theme="dark"] .part-link{background:#151027}
+html[data-theme="dark"] .part-link-row input{border:1px solid var(--line,#383550);background:#1C1733}
+html[data-theme="dark"] .ts-lang-btn{border:1px solid var(--line,#2F2850);background:#1C1733;color:var(--ink,var(--ts-ink,#B9B3D4))}
+html[data-theme="dark"] .ts-lang-chev{color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .ts-lang-menu{background:#1C1733;border:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .ts-lang-menu a{color:var(--ink,var(--ts-ink,#B9B3D4))!important}
+html[data-theme="dark"] .org-tabs{border-bottom:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .org-tab{color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .org-chip{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-items select,html[data-theme="dark"] .org-new select,html[data-theme="dark"] .org-new input,html[data-theme="dark"] .org-addlink input,html[data-theme="dark"] .org-link input{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-member{border-top:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .org-danger{border-top:1px dashed var(--line,#2F2850)}
+html[data-theme="dark"] .org-save select{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-tree-new{background:#1C1733;color:#fff;border-color:var(--line,#2F2850)}
+html[data-theme="dark"] .org-crumb-sep{color:#B9B3D4}
+html[data-theme="dark"] .org-subfolders{border-left:2px solid var(--line,#2F2850)}
+html[data-theme="dark"] .org-tsec{border-top:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .org-invplan{border:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .org-invbox{border:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .ts-accmenu{background:#1C1733;border:1px solid var(--line,#2F2850);color:#fff}
+html[data-theme="dark"] .ts-accmenu-who{color:#B9B3D4}
+html[data-theme="dark"] .ts-accmenu .ts-accmenu-item{color:#fff!important}
+html[data-theme="dark"] .ts-accmenu .ts-accmenu-out{color:#ff8a98!important}
+html[data-theme="dark"] .ts-accmenu-item:hover,html[data-theme="dark"] .ts-accmenu-item:focus-visible{background:rgba(111,92,255,.28)}
+html[data-theme="dark"] .ts-accnote{background:#2b2057;color:#fff}
+html[data-theme="dark"] .org-mdet>summary{color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .sppb-addon.tsl-card{background:#1C1733}
+html[data-theme="dark"] .tsl-toc details{background:#1C1733}
+html[data-theme="dark"] .tsl-toc a{color:#B9B3D4}
+html[data-theme="dark"] .mfa-status{background:#1b1632;color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .mfa-status.on{background:#192e22;color:#b5eecf}
+html[data-theme="dark"] .mfa-item{border-top:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .mfa-box h4.mfa-sub{border-top:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .mfa-qr{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .mfa-secret{background:#151027}
+html[data-theme="dark"] .mfa-codes{border:1px solid var(--line,#2F2850);background:#151027}
+html[data-theme="dark"] .mfa-codelist{background:#1C1733;border:1px dashed var(--line,#373154)}
+html[data-theme="dark"] .mfa-box input[type=text],html[data-theme="dark"] .mfa-dlg input[type=text]{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .mfa-dlg{border:1px solid var(--line,#2F2850);color:var(--ink,#B9B3D4);background:#1C1733}
+html[data-theme="dark"] .mfa-err{background:#371710;color:#ef9781}
+html[data-theme="dark"] .org-mfa{border:1px solid var(--line,#2F2850);background:#151027}
+html[data-theme="dark"] .org-badge{background:#1b1632;color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .org-badge.mfa-yes{background:#192e22;color:#b5eecf}
+html[data-theme="dark"] .org-badge.mfa-no{background:#371710;color:#ef9781}
+html[data-theme="dark"] .org-tree{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-trow:hover{background:#151027}
+html[data-theme="dark"] .org-trow.org-edit{background:#151027}
+html[data-theme="dark"] .org-treeform button{background:#1C1733;color:#fff;border-color:var(--line,#2F2850)}
+html[data-theme="dark"] .org-treeform .org-tf-ok{background:#5B43E8;border-color:#5B43E8;color:#fff}
+html[data-theme="dark"] .org-tog{color:#B9B3D4}
+html[data-theme="dark"] .org-more{color:#B9B3D4}
+html[data-theme="dark"] .org-menu{background:#1C1733;color:#c0cbe2;border:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .org-menu button:hover{background:#151027}
+html[data-theme="dark"] .org-menu .danger{color:#eb8a85}
+html[data-theme="dark"] .org-brand input[type=color]{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-brand-logo{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-tplrow{border:1px solid var(--line,#2F2850)}
+html[data-theme="dark"] .org-pick select{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-name input{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .inv-card{background:#151027;color:#c5bfe3}
+html[data-theme="dark"] .org-inv{background:#151027}
+html[data-theme="dark"] .ts-theme label{color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .ts-theme select,html[data-theme="dark"] footer .ts-theme select{border:1px solid var(--line,#343055);background:#1C1733;color:var(--ink,#c0cbe2)}
+html[data-theme="dark"] .org-tm-row{border:1px solid var(--line,#2F2850);background:#1C1733}
+html[data-theme="dark"] .org-tm-row:hover{background:#151027}
+html[data-theme="dark"] .org-tm-row.on,html[data-theme="dark"] .org-tm-row.on:hover{background:#151027;border-color:var(--accent,#5B43E8)}
+html[data-theme="dark"] .org-tm-caret{color:#B9B3D4}
+html[data-theme="dark"] .org-tm-n{color:#B9B3D4;background:#1a1540}
+html[data-theme="dark"] .org-tm-more{color:#B9B3D4}
+/* Organisation, vereinfachte Oberfläche (seit 2.101.0) – von Hand ergänzt; bei Neugenerierung erhalten */
+html[data-theme="dark"] .org-tabs.org-seg{background:#1C1733;border-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-tabs.org-seg .org-tab{color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .org-tabs.org-seg .org-tab:hover{background:#151027}
+html[data-theme="dark"] .org-tabs.org-seg .org-tab[aria-selected="true"]{background:#5B43E8;color:#fff}
+/* Gleitende Segment-Markierung (seit 2.107.0) – von Hand ergänzt */
+html[data-theme="dark"] .org-seg-thumb{background:#5B43E8}
+html[data-theme="dark"] .org-tabs.org-seg.seg-on .org-tab[aria-selected="true"],html[data-theme="dark"] .org-tabs.org-seg.seg-on .org-tab[aria-selected="true"]:hover{background:transparent}
+html[data-theme="dark"] .org-teampick select,html[data-theme="dark"] .org-imove select,html[data-theme="dark"] .org-team1,html[data-theme="dark"] .org-ftoggle,html[data-theme="dark"] .org-items,html[data-theme="dark"] .org-rows,html[data-theme="dark"] .org-fchip{background:#1C1733;color:#fff;border-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-fchip[aria-pressed="true"]{background:#151027;border-color:#5B43E8;color:#cfc6ff}
+html[data-theme="dark"] .org-irow,html[data-theme="dark"] .org-lrow,html[data-theme="dark"] .org-rows .org-member{border-top-color:#2F2850}
+html[data-theme="dark"] .org-tchip{background:#151027;color:#cfc6ff}
+html[data-theme="dark"] .org-lpanel{background:#120c2e;border-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-box .pill.pill-ok{background:#192e22;color:#b5eecf;border-color:#2c5a40}
+html[data-theme="dark"] .org-box .pill.pill-wait{background:#33260b;color:#f3d38e;border-color:#5c4718}
+html[data-theme="dark"] .org-box .pill.pill-bad{background:#371710;color:#ef9781;border-color:#6a2c22}
+html[data-theme="dark"] .org-star{color:#f3c56b}
+html[data-theme="dark"] .org-sheet button[role="menuitem"]{border-top-color:#2F2850}
+html[data-theme="dark"] .org-addlink{border-color:#8e7cff}
+/* Rolle je Team (seit 2.104.0) – von Hand ergänzt */
+html[data-theme="dark"] .org-role{background:#1C1733;border-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-role-o{color:#B9B3D4}
+html[data-theme="dark"] .org-role-o:hover{background:#151027}
+html[data-theme="dark"] .org-role-o.on{color:#cfc6ff}
+html[data-theme="dark"] .org-role-thumb{background:#151027;box-shadow:inset 0 0 0 1px #5B43E8}
+html[data-theme="dark"] .org-role-o.on.adm{color:#fff}
+html[data-theme="dark"] .org-role-thumb.adm{background:#5B43E8;box-shadow:none}
+html[data-theme="dark"] .org-rolerow{border-top-color:#2F2850}
+/* Beitritt per Code (seit 2.105.0) – von Hand ergänzt */
+html[data-theme="dark"] .org-switch{background:#3D3563}
+html[data-theme="dark"] .org-switch[aria-checked="true"]{background:#5B43E8}
+html[data-theme="dark"] .org-jcode{background:#1C1733;color:#cfc6ff;border-color:#5B43E8}
+html[data-theme="dark"] .org-join{background:#1C1733;border-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-jstat.ok{color:#7fd8a8}
+html[data-theme="dark"] .org-jwait{background:#33260b;color:#f3d38e;border-color:#5c4718}
+html[data-theme="dark"] .org-jbanner{background:#33260b;color:#f3d38e;border-color:#5c4718}
+html[data-theme="dark"] .org-jreq{background:#1a1406;border-color:#5c4718}
+html[data-theme="dark"] .org-jsec{border-top-color:#2F2850}
+html[data-theme="dark"] .org-jreq .org-lpanel{background:transparent}
+/* Einstellungen neu gegliedert + Einladungsnachricht (seit 2.106.0) – von Hand ergänzt; die Vorschau der Nachricht bleibt hell (wie Druck/PDF) */
+html[data-theme="dark"] .org-set .org-ssec{border-top-style:solid;border-top-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-set .org-jmail{border-top-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-jmsg{background:#151027;border-color:var(--line,#3D3563)}
+html[data-theme="dark"] .org-jmsg select{background:#1C1733;border-color:var(--line,#2F2850);color:#fff}
+html[data-theme="dark"] .org-jmsg-prev{border-color:var(--line,#3D3563)}
+}
+/* DARK-END */
+/* Seit 2.114.0 (seit 2.115.0 in common.css, damit auch die Terminsuche sie nutzt): Einführungen (tour.js). Abdunkeln über den Schatten des hervorgehobenen Rahmens (kein Filter, kein backdrop-filter);
+   die Sprechblase ist ein eigener Dialog am Ende von <body> (ausserhalb #viewAccount, damit die Dashboard-Knopfregeln im Dunkelmodus nicht greifen).
+   Nur Einblenden (opacity), bei «Bewegung reduzieren» ohne. Klickziele ohne transform. Druck: ausgeblendet. */
+.tour-ov{position:fixed;inset:0;z-index:1000;background:transparent;cursor:default}
+.tour-hole{position:fixed;z-index:1001;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--accent,#5B43E8),0 0 0 200vmax rgba(23,20,51,.55)}
+.tour-pop{position:fixed;z-index:1002;top:0;left:0;width:360px;max-width:calc(100vw - 24px);background:#fff;color:var(--ink);border:1px solid rgba(91,67,232,.22);border-radius:14px;padding:16px 16px 14px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));font-size:1rem;line-height:1.5}
+.tour-pop:focus{outline:none}
+.tour-pop:focus-visible{outline:3px solid rgba(91,67,232,.45);outline-offset:3px}
+.tour-arrow{position:absolute;top:-8px;left:30px;width:16px;height:16px;background:inherit;border-left:1px solid rgba(91,67,232,.22);border-top:1px solid rgba(91,67,232,.22);transform:rotate(45deg);pointer-events:none}
+.tour-pop.tour-above .tour-arrow{top:auto;bottom:-8px;transform:rotate(225deg)}
+.tour-step{margin:0;font-size:.75rem;line-height:1.3;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft,#5A5672)} /* seit 2.115.1: nicht mehr in der Akzentfarbe – bei hellen Organisationsfarben (z. B. Grün) war sie kaum lesbar */
+/* Seit 2.116.0: Einführungen mit Beispielinhalten – Abzeichen «Beispiel» in der Sprechblase (einzeilig, Text statt nur Farbe, Kontrast > 6:1)
+   und Hinweisband oben in der Beispielansicht (role=note). Keine Bewegung, keine Filter. */
+.tour-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-right:40px}
+.tour-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:#efeaff;color:#4b36c9;border:1px solid rgba(91,67,232,.3);font-size:.75rem;line-height:1.4;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.tour-badge[hidden]{display:none}
+.demo-band{display:flex;align-items:flex-start;gap:9px;margin:0 0 16px;padding:10px 14px;border-radius:10px;background:#f4f1ff;border:1px solid rgba(91,67,232,.3);color:#3d2fa3;font-size:.9375rem;line-height:1.45;font-weight:700}
+.demo-band svg{flex:none;margin-top:1px}
+.acc-demo-pill{margin-left:8px;vertical-align:middle;background:#efeaff;color:#4b36c9;border:1px solid rgba(91,67,232,.3);white-space:nowrap}
+@media print{.demo-band{display:none!important}}
+.tour-h{margin:3px 40px 4px 0;font-size:1.125rem;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.tour-p{margin:0;font-size:.875rem;color:#4a5068}
+.tour-x{position:absolute;top:8px;right:8px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink-soft);cursor:pointer}
+.tour-x:hover{background:rgba(91,67,232,.08)}
+.tour-x:focus-visible,.tour-skip:focus-visible{outline:3px solid rgba(91,67,232,.45);outline-offset:1px}
+.tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.tour-dots{display:flex;gap:5px}
+.tour-dots i{display:block;width:7px;height:7px;border-radius:6px;background:#d9d7e8}
+.tour-dots i.on{width:18px;background:var(--accent)}
+.tour-btns{display:flex;align-items:center;gap:6px;margin-left:auto}
+.tour-pop .btn{width:auto;min-height:40px;white-space:nowrap}
+.tour-pop .btn:hover{transform:none}
+.tour-pop .btn[hidden]{display:none}
+.tour-skip{min-height:40px;padding:6px 8px;border:0;background:none;color:var(--ink-soft);font-size:.875rem;font-weight:700;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:6px}
+.tour-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.tour-in{animation:tourIn .18s ease-out}
+@keyframes tourIn{from{opacity:0}to{opacity:1}}
+@media(max-width:480px){.tour-pop .btn,.tour-skip{min-height:44px}.tour-x{width:44px;height:44px;top:6px;right:6px}}
+@media(prefers-reduced-motion:reduce){.tour-in{animation:none}}
+@media print{.tour-ov,.tour-hole,.tour-pop{display:none!important}}
+
+/* DARK von Hand (seit 2.114.0; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten): Einführungen (tour.js; seit 2.115.0 hier statt in survey.css; seit 2.116.0 auch Abzeichen «Beispiel» und Hinweisband).
+   Sprechblase schwarz mit weisser Schrift, Ring hellviolett, Abdunkeln kräftiger. */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .tour-hole{box-shadow:0 0 0 4px #151027,0 0 0 8px #b9acff,0 0 0 200vmax rgba(0,0,0,.62)}
+html:not([data-theme="light"]) .tour-pop{background:#1C1733;color:#fff;border-color:#4a3d78}
+html:not([data-theme="light"]) .tour-arrow{border-color:#4a3d78}
+html:not([data-theme="light"]) .tour-step{color:#b9acff}
+html:not([data-theme="light"]) .tour-p{color:#B9B3D4}
+html:not([data-theme="light"]) .tour-dots i{background:#4a3d78}
+html:not([data-theme="light"]) .tour-dots i.on{background:#b9acff}
+html:not([data-theme="light"]) .tour-badge,html:not([data-theme="light"]) .acc-demo-pill{background:#2a1f55;color:#e4ddff;border-color:#5a4a96}
+html:not([data-theme="light"]) .demo-band{background:#151027;color:#fff;border-color:#4a3d78}
+}
+@media screen{
+html[data-theme="dark"] .tour-hole{box-shadow:0 0 0 4px #151027,0 0 0 8px #b9acff,0 0 0 200vmax rgba(0,0,0,.62)}
+html[data-theme="dark"] .tour-pop{background:#1C1733;color:#fff;border-color:#4a3d78}
+html[data-theme="dark"] .tour-arrow{border-color:#4a3d78}
+html[data-theme="dark"] .tour-step{color:#b9acff}
+html[data-theme="dark"] .tour-p{color:#B9B3D4}
+html[data-theme="dark"] .tour-dots i{background:#4a3d78}
+html[data-theme="dark"] .tour-dots i.on{background:#b9acff}
+html[data-theme="dark"] .tour-badge,html[data-theme="dark"] .acc-demo-pill{background:#2a1f55;color:#e4ddff;border-color:#5a4a96}
+html[data-theme="dark"] .demo-band{background:#151027;color:#fff;border-color:#4a3d78}
+}
+
+/* DARK von Hand (seit 2.117.0; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten): FAQ-Suche, Rubriken, Aufklapp-Symbol, Direktlink.
+   Flächen schwarz, Text weiss, Ränder dunkelviolett, Akzent hellviolett. Screenshots bleiben hell (zeigen die helle Oberfläche). */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .tsd-faq-on .tsd details>summary::after{border-color:#b9acff}
+html:not([data-theme="light"]) .tsd-faq-on .tsd details>summary:hover{background:rgba(185,172,255,.08)}
+html:not([data-theme="light"]) .tsd-faq-on .tsd details>summary:focus-visible,html:not([data-theme="light"]) .tsd-faq-chip:focus-visible,html:not([data-theme="light"]) .tsd-faq-clear:focus-visible,html:not([data-theme="light"]) .tsd-faq-copy:focus-visible{outline-color:#b9acff}
+html:not([data-theme="light"]) .tsd-faq-lbl{color:#fff}
+html:not([data-theme="light"]) .tsd-faq-search>svg,html:not([data-theme="light"]) .tsd-faq-clear,html:not([data-theme="light"]) .tsd-faq-status{color:#B9B3D4}
+html:not([data-theme="light"]) .tsd-faq-search input{background:#1C1733;color:#fff;border-color:#5a4a96;box-shadow:none}
+html:not([data-theme="light"]) .tsd-faq-search input::placeholder{color:#a9a3c8}
+html:not([data-theme="light"]) .tsd-faq-search input:focus{border-color:#b9acff;box-shadow:0 0 0 3px rgba(185,172,255,.28)}
+html:not([data-theme="light"]) .tsd-faq-clear:hover{background:rgba(185,172,255,.12);color:#fff}
+html:not([data-theme="light"]) .tsd-faq-chip{background:#1C1733;border-color:#5a4a96;color:#fff!important}
+html:not([data-theme="light"]) .tsd-faq-chip b{background:#2a1f55;color:#e4ddff}
+html:not([data-theme="light"]) .tsd-faq-chip:hover{border-color:#b9acff;background:#151027}
+html:not([data-theme="light"]) .tsd-faq-none{background:#151027;color:#fff;border-left-color:#b9acff}
+html:not([data-theme="light"]) .tsd-faq-copy{color:#c9bfff}
+html:not([data-theme="light"]) .tsd-faq-copy:hover{background:rgba(185,172,255,.12)}
+html:not([data-theme="light"]) .tsd mark.tsd-hit{background:rgba(255,200,0,.32);color:#fff}
+html:not([data-theme="light"]) .tsd details figure.tsd-shot img{border-color:#4a3d78;box-shadow:none}
+}
+@media screen{
+html[data-theme="dark"] .tsd-faq-on .tsd details>summary::after{border-color:#b9acff}
+html[data-theme="dark"] .tsd-faq-on .tsd details>summary:hover{background:rgba(185,172,255,.08)}
+html[data-theme="dark"] .tsd-faq-on .tsd details>summary:focus-visible,html[data-theme="dark"] .tsd-faq-chip:focus-visible,html[data-theme="dark"] .tsd-faq-clear:focus-visible,html[data-theme="dark"] .tsd-faq-copy:focus-visible{outline-color:#b9acff}
+html[data-theme="dark"] .tsd-faq-lbl{color:#fff}
+html[data-theme="dark"] .tsd-faq-search>svg,html[data-theme="dark"] .tsd-faq-clear,html[data-theme="dark"] .tsd-faq-status{color:#B9B3D4}
+html[data-theme="dark"] .tsd-faq-search input{background:#1C1733;color:#fff;border-color:#5a4a96;box-shadow:none}
+html[data-theme="dark"] .tsd-faq-search input::placeholder{color:#a9a3c8}
+html[data-theme="dark"] .tsd-faq-search input:focus{border-color:#b9acff;box-shadow:0 0 0 3px rgba(185,172,255,.28)}
+html[data-theme="dark"] .tsd-faq-clear:hover{background:rgba(185,172,255,.12);color:#fff}
+html[data-theme="dark"] .tsd-faq-chip{background:#1C1733;border-color:#5a4a96;color:#fff!important}
+html[data-theme="dark"] .tsd-faq-chip b{background:#2a1f55;color:#e4ddff}
+html[data-theme="dark"] .tsd-faq-chip:hover{border-color:#b9acff;background:#151027}
+html[data-theme="dark"] .tsd-faq-none{background:#151027;color:#fff;border-left-color:#b9acff}
+html[data-theme="dark"] .tsd-faq-copy{color:#c9bfff}
+html[data-theme="dark"] .tsd-faq-copy:hover{background:rgba(185,172,255,.12)}
+html[data-theme="dark"] .tsd mark.tsd-hit{background:rgba(255,200,0,.32);color:#fff}
+html[data-theme="dark"] .tsd details figure.tsd-shot img{border-color:#4a3d78;box-shadow:none}
+}
+
+
+/* DARK von Hand (seit 2.122.0; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten):
+   Formatierte Beschreibungen – helle Palettentöne auf dunklem Grund (Kontrast ≥ 6:1), Eingabefeld schwarz, Farbwahl schwarz. Druck bleibt hell. */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .rt-c-red{color:#ff8a8a}html:not([data-theme="light"]) .rt-c-orange{color:#ffb266}html:not([data-theme="light"]) .rt-c-green{color:#6fdb85}html:not([data-theme="light"]) .rt-c-blue{color:#7cc4ff}html:not([data-theme="light"]) .rt-c-violet{color:#b9a2ff}html:not([data-theme="light"]) .rt-c-gray{color:#c4c7cf}
+html:not([data-theme="light"]) .rt-bg-red{background:#ff8a8a}html:not([data-theme="light"]) .rt-bg-orange{background:#ffb266}html:not([data-theme="light"]) .rt-bg-green{background:#6fdb85}html:not([data-theme="light"]) .rt-bg-blue{background:#7cc4ff}html:not([data-theme="light"]) .rt-bg-violet{background:#b9a2ff}html:not([data-theme="light"]) .rt-bg-gray{background:#c4c7cf}
+html:not([data-theme="light"]) .rt-wrap{background:#1C1733;border-color:#3D3563}
+html:not([data-theme="light"]) .rt-bar{border-color:#3D3563}
+html:not([data-theme="light"]) .rt-sep{background:#3D3563}
+html:not([data-theme="light"]) .rt-btn,html:not([data-theme="light"]) .rt-swb{color:#fff}
+html:not([data-theme="light"]) .rt-btn[aria-pressed="true"]{background:rgba(160,148,255,.2);border-color:rgba(160,148,255,.5);color:#d4ccff}
+html:not([data-theme="light"]) .rt-sw{background:#fff}
+html:not([data-theme="light"]) .rt-pop{background:#1C1733;border-color:#3D3563;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+html:not([data-theme="light"]) .rt-ed{color:#fff}
+}
+@media screen{
+html[data-theme="dark"] .rt-c-red{color:#ff8a8a}html[data-theme="dark"] .rt-c-orange{color:#ffb266}html[data-theme="dark"] .rt-c-green{color:#6fdb85}html[data-theme="dark"] .rt-c-blue{color:#7cc4ff}html[data-theme="dark"] .rt-c-violet{color:#b9a2ff}html[data-theme="dark"] .rt-c-gray{color:#c4c7cf}
+html[data-theme="dark"] .rt-bg-red{background:#ff8a8a}html[data-theme="dark"] .rt-bg-orange{background:#ffb266}html[data-theme="dark"] .rt-bg-green{background:#6fdb85}html[data-theme="dark"] .rt-bg-blue{background:#7cc4ff}html[data-theme="dark"] .rt-bg-violet{background:#b9a2ff}html[data-theme="dark"] .rt-bg-gray{background:#c4c7cf}
+html[data-theme="dark"] .rt-wrap{background:#1C1733;border-color:#3D3563}
+html[data-theme="dark"] .rt-bar{border-color:#3D3563}
+html[data-theme="dark"] .rt-sep{background:#3D3563}
+html[data-theme="dark"] .rt-btn,html[data-theme="dark"] .rt-swb{color:#fff}
+html[data-theme="dark"] .rt-btn[aria-pressed="true"]{background:rgba(160,148,255,.2);border-color:rgba(160,148,255,.5);color:#d4ccff}
+html[data-theme="dark"] .rt-sw{background:#fff}
+html[data-theme="dark"] .rt-pop{background:#1C1733;border-color:#3D3563;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+html[data-theme="dark"] .rt-ed{color:#fff}
+}
+
+/* DARK von Hand (seit 2.128.1; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten):
+   Organisation einrichten – Fehlertext zum Verwaltungscode auf schwarzer Fläche aufgehellt. Druck bleibt hell. */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .org-adm-err{color:#ff8a98}
+}
+@media screen{
+html[data-theme="dark"] .org-adm-err{color:#ff8a98}
+}
+
+/* DARK von Hand (seit 2.129.0; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten):
+   E-Mail-Auswahlmenü «Per Sie» / «Per Du» – weisse Fläche schwarz, Text weiss (wie das Sprachmenü). Druck bleibt hell. */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .mail-menu-list{background:#1C1733;border-color:var(--line,#3D3563);box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+html:not([data-theme="light"]) .mm-item{color:#ffffff}
+html:not([data-theme="light"]) .mm-item:hover,html:not([data-theme="light"]) .mm-item:focus-visible{background:rgba(160,148,255,.16)}
+html:not([data-theme="light"]) .mm-s{color:#B9B3D4}
+}
+@media screen{
+html[data-theme="dark"] .mail-menu-list{background:#1C1733;border-color:var(--line,#3D3563);box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+html[data-theme="dark"] .mm-item{color:#ffffff}
+html[data-theme="dark"] .mm-item:hover,html[data-theme="dark"] .mm-item:focus-visible{background:rgba(160,148,255,.16)}
+html[data-theme="dark"] .mm-s{color:#B9B3D4}
+}
+
+/* DARK von Hand (seit 2.132.0; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten):
+   Website-Seiten (user.css) arbeiten nur mit Variablen; hier werden sie für «Fast-Schwarz mit Ebenen» umgestellt.
+   Grund #151027, Fläche #1C1733, Linie #2F2850, starke Linie #3D3563. */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]){--ts-ink:#fff;--ts-ink-soft:#B9B3D4;--ts-paper:#151027;--ts-surface:#1C1733;--ts-surface-2:#241D45;--ts-tint:#241D45;--ts-line:#2F2850;--ts-line-s:#3D3563;--ts-accent-tx:#C9BFFF;--ts-accent-t:#2A2250}
+html:not([data-theme="light"]) .ts-card{background:var(--ts-surface);border-color:var(--ts-line)}
+html:not([data-theme="light"]) .ts-card:hover{background:var(--ts-surface);border-color:var(--ts-line-s)}
+html:not([data-theme="light"]) .ts-poll{background:var(--ts-surface);border-color:var(--ts-line)}
+html:not([data-theme="light"]) .ts-login,html:not([data-theme="light"]) .ts-login a,html:not([data-theme="light"]) .container-header .mod-menu a.ts-login{background:var(--ts-surface);color:#fff!important;border-color:var(--ts-line-s)}
+}
+html[data-theme="dark"]{--ts-ink:#fff;--ts-ink-soft:#B9B3D4;--ts-paper:#151027;--ts-surface:#1C1733;--ts-surface-2:#241D45;--ts-tint:#241D45;--ts-line:#2F2850;--ts-line-s:#3D3563;--ts-accent-tx:#C9BFFF;--ts-accent-t:#2A2250}
+html[data-theme="dark"] .ts-card{background:var(--ts-surface);border-color:var(--ts-line)}
+html[data-theme="dark"] .ts-card:hover{background:var(--ts-surface);border-color:var(--ts-line-s)}
+/* Seit 2.132.6: Pflicht-Stern im Feedback-Formular auf Dunkel (user.css setzt hell #B4233A) */
+@media screen and (prefers-color-scheme:dark){html:not([data-theme="light"]) body.site #feedback-formular .cf-required-label,html:not([data-theme="light"]) body.site .convertforms .cf-required-label{color:#FF9AAA!important}}
+html[data-theme="dark"] body.site #feedback-formular .cf-required-label,html[data-theme="dark"] body.site .convertforms .cf-required-label{color:#FF9AAA!important}
+html[data-theme="dark"] .ts-poll{background:var(--ts-surface);border-color:var(--ts-line)}
+html[data-theme="dark"] .ts-login,html[data-theme="dark"] .ts-login a,html[data-theme="dark"] .container-header .mod-menu a.ts-login{background:var(--ts-surface);color:#fff!important;border-color:var(--ts-line-s)}
+
+/* DARK von Hand (seit 2.132.1): Kacheln der Website-Seiten füllen sich auch dunkel beim Hovern bzw. Scrollen (Touch) mit dem Kartenton */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) body.site .ts-card.ts-account:hover .ts-account-icon,html:not([data-theme="light"]) body.site .ts-card.ts-account.mobile-icon-active .ts-account-icon{background:var(--card-tone)!important}
+html:not([data-theme="light"]) body .ts-card:hover .tsd-ico{background:var(--card-tone)!important;color:#fff}
+}
+html[data-theme="dark"] body.site .ts-card.ts-account:hover .ts-account-icon,html[data-theme="dark"] body.site .ts-card.ts-account.mobile-icon-active .ts-account-icon{background:var(--card-tone)!important}
+html[data-theme="dark"] body .ts-card:hover .tsd-ico{background:var(--card-tone)!important;color:#fff}
+/* DARK von Hand (seit 2.133.0; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten): Passkeys – feste Farben
+   (Erfolgs-Abzeichen, Fehlerhinweis). Alles Übrige folgt den Variablen. Druck bleibt hell. */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .pk-badge-ok,html:not([data-theme="light"]) .pk-pill-on{background:#16382A;color:#9BE3BC}
+html:not([data-theme="light"]) .pk-err{background:#3A1A14;color:#FFD2C7}
+}
+@media screen{
+html[data-theme="dark"] .pk-badge-ok,html[data-theme="dark"] .pk-pill-on{background:#16382A;color:#9BE3BC}
+html[data-theme="dark"] .pk-err{background:#3A1A14;color:#FFD2C7}
+}
+/* Seit 2.135.0: Wartungshinweis (common.js, Backend › Terminsuche › Wartungshinweis). Band ganz oben im normalen Fluss (kein Overlay, kein position:fixed/sticky):
+   verdeckt nie Inhalt oder Fokus und scrollt mit weg; die Kopfzeile bleibt wie bisher haftend. Inhalt bündig mit der Kopfzeile (--ts-hdr-w/--ts-hdr-pad).
+   Status-Ton Bernstein (Text 12.4:1, Symbol 5.4:1, Fokus 5.6:1). Schliessen-Knopf 44×44 px, Fokusrahmen sichtbar, ohne transform/Filter (Firefox).
+   Nur Einblenden über opacity, bei «Bewegung reduzieren» ohne. Druck: ausgeblendet. Dunkel: Abschnitt «DARK von Hand (seit 2.135.0)» direkt darunter. */
+.tsu-notice{display:block;margin:0;background:#FFF4D6;color:#3D2B00;border-bottom:1px solid #E3BF5E;font-family:inherit;font-size:.9375rem;line-height:1.5;text-align:left}
+.tsu-notice-in{display:flex;align-items:flex-start;gap:12px;width:100%;max-width:var(--ts-hdr-w,1040px);margin:0 auto;padding:6px var(--ts-hdr-pad,16px);box-sizing:border-box}
+.tsu-notice-ic{flex:0 0 auto;width:20px;height:20px;margin-top:12px;fill:none;stroke:#8A5A00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tsu-notice-txt{flex:1 1 auto;min-width:0;margin:0;padding:9px 0;color:inherit;overflow-wrap:anywhere}
+.tsu-notice-t{font-weight:700;color:inherit}
+.tsu-notice-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;margin:0 -10px 0 0;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none;transition:background-color .15s ease}
+.tsu-notice-x:hover{background:rgba(61,43,0,.09)}
+.tsu-notice-x:focus{outline:none}
+.tsu-notice-x:focus-visible{outline:3px solid #5B43E8;outline-offset:-3px}
+.tsu-notice-xi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (prefers-reduced-motion:no-preference){.tsu-notice{animation:tsu-notice-in .18s ease-out both}}
+@keyframes tsu-notice-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tsu-notice-x{transition:none}}
+@media print{.tsu-notice{display:none!important}}
+/* DARK von Hand (seit 2.135.0; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten): Wartungshinweis.
+   Pastell-Statusfläche → dunkler Bernstein (wie Passkey-Abzeichen 2.133.0); Text 12.5:1, Symbol 9.4:1, Fokus 9:1. Druck bleibt hell (ausgeblendet). */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .tsu-notice{background:#2E2410;color:#FFE6AE;border-bottom-color:#5C4815}
+html:not([data-theme="light"]) .tsu-notice-ic{stroke:#F5C451}
+html:not([data-theme="light"]) .tsu-notice-x:hover{background:rgba(255,230,174,.12)}
+html:not([data-theme="light"]) .tsu-notice-x:focus-visible{outline-color:#C9BFFF}
+}
+@media screen{
+html[data-theme="dark"] .tsu-notice{background:#2E2410;color:#FFE6AE;border-bottom-color:#5C4815}
+html[data-theme="dark"] .tsu-notice-ic{stroke:#F5C451}
+html[data-theme="dark"] .tsu-notice-x:hover{background:rgba(255,230,174,.12)}
+html[data-theme="dark"] .tsu-notice-x:focus-visible{outline-color:#C9BFFF}
+}
+
+/* DARK von Hand (seit 2.135.2; Generator nicht im Paket – bei einer Neuerzeugung des DARK-Blocks diesen Abschnitt erhalten):
+   Dunkelmodus auch auf dem Seitenhintergrund (html). Vorher blieb html weiss, nur body war dunkel: beim Über-Scrollen (iOS/macOS) und bei kurzen Seiten
+   blitzte ein weisser Rand auf. Gleicher Ton wie --paper/--ts-paper. Druck bleibt hell (screen). */
+@media screen and (prefers-color-scheme:dark){html:not([data-theme="light"]){background-color:#151027}}
+@media screen{html[data-theme="dark"]{background-color:#151027}}

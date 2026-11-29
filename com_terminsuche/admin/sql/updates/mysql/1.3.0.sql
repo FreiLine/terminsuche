@@ -1,0 +1,1 @@
+-- 1.3.0: keine Schemaänderung (Texte und Design aus Joomla)

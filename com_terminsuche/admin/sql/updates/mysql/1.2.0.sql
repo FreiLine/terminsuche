@@ -1,0 +1,1 @@
+-- 1.2.0: keine Schemaänderung (Umfragen und Konten nutzen die Tabellen aus 1.0.0)

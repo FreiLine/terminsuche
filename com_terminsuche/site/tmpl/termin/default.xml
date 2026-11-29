@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<metadata>
+    <layout title="COM_TERMINSUCHE_VIEW_TERMIN_TITLE" option="COM_TERMINSUCHE_VIEW_TERMIN_OPTION">
+        <message>COM_TERMINSUCHE_VIEW_TERMIN_DESC</message>
+    </layout>
+    <fields name="params">
+        <fieldset name="request">
+            <field name="mode" type="list" default="start"
+                   label="COM_TERMINSUCHE_FIELD_MODE_LABEL" description="COM_TERMINSUCHE_FIELD_MODE_DESC">
+                <option value="start">COM_TERMINSUCHE_FIELD_MODE_START</option>
+                <option value="create">COM_TERMINSUCHE_FIELD_MODE_CREATE</option>
+            </field>
+        </fieldset>
+    </fields>
+</metadata>

@@ -1,0 +1,17 @@
+# Build-Ergebnisse
+/dist/
+
+# Lokale Laufzeitdaten und Geheimnisse – nie einchecken
+data/
+rate-limit/
+.htpasswd
+*.env
+.env*
+config.local.*
+
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

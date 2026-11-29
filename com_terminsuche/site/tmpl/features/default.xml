@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<metadata>
+    <layout title="COM_TERMINSUCHE_VIEW_FEATURES_TITLE" option="COM_TERMINSUCHE_VIEW_FEATURES_OPTION">
+        <message>COM_TERMINSUCHE_VIEW_FEATURES_DESC</message>
+    </layout>
+</metadata>

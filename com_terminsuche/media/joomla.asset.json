@@ -1,0 +1,166 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "com_terminsuche",
+  "version": "2.135.5",
+  "description": "terminsuche – Terminumfragen und Umfragen (Zero-Knowledge)",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "com_terminsuche.theme",
+      "type": "script",
+      "uri": "com_terminsuche/theme-init.js"
+    },
+    {
+      "name": "com_terminsuche.common",
+      "type": "style",
+      "uri": "com_terminsuche/common.css"
+    },
+    {
+      "name": "com_terminsuche.ui",
+      "type": "style",
+      "uri": "com_terminsuche/ui.css"
+    },
+    {
+      "name": "com_terminsuche.common",
+      "type": "script",
+      "uri": "com_terminsuche/common.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_terminsuche.termin",
+      "type": "style",
+      "uri": "com_terminsuche/termin.css"
+    },
+    {
+      "name": "com_terminsuche.termin",
+      "type": "script",
+      "uri": "com_terminsuche/termin.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_terminsuche.survey",
+      "type": "style",
+      "uri": "com_terminsuche/survey.css"
+    },
+    {
+      "name": "com_terminsuche.survey",
+      "type": "script",
+      "uri": "com_terminsuche/survey.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_terminsuche.tpl",
+      "type": "script",
+      "uri": "com_terminsuche/tpl-defaults.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_terminsuche.org",
+      "type": "script",
+      "uri": "com_terminsuche/org.js",
+      "attributes": {
+        "defer": true,
+        "fetchpriority": "low"
+      }
+    },
+    {
+      "name": "com_terminsuche.mfa",
+      "type": "script",
+      "uri": "com_terminsuche/mfa.js",
+      "attributes": {
+        "defer": true,
+        "fetchpriority": "low"
+      }
+    },
+    {
+      "name": "com_terminsuche.passkey",
+      "type": "script",
+      "uri": "com_terminsuche/passkey.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_terminsuche.drafts",
+      "type": "script",
+      "uri": "com_terminsuche/drafts.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_terminsuche.richtext",
+      "type": "script",
+      "uri": "com_terminsuche/richtext.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_terminsuche.maillist",
+      "type": "script",
+      "uri": "com_terminsuche/maillist.js",
+      "attributes": {
+        "defer": true,
+        "fetchpriority": "low"
+      }
+    },
+    {
+      "name": "com_terminsuche.hdrimg",
+      "type": "script",
+      "uri": "com_terminsuche/hdrimg.js",
+      "attributes": {
+        "defer": true,
+        "fetchpriority": "low"
+      }
+    },
+    {
+      "name": "com_terminsuche.tour",
+      "type": "script",
+      "uri": "com_terminsuche/tour.js",
+      "attributes": {
+        "defer": true,
+        "fetchpriority": "low"
+      }
+    },
+    {
+      "name": "com_terminsuche.tourdemo",
+      "type": "script",
+      "uri": "com_terminsuche/tour-demo.js",
+      "attributes": {
+        "defer": true,
+        "fetchpriority": "low"
+      }
+    },
+    {
+      "name": "com_terminsuche.team",
+      "type": "script",
+      "uri": "com_terminsuche/team.js",
+      "attributes": {
+        "defer": true,
+        "fetchpriority": "low"
+      }
+    },
+    {
+      "name": "com_terminsuche.premium",
+      "type": "style",
+      "uri": "com_terminsuche/premium.css"
+    },
+    {
+      "name": "com_terminsuche.premium",
+      "type": "script",
+      "uri": "com_terminsuche/premium.js",
+      "attributes": {
+        "defer": true
+      }
+    }
+  ]
+}

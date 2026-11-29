@@ -1,0 +1,1 @@
+-- 1.1.1: keine Schemaänderung (Sicherungsdatei beim Löschen entfernen)

@@ -1,0 +1,51 @@
+-- 2.24.0: Premium – Lizenzen und Bestellungen
+-- Premium (seit 2.24.0): Lizenzen und Bestellungen. Enthält nur Lizenz- und Rechnungsdaten,
+-- nie Umfrageinhalte; keine Verknüpfung zu Umfragen oder Konten.
+CREATE TABLE IF NOT EXISTS `#__terminsuche_licenses` (
+  `seq` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `key_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `plan` varchar(10) NOT NULL,
+  `seats` int unsigned NOT NULL DEFAULT 1,
+  `period` varchar(6) NOT NULL DEFAULT 'year',
+  `status` varchar(10) NOT NULL DEFAULT 'pending',
+  `valid_until` int unsigned NOT NULL DEFAULT 0,
+  `auto_renew` tinyint(1) NOT NULL DEFAULT 1,
+  `email` varchar(190) NOT NULL DEFAULT '',
+  `lang` varchar(2) NOT NULL DEFAULT 'de',
+  `billing` text NOT NULL,
+  `created_at` int unsigned NOT NULL,
+  `updated_at` int unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`seq`),
+  UNIQUE KEY `idx_key` (`key_hash`),
+  KEY `idx_valid` (`valid_until`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__terminsuche_orders` (
+  `seq` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `number` varchar(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `license_seq` bigint unsigned NOT NULL,
+  `type` varchar(8) NOT NULL DEFAULT 'new',
+  `plan` varchar(10) NOT NULL,
+  `seats` int unsigned NOT NULL DEFAULT 1,
+  `period` varchar(6) NOT NULL DEFAULT 'year',
+  `amount` int unsigned NOT NULL,
+  `vat_rate` varchar(8) NOT NULL DEFAULT '0',
+  `period_from` int unsigned NOT NULL DEFAULT 0,
+  `period_to` int unsigned NOT NULL DEFAULT 0,
+  `billing` text NOT NULL,
+  `lang` varchar(2) NOT NULL DEFAULT 'de',
+  `status` varchar(10) NOT NULL DEFAULT 'open',
+  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `ref_type` varchar(4) NOT NULL DEFAULT 'NON',
+  `reference` varchar(27) NOT NULL DEFAULT '',
+  `provider` varchar(20) NOT NULL DEFAULT 'invoice',
+  `provider_ref` varchar(100) NOT NULL DEFAULT '',
+  `created_at` int unsigned NOT NULL,
+  `due_at` int unsigned NOT NULL,
+  `paid_at` int unsigned NOT NULL DEFAULT 0,
+  `mail_sent` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`seq`),
+  UNIQUE KEY `idx_number` (`number`),
+  KEY `idx_license` (`license_seq`),
+  KEY `idx_status` (`status`, `due_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

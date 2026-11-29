@@ -1,0 +1,17 @@
+Schriften für terminsuche.ch – Herkunft und Lizenz
+===================================================
+Alle Schriften: SIL Open Font License 1.1 (kostenlos, auch kommerziell;
+Webeinbindung erlaubt; nur der Verkauf der Schriftdateien selbst ist verboten).
+
+atkinson-400.woff2 / atkinson-700.woff2
+  Atkinson Hyperlegible Regular/Bold, © 2020 Braille Institute of America, Inc.
+  Quelle: Fontsource (fontsource.org), Datei «atkinson-hyperlegible-latin-400/700-normal.woff2»,
+  unverändert, nur umbenannt. Lizenz: OFL-Atkinson-Hyperlegible.txt
+
+plexmono-400.woff2
+  IBM Plex Mono (variabel, Standardstärke 400), © 2017 IBM Corp., Reserved Font Name «Plex».
+  Quelle: offizielles IBM-Plex-Paket, Datei «IBM Plex Mono Var-Roman-Latin1.woff2»
+  (von IBM selbst erstellte Teilmenge), unverändert, nur umbenannt. Lizenz: OFL-IBM-Plex.txt
+
+Zusammengestellt am 21.09.2026. Bricolage Grotesque (deklariert, aber nie verwendet)
+am 23.11.2026 entfernt.

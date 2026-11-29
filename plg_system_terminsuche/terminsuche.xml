@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>plg_system_terminsuche</name>
+    <author>FreiLine GmbH</author>
+    <creationDate>2026-09</creationDate>
+    <copyright>(C) 2026 FreiLine GmbH</copyright>
+    <license>GNU Affero General Public License version 3 or later (AGPL-3.0-or-later); see LICENSE.txt</license>
+    <authorEmail>kontakt@terminsuche.ch</authorEmail>
+    <authorUrl>https://terminsuche.ch</authorUrl>
+    <version>2.15.18</version>
+    <description>PLG_SYSTEM_TERMINSUCHE_XML_DESCRIPTION</description>
+    <namespace path="src">FreiLine\Plugin\System\Terminsuche</namespace>
+    <files>
+        <folder plugin="terminsuche">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+        <filename>LICENSE.txt</filename>
+    </files>
+    <languages folder="language">
+        <language tag="de-DE">de-DE/plg_system_terminsuche.ini</language>
+        <language tag="de-DE">de-DE/plg_system_terminsuche.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_system_terminsuche.ini</language>
+        <language tag="en-GB">en-GB/plg_system_terminsuche.sys.ini</language>
+    </languages>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="legacy_links" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                       label="PLG_SYSTEM_TERMINSUCHE_LEGACY_LINKS_LABEL"
+                       description="PLG_SYSTEM_TERMINSUCHE_LEGACY_LINKS_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="security_headers" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                       label="PLG_SYSTEM_TERMINSUCHE_SECURITY_HEADERS_LABEL"
+                       description="PLG_SYSTEM_TERMINSUCHE_SECURITY_HEADERS_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="site_csp" type="list" default="report" label="PLG_SYSTEM_TERMINSUCHE_SITECSP_LABEL" description="PLG_SYSTEM_TERMINSUCHE_SITECSP_DESC">
+                    <option value="off">PLG_SYSTEM_TERMINSUCHE_SITECSP_OFF</option>
+                    <option value="report">PLG_SYSTEM_TERMINSUCHE_SITECSP_REPORT</option>
+                    <option value="enforce">PLG_SYSTEM_TERMINSUCHE_SITECSP_ENFORCE</option>
+                </field>
+                <field name="site_csp_strict" type="list" default="off" label="PLG_SYSTEM_TERMINSUCHE_SITECSPSTRICT_LABEL" description="PLG_SYSTEM_TERMINSUCHE_SITECSPSTRICT_DESC">
+                    <option value="off">PLG_SYSTEM_TERMINSUCHE_SITECSP_OFF</option>
+                    <option value="report">PLG_SYSTEM_TERMINSUCHE_SITECSP_REPORT</option>
+                    <option value="enforce">PLG_SYSTEM_TERMINSUCHE_SITECSP_ENFORCE</option>
+                </field>
+                <field name="error_page" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                    label="PLG_SYSTEM_TERMINSUCHE_ERRORPAGE_LABEL" description="PLG_SYSTEM_TERMINSUCHE_ERRORPAGE_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="diag_header" type="radio" layout="joomla.form.field.radio.switcher" default="0"
+                    label="PLG_SYSTEM_TERMINSUCHE_DIAGHEADER_LABEL" description="PLG_SYSTEM_TERMINSUCHE_DIAGHEADER_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="brand_head" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                    label="PLG_SYSTEM_TERMINSUCHE_BRAND_LABEL" description="PLG_SYSTEM_TERMINSUCHE_BRAND_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="fx_sitewide" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                    label="PLG_SYSTEM_TERMINSUCHE_FX_LABEL" description="PLG_SYSTEM_TERMINSUCHE_FX_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="multilang" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                    label="PLG_SYSTEM_TERMINSUCHE_MULTILANG_LABEL" description="PLG_SYSTEM_TERMINSUCHE_MULTILANG_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="multidomain" type="radio" layout="joomla.form.field.radio.switcher" default="0"
+                    label="PLG_SYSTEM_TERMINSUCHE_MULTIDOMAIN_LABEL" description="PLG_SYSTEM_TERMINSUCHE_MULTIDOMAIN_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="logo_de" type="text" default="" filter="string" hint="images/logo-de.svg"
+                    label="PLG_SYSTEM_TERMINSUCHE_LOGO_DE_LABEL" description="PLG_SYSTEM_TERMINSUCHE_LOGO_DESC" />
+                <field name="logo_ch" type="text" default="" filter="string" hint="images/logo-ch.svg"
+                    label="PLG_SYSTEM_TERMINSUCHE_LOGO_CH_LABEL" description="PLG_SYSTEM_TERMINSUCHE_LOGO_DESC" />
+                <field name="logo_fr" type="text" default="" filter="string" hint="images/logo-fr.svg"
+                    label="PLG_SYSTEM_TERMINSUCHE_LOGO_FR_LABEL" description="PLG_SYSTEM_TERMINSUCHE_LOGO_DESC" />
+                <field name="logo_it" type="text" default="" filter="string" hint="images/logo-it.svg"
+                    label="PLG_SYSTEM_TERMINSUCHE_LOGO_IT_LABEL" description="PLG_SYSTEM_TERMINSUCHE_LOGO_DESC" />
+                <field name="logo_en" type="text" default="" filter="string" hint="images/logo-en.svg"
+                    label="PLG_SYSTEM_TERMINSUCHE_LOGO_EN_LABEL" description="PLG_SYSTEM_TERMINSUCHE_LOGO_DESC" />
+                <field name="logo_height" type="number" default="36" min="16" max="120" step="1" filter="integer"
+                    label="PLG_SYSTEM_TERMINSUCHE_LOGO_HEIGHT_LABEL" description="PLG_SYSTEM_TERMINSUCHE_LOGO_HEIGHT_DESC" />
+                <field name="sppb_timezone" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                    label="PLG_SYSTEM_TERMINSUCHE_SPPBTZ_LABEL" description="PLG_SYSTEM_TERMINSUCHE_SPPBTZ_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+            </fieldset>
+            <fieldset name="advanced" label="PLG_SYSTEM_TERMINSUCHE_FIELDSET_COOKIES">
+                <field name="mode" type="list" default="report" label="PLG_SYSTEM_TERMINSUCHE_MODE_LABEL" description="PLG_SYSTEM_TERMINSUCHE_MODE_DESC">
+                    <option value="report">PLG_SYSTEM_TERMINSUCHE_MODE_REPORT</option>
+                    <option value="block">PLG_SYSTEM_TERMINSUCHE_MODE_BLOCK</option>
+                </field>
+                <field name="exclude" type="textarea" default="com_users" rows="3" filter="string"
+                       label="PLG_SYSTEM_TERMINSUCHE_EXCLUDE_LABEL" description="PLG_SYSTEM_TERMINSUCHE_EXCLUDE_DESC" />
+                <field name="block_nrid" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                    label="PLG_SYSTEM_TERMINSUCHE_NRID_LABEL" description="PLG_SYSTEM_TERMINSUCHE_NRID_DESC" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
+</extension>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+    <name>com_terminsuche</name>
+    <author>FreiLine GmbH</author>
+    <creationDate>2026-09</creationDate>
+    <copyright>(C) 2026 FreiLine GmbH</copyright>
+    <license>GNU Affero General Public License version 3 or later (AGPL-3.0-or-later); see LICENSE.txt</license>
+    <authorEmail>kontakt@terminsuche.ch</authorEmail>
+    <authorUrl>https://terminsuche.ch</authorUrl>
+    <version>2.135.5</version>
+    <description>COM_TERMINSUCHE_XML_DESCRIPTION</description>
+    <namespace path="src">FreiLine\Component\Terminsuche</namespace>
+
+    <install><sql><file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file></sql></install>
+    <!-- Kein Uninstall-SQL: Beim Deinstallieren bleiben alle Daten erhalten (Schutz vor Datenverlust). -->
+    <update><schemas><schemapath type="mysql">sql/updates/mysql</schemapath></schemas></update>
+
+    <files folder="site">
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>language</folder>
+    </files>
+    <languages folder="site/language">
+        <language tag="de-DE">de-DE/com_terminsuche.ini</language>
+        <language tag="en-GB">en-GB/com_terminsuche.ini</language>
+    </languages>
+
+    <media destination="com_terminsuche" folder="media">
+        <filename>joomla.asset.json</filename>
+        <folder>css</folder>
+        <folder>js</folder>
+        <folder>fonts</folder>
+        <folder>images</folder>
+        <folder>i18n</folder>
+    </media>
+
+    <administration>
+        <menu img="class:calendar">COM_TERMINSUCHE</menu>
+        <submenu>
+            <menu link="option=com_terminsuche&amp;view=dashboard">COM_TERMINSUCHE_MENU_DASHBOARD</menu>
+            <menu link="option=com_terminsuche&amp;view=polls">COM_TERMINSUCHE_MENU_POLLS</menu>
+            <menu link="option=com_terminsuche&amp;view=forms">COM_TERMINSUCHE_MENU_FORMS</menu>
+            <menu link="option=com_terminsuche&amp;view=orders">COM_TERMINSUCHE_MENU_ORDERS</menu>
+            <menu link="option=com_terminsuche&amp;view=licenses">COM_TERMINSUCHE_MENU_LICENSES</menu>
+        </submenu>
+        <files folder="admin">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <filename>LICENSE.txt</filename>
+            <filename>README.md</filename>
+            <filename>CHANGELOG.md</filename>
+            <folder>language</folder>
+            <folder>lib</folder>
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+        <languages folder="admin/language">
+            <language tag="de-DE">de-DE/com_terminsuche.ini</language>
+            <language tag="de-DE">de-DE/com_terminsuche.sys.ini</language>
+            <language tag="en-GB">en-GB/com_terminsuche.ini</language>
+            <language tag="en-GB">en-GB/com_terminsuche.sys.ini</language>
+        </languages>
+    </administration>
+</extension>

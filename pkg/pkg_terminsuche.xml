@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>pkg_terminsuche</name>
+    <packagename>terminsuche</packagename>
+    <author>FreiLine GmbH</author>
+    <creationDate>2026-09</creationDate>
+    <copyright>(C) 2026 FreiLine GmbH</copyright>
+    <license>GNU Affero General Public License version 3 or later (AGPL-3.0-or-later); see LICENSE.txt</license>
+    <version>2.135.5</version>
+    <packager>FreiLine GmbH</packager>
+    <description>Terminsuche und Umfragen für Joomla: Terminabstimmungen, Umfragen und Eintragungslisten mit Zero-Knowledge-Verschlüsselung – ohne Konto, ohne Cookies, ohne Tracking. Enthält die Komponente und das System-Plugin.</description>
+    <authorEmail>kontakt@terminsuche.ch</authorEmail>
+    <authorUrl>https://terminsuche.ch</authorUrl>
+    <scriptfile>script.php</scriptfile>
+    <blockChildUninstall>true</blockChildUninstall>
+    <files folder="packages">
+        <file type="component" id="com_terminsuche">com_terminsuche.zip</file>
+        <file type="plugin" id="terminsuche" group="system">plg_system_terminsuche.zip</file>
+    </files>
+</extension>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <fieldset name="general" label="COM_TERMINSUCHE_FIELDSET_GENERAL">
+        <field name="accept_new" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="COM_TERMINSUCHE_ACCEPT_NEW_LABEL" description="COM_TERMINSUCHE_ACCEPT_NEW_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="max_polls" type="number" default="50000" min="100" max="1000000" step="100" filter="integer"
+               label="COM_TERMINSUCHE_MAX_POLLS_LABEL" description="COM_TERMINSUCHE_MAX_POLLS_DESC" />
+        <field name="max_storage_mb" type="number" default="3072" min="0" max="1000000" step="100" filter="integer"
+               label="COM_TERMINSUCHE_MAX_STORAGE_LABEL" description="COM_TERMINSUCHE_MAX_STORAGE_DESC" />
+        <field name="legacy_dir" type="text" default="t/data" filter="path"
+               label="COM_TERMINSUCHE_LEGACY_DIR_LABEL" description="COM_TERMINSUCHE_LEGACY_DIR_DESC" />
+        <field name="max_forms" type="number" default="20000" min="100" max="1000000" step="100" filter="integer"
+               label="COM_TERMINSUCHE_MAX_FORMS_LABEL" description="COM_TERMINSUCHE_MAX_FORMS_DESC" />
+        <field name="legacy_form_dir" type="text" default="f/data" filter="path"
+               label="COM_TERMINSUCHE_LEGACY_FORM_DIR_LABEL" description="COM_TERMINSUCHE_LEGACY_FORM_DIR_DESC" />
+    </fieldset>
+    <fieldset name="mail" label="COM_TERMINSUCHE_FIELDSET_MAIL" description="COM_TERMINSUCHE_FIELDSET_MAIL_DESC">
+        <field name="allow_mail" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="COM_TERMINSUCHE_ALLOW_MAIL_LABEL" description="COM_TERMINSUCHE_ALLOW_MAIL_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="allow_comfort" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="COM_TERMINSUCHE_ALLOW_COMFORT_LABEL" description="COM_TERMINSUCHE_ALLOW_COMFORT_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="mail_source" type="list" default="auto" label="COM_TERMINSUCHE_MAIL_SOURCE_LABEL" description="COM_TERMINSUCHE_MAIL_SOURCE_DESC">
+            <option value="auto">COM_TERMINSUCHE_MAIL_SOURCE_AUTO</option>
+            <option value="joomla">COM_TERMINSUCHE_MAIL_SOURCE_JOOMLA</option>
+            <option value="config">COM_TERMINSUCHE_MAIL_SOURCE_CONFIG</option>
+        </field>
+    </fieldset>
+    <fieldset name="monitor" label="COM_TERMINSUCHE_FIELDSET_MONITOR" description="COM_TERMINSUCHE_FIELDSET_MONITOR_DESC">
+        <field name="monitor_enabled" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="COM_TERMINSUCHE_MON_ENABLED_LABEL" description="COM_TERMINSUCHE_MON_ENABLED_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="monitor_email" type="email" default="" validate="email" filter="string"
+               label="COM_TERMINSUCHE_MON_EMAIL_LABEL" description="COM_TERMINSUCHE_MON_EMAIL_DESC" />
+        <field name="monitor_key" type="text" default="" filter="alnum" hint="z. B. 32 Zeichen, nur Buchstaben und Ziffern"
+               label="COM_TERMINSUCHE_MON_KEY_LABEL" description="COM_TERMINSUCHE_MON_KEY_DESC" />
+        <field name="monitor_web_quota_mb" type="number" default="0" min="0" max="100000000" step="100" filter="integer"
+               label="COM_TERMINSUCHE_MON_WEBQ_LABEL" description="COM_TERMINSUCHE_MON_WEBQ_DESC" />
+        <field name="monitor_web_other_mb" type="number" default="0" min="0" max="100000000" step="100" filter="integer"
+               label="COM_TERMINSUCHE_MON_WEBO_LABEL" description="COM_TERMINSUCHE_MON_WEBO_DESC" />
+        <field name="monitor_db_quota_mb" type="number" default="0" min="0" max="100000000" step="100" filter="integer"
+               label="COM_TERMINSUCHE_MON_DBQ_LABEL" description="COM_TERMINSUCHE_MON_DBQ_DESC" />
+        <field name="monitor_warn_pct" type="number" default="80" min="1" max="98" filter="integer"
+               label="COM_TERMINSUCHE_MON_WARN_LABEL" description="COM_TERMINSUCHE_MON_WARN_DESC" />
+        <field name="monitor_crit_pct" type="number" default="92" min="2" max="100" filter="integer"
+               label="COM_TERMINSUCHE_MON_CRIT_LABEL" description="COM_TERMINSUCHE_MON_CRIT_DESC" />
+        <field name="monitor_disk_min_free_pct" type="number" default="5" min="0" max="50" filter="integer"
+               label="COM_TERMINSUCHE_MON_DISK_LABEL" description="COM_TERMINSUCHE_MON_DISK_DESC" />
+        <field name="monitor_interval_h" type="number" default="6" min="1" max="168" filter="integer"
+               label="COM_TERMINSUCHE_MON_INT_LABEL" description="COM_TERMINSUCHE_MON_INT_DESC" />
+    </fieldset>
+    <fieldset name="design" label="COM_TERMINSUCHE_FIELDSET_DESIGN" description="COM_TERMINSUCHE_FIELDSET_DESIGN_DESC">
+        <field name="color_accent" type="color" default="" format="hex" label="COM_TERMINSUCHE_ACCENT_LABEL" description="COM_TERMINSUCHE_COLOR_DESC" hint="#5B43E8" />
+        <field name="color_accent2" type="color" default="" format="hex" label="COM_TERMINSUCHE_ACCENT2_LABEL" description="COM_TERMINSUCHE_COLOR_DESC" hint="#FF7A59" />
+        <field name="color_accent3" type="color" default="" format="hex" label="COM_TERMINSUCHE_ACCENT3_LABEL" description="COM_TERMINSUCHE_COLOR_DESC" hint="#25C2A0" />
+        <field name="color_ink" type="color" default="" format="hex" label="COM_TERMINSUCHE_INK_LABEL" description="COM_TERMINSUCHE_COLOR_DESC" hint="#1A1730" />
+        <field name="color_ink_soft" type="color" default="" format="hex" label="COM_TERMINSUCHE_INK_SOFT_LABEL" description="COM_TERMINSUCHE_COLOR_DESC" hint="#5A5672" />
+        <field name="color_paper" type="color" default="" format="hex" label="COM_TERMINSUCHE_PAPER_LABEL" description="COM_TERMINSUCHE_COLOR_DESC" hint="#F7F6FB" />
+        <field name="color_line" type="color" default="" format="hex" label="COM_TERMINSUCHE_LINE_LABEL" description="COM_TERMINSUCHE_COLOR_DESC" hint="#E3E0EE" />
+        <field name="font_body" type="list" default="atkinson" label="COM_TERMINSUCHE_FONT_LABEL" description="COM_TERMINSUCHE_FONT_DESC">
+            <option value="atkinson">COM_TERMINSUCHE_FONT_ATKINSON</option>
+            <option value="system">COM_TERMINSUCHE_FONT_SYSTEM</option>
+        </field>
+    </fieldset>
+    <fieldset name="site" label="COM_TERMINSUCHE_FIELDSET_SITE" description="COM_TERMINSUCHE_FIELDSET_SITE_DESC">
+        <field name="standalone" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="COM_TERMINSUCHE_STANDALONE_LABEL" description="COM_TERMINSUCHE_STANDALONE_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="link_imprint" type="text" default="" filter="string" hint="impressum"
+               label="COM_TERMINSUCHE_LINK_IMPRINT_LABEL" description="COM_TERMINSUCHE_LINK_IMPRINT_DESC" />
+        <field name="link_privacy" type="text" default="" filter="string" hint="datenschutz"
+               label="COM_TERMINSUCHE_LINK_PRIVACY_LABEL" description="COM_TERMINSUCHE_LINK_PRIVACY_DESC" />
+        <field name="link_faq" type="text" default="" filter="string" hint="/faq"
+               label="COM_TERMINSUCHE_LINK_FAQ_LABEL" description="COM_TERMINSUCHE_LINK_FAQ_DESC" />
+        <field name="link_feedback" type="text" default="" filter="string" hint="/feedback"
+               label="COM_TERMINSUCHE_LINK_FEEDBACK_LABEL" description="COM_TERMINSUCHE_LINK_FEEDBACK_DESC" />
+    </fieldset>
+    <fieldset name="premium" label="COM_TERMINSUCHE_FIELDSET_PREMIUM" description="COM_TERMINSUCHE_FIELDSET_PREMIUM_DESC">
+        <field name="premium_enabled" type="radio" layout="joomla.form.field.radio.switcher" default="0"
+               label="COM_TERMINSUCHE_PREMIUM_ENABLED_LABEL" description="COM_TERMINSUCHE_PREMIUM_ENABLED_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="pro_gate" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="COM_TERMINSUCHE_PRO_GATE_LABEL" description="COM_TERMINSUCHE_PRO_GATE_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="premium_checkout_url" type="text" default="" filter="string" hint="https://…/bestellen?plan={plan}"
+               label="COM_TERMINSUCHE_PREMIUM_CHECKOUT_LABEL" description="COM_TERMINSUCHE_PREMIUM_CHECKOUT_DESC" />
+        <field name="premium_contact_url" type="text" default="" filter="string" hint="/kontakt"
+               label="COM_TERMINSUCHE_PREMIUM_CONTACT_LABEL" description="COM_TERMINSUCHE_PREMIUM_CONTACT_DESC" />
+        <field name="premium_price_pro" type="text" default="29" filter="string" label="COM_TERMINSUCHE_PREMIUM_PRICE_PRO_LABEL" description="COM_TERMINSUCHE_PREMIUM_PRICE_DESC" />
+        <!-- Seit 2.65.0: Grundpreis (inkl. 2 bzw. 10 Konten) und Preis je weiteres Konto. BACKWARD COMPATIBILITY: die früheren Felder premium_price_team/_flat/_org werden nicht mehr gelesen. -->
+        <field name="premium_price_team_base" type="text" default="59" filter="string" label="COM_TERMINSUCHE_PREMIUM_PRICE_TEAMBASE_LABEL" description="COM_TERMINSUCHE_PREMIUM_PRICE_DESC" />
+        <field name="premium_price_team_extra" type="text" default="29.50" filter="string" label="COM_TERMINSUCHE_PREMIUM_PRICE_TEAMEXTRA_LABEL" description="COM_TERMINSUCHE_PREMIUM_PRICE_DESC" />
+        <field name="premium_price_org_base" type="text" default="299" filter="string" label="COM_TERMINSUCHE_PREMIUM_PRICE_ORGBASE_LABEL" description="COM_TERMINSUCHE_PREMIUM_PRICE_DESC" />
+        <field name="premium_price_org_extra" type="text" default="29.90" filter="string" label="COM_TERMINSUCHE_PREMIUM_PRICE_ORGEXTRA_LABEL" description="COM_TERMINSUCHE_PREMIUM_PRICE_DESC" />
+    </fieldset>
+    <fieldset name="billing" label="COM_TERMINSUCHE_FIELDSET_BILLING" description="COM_TERMINSUCHE_FIELDSET_BILLING_DESC">
+        <field name="bill_qr_enabled" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="COM_TERMINSUCHE_BILL_QR_LABEL" description="COM_TERMINSUCHE_BILL_QR_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="bill_name" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_NAME_LABEL" hint="FreiLine GmbH" />
+        <field name="bill_street" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_STREET_LABEL" />
+        <field name="bill_nr" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_NR_LABEL" />
+        <field name="bill_zip" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_ZIP_LABEL" />
+        <field name="bill_city" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_CITY_LABEL" />
+        <field name="bill_country" type="text" default="CH" filter="string" label="COM_TERMINSUCHE_BILL_COUNTRY_LABEL" description="COM_TERMINSUCHE_BILL_COUNTRY_DESC" />
+        <field name="bill_iban" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_IBAN_LABEL" description="COM_TERMINSUCHE_BILL_IBAN_DESC" hint="CH44 3199 9123 0008 8901 2" />
+        <field name="bill_uid" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_UID_LABEL" hint="CHE-123.456.789" />
+        <field name="bill_vat_no" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_VATNO_LABEL" hint="CHE-123.456.789 MWST" />
+        <field name="bill_vat_rate" type="text" default="0" filter="string" label="COM_TERMINSUCHE_BILL_VATRATE_LABEL" description="COM_TERMINSUCHE_BILL_VATRATE_DESC" />
+        <field name="bill_mail" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_MAIL_LABEL" />
+        <field name="bill_notify" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_NOTIFY_LABEL" description="COM_TERMINSUCHE_BILL_NOTIFY_DESC" />
+        <field name="bill_footer" type="textarea" rows="3" default="" filter="string" label="COM_TERMINSUCHE_BILL_FOOTER_LABEL" />
+        <field name="bill_pay_days" type="number" default="30" min="5" max="90" label="COM_TERMINSUCHE_BILL_PAYDAYS_LABEL" />
+        <!-- Seit 2.119.0: Kulanzfrist je Rhythmus (ersetzt bill_grace_days; der alte Wert bleibt gespeichert, wird aber nicht mehr gelesen) -->
+        <field name="bill_grace_month" type="number" default="1" min="0" max="14" label="COM_TERMINSUCHE_BILL_GRACE_MONTH_LABEL" description="COM_TERMINSUCHE_BILL_GRACE_DESC" />
+        <field name="bill_grace_year" type="number" default="7" min="0" max="30" label="COM_TERMINSUCHE_BILL_GRACE_YEAR_LABEL" description="COM_TERMINSUCHE_BILL_GRACE_DESC" />
+    </fieldset>
+    <fieldset name="payrexx" label="COM_TERMINSUCHE_FIELDSET_PAYREXX" description="COM_TERMINSUCHE_FIELDSET_PAYREXX_DESC">
+        <field name="payrexx_enabled" type="radio" layout="joomla.form.field.radio.switcher" default="0"
+               label="COM_TERMINSUCHE_PAYREXX_ENABLED_LABEL" description="COM_TERMINSUCHE_PAYREXX_ENABLED_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="payrexx_instance" type="text" default="" filter="string" label="COM_TERMINSUCHE_PAYREXX_INSTANCE_LABEL" description="COM_TERMINSUCHE_PAYREXX_INSTANCE_DESC" hint="meinkonto" autocomplete="off" />
+        <field name="payrexx_api_key" type="password" default="" filter="string" label="COM_TERMINSUCHE_PAYREXX_KEY_LABEL" description="COM_TERMINSUCHE_PAYREXX_KEY_DESC" autocomplete="new-password" />
+        <field name="payrexx_webhook_secret" type="password" default="" filter="string" label="COM_TERMINSUCHE_PAYREXX_SECRET_LABEL" description="COM_TERMINSUCHE_PAYREXX_SECRET_DESC" autocomplete="new-password" />
+        <field name="club_review_days" type="number" default="7" min="1" max="28" label="COM_TERMINSUCHE_CLUB_DAYS_LABEL" description="COM_TERMINSUCHE_CLUB_DAYS_DESC" />
+    </fieldset>
+    <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
+        <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_terminsuche" section="component" />
+    </fieldset>
+</config>

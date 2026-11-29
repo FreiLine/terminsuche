@@ -1,0 +1,1 @@
+-- 1.1.0: keine Schemaänderung (Übernahme aus t/data, Umfragenliste)

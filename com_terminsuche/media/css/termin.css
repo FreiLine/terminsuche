@@ -1,0 +1,1328 @@
+/**
+ * terminsuche – Terminsuche (Stylesheet der Joomla-Komponente com_terminsuche).
+ *
+ * @copyright  (C) 2026 FreiLine GmbH
+ * @license    GNU Affero General Public License version 3 or later; see LICENSE.txt
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * BACKWARD COMPATIBILITY: Unveraendert aus der bisherigen Einzeldatei uebernommen;
+ * nur die Schriftpfade zeigen neu auf media/com_terminsuche/fonts.
+ */
+/* ===== DESIGN.md: Fonts (self-hosted, Fallbacks ohne Inter/Roboto/system-ui) ===== */
+
+/* INTEGRATION (terminsuche + Umfragen): App liegt im Ordner /t/, sichtbar unter /neuer-termin und /?p=… → absolute Pfade. */
+
+@font-face{font-family:'Atkinson Hyperlegible';src:url('../fonts/atkinson-400.woff2?v=2.48.1') format('woff2');font-weight:400;font-display:swap}
+
+@font-face{font-family:'Atkinson Hyperlegible';src:url('../fonts/atkinson-700.woff2?v=2.48.1') format('woff2');font-weight:700;font-display:swap}
+
+@font-face{font-family:'IBM Plex Mono';src:url('../fonts/plexmono-400.woff2?v=2.48.1') format('woff2');font-weight:400;font-display:swap}
+
+:root{
+
+  --ink:#1A3A2A; --ink-soft:#3D5C4C; --accent:#E8A13D; --paper:#F7F5F0;
+
+  --line:#D9D4C8; --yes:#2E7D52; --maybe:#C98A1B; --no:#B0AA9C;
+
+  --disp:'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif;
+
+  --body:'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif;
+
+  --mono:'IBM Plex Mono','Courier New',monospace;
+
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;--s12:96px;
+
+}
+
+*{box-sizing:border-box;margin:0}
+
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.58 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal}
+
+.wrap{max-width:880px;margin:0 auto;padding:var(--s3)}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:var(--s3) 0}
+
+.logo{font:700 1.25rem var(--disp);text-decoration:none;color:var(--ink)}
+
+.logo em{color:var(--accent);font-style:normal}
+
+h1{font:700 clamp(2.2rem,7vw,4.5rem)/1.05 var(--disp);letter-spacing:-.02em}
+
+h2{font:700 clamp(1.65rem,4vw,3rem)/1.12 var(--disp);letter-spacing:-.025em;margin-bottom:var(--s3)}
+
+.thin{font-weight:400}
+
+.lede{font-size:1.125rem;color:var(--ink-soft);max-width:34em;margin:var(--s3) 0 var(--s4)}
+
+.hero{padding:var(--s8) 0 var(--s6);text-align:left}
+
+/* Buttons & Felder */
+
+.btn{display:inline-block;font:700 1rem var(--body);border:2px solid var(--ink);background:var(--ink);
+
+  color:var(--paper);padding:12px 24px;border-radius:6px;cursor:pointer;text-decoration:none;
+
+  transition:background .2s ease-out;touch-action:manipulation}
+
+.btn:active{transform:none}
+
+.btn-accent{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+
+.btn-ghost{background:transparent;color:var(--ink)}
+
+.btn-sm{padding:8px 16px;font-size:.875rem}
+
+.field{margin-bottom:var(--s3)}
+
+.field label{display:block;font-weight:700;font-size:.875rem;margin-bottom:var(--s1)}
+
+.field input,.field textarea,.field select{width:100%;padding:12px 14px;border:1px solid var(--line);
+
+  border-radius:6px;background:#fff;font:400 1rem var(--body);color:var(--ink)}
+
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+
+.hint{font-size:.8125rem;color:var(--ink-soft);margin-top:4px}.char-counter{font-size:.8125rem;color:var(--ink-soft);text-align:right;margin-top:5px}.char-counter.is-near{font-weight:700;color:var(--maybe)}.poll-expiry-note{display:flex;align-items:center;justify-content:center;gap:7px;margin:var(--s2) 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.8125rem;text-align:center}.poll-expiry-note .shield{font-size:.9375rem;line-height:1}
+
+/* Termin-Chips */
+
+.date-row{display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center;margin-bottom:var(--s1)}
+
+.date-row input{flex:1;min-width:130px}
+
+.date-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+
+  border-radius:6px;padding:8px 12px;font:400 .875rem var(--mono)}
+
+.date-chip button{border:0;background:none;color:var(--no);cursor:pointer;font-size:1rem;padding:0 2px}
+.type-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.type-choice{position:relative}.type-choice input{position:absolute;opacity:0;pointer-events:none}.type-choice label{display:block;height:100%;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}.type-choice label strong{display:block;font-size:1rem}.type-choice label span{display:block;color:var(--ink-soft);font-size:.8125rem;margin-top:3px}.type-choice input:checked+label{border-color:var(--accent);outline:3px solid rgba(91,67,232,.15);background:#F4F2FF}.option-row{display:flex;gap:8px}.option-row input{flex:1}.option-row .btn{width:auto;white-space:nowrap}.poll-type-note{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:5px 10px;border-radius:999px;background:#F4F2FF;color:var(--accent);font-size:.8125rem;font-weight:700}.admin-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,.8fr) minmax(140px,.7fr) auto;gap:10px;width:100%;align-items:end;padding:16px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px}.admin-tools .field{margin:0}.admin-tools .btn{white-space:nowrap}.filter-summary{width:100%;font-size:.8125rem;color:var(--ink-soft);margin-top:2px}.decision-option{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}.decision-option input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}.decision-option label{cursor:pointer}.decision-option strong{display:block}.decision-option span{display:block;color:var(--ink-soft);font-size:.8125rem;margin-top:3px}
+.answer-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.answer-mode-grid .type-choice label{border-radius:10px;padding:12px}
+.answer-mode-grid .am-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.answer-mode-grid .am-head b{font-weight:inherit}
+.answer-mode-grid .am-std{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(91,67,232,.12);color:var(--accent-ink,#4b3bd1);font-style:normal;font-size:.75rem;font-weight:700;letter-spacing:.02em;line-height:1.5;white-space:nowrap} /* 2.130.0: Kennzeichnung der Standard-Antwortart */
+@media(min-width:721px){.answer-mode-grid .am-choice{grid-column:1;grid-row:1}.answer-mode-grid .am-free{grid-column:2;grid-row:1}.answer-mode-grid .answer-maybe-slot{grid-column:1;grid-row:2}} /* 2.130.0: «Vielleicht» unter «Ja / Nein»; schmal in DOM-Reihenfolge */
+.answer-maybe-slot[hidden]{display:none}
+.answer-maybe-slot>.field{margin:0}
+.answer-maybe-slot .decision-option.sub-option{margin:0 0 0 18px;position:relative}
+.answer-maybe-slot .decision-option.sub-option::before{content:"";position:absolute;left:-12px;top:-10px;height:calc(50% + 10px);width:10px;border-left:2px solid rgba(91,67,232,.35);border-bottom:2px solid rgba(91,67,232,.35);border-bottom-left-radius:6px;pointer-events:none} /* Verbindung zur Karte «Ja / Nein» */
+.answer-maybe-slot .maybe-off-note{margin:6px 0 0 18px}
+.response-input{width:100%;min-width:120px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:400 .9375rem var(--body)}
+.response-input:focus{outline:3px solid rgba(91,67,232,.18);border-color:var(--accent)}
+.response-cell{min-width:170px}
+.response-empty{color:var(--no)}
+.option-chip-config{display:inline-flex;align-items:center;gap:8px}
+.option-chip-config label{display:inline-flex;align-items:center;gap:5px;font:700 .75rem var(--body);color:var(--ink-soft);cursor:pointer;margin:0}
+.option-chip-config input{width:16px;height:16px;min-height:0;accent-color:var(--accent)}
+
+/* Abstimm-Matrix */
+
+.matrix-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+.result-matrix{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);
+
+  box-shadow:none} /* der EINE erlaubte Schatten */
+
+.result-matrix th,.result-matrix td{border:1px solid var(--line);padding:10px 12px;text-align:center;min-width:88px}
+
+.result-matrix th:first-child,.result-matrix td:first-child{text-align:left;position:sticky;left:0;background:#fff;min-width:110px}
+
+.result-matrix thead th{font:400 .8125rem var(--mono);background:var(--paper)}
+.admin-actions{display:flex;gap:6px;justify-content:center;white-space:nowrap}.admin-row-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 9px;font:700 .75rem var(--body);cursor:pointer}.admin-row-btn:hover{border-color:var(--accent);color:var(--accent)}.admin-row-btn.danger:hover{border-color:#c43d4f;color:#c43d4f}.edit-input,.edit-select{width:100%;min-width:92px;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit}.edit-actions{display:flex;gap:6px;justify-content:center}
+
+.best{background:#FBEAD0!important;outline:2px solid var(--accent);outline-offset:-2px}
+
+.vote-cell{position:relative;width:48px;height:48px;border:2px solid #C7C1EE;border-radius:6px;background:#fff;
+
+  cursor:pointer;font-size:1.125rem;box-shadow:inset 0 0 0 3px rgba(91,67,232,.05);
+
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;touch-action:manipulation}
+
+.vote-cell::after{content:"";position:absolute;inset:7px;border:1px dashed rgba(91,67,232,.34);border-radius:6px;pointer-events:none;transition:opacity .2s ease}
+.vote-cell:hover{transform:none;border-color:var(--accent);box-shadow:none}
+.vote-cell:hover::after{transform:none;opacity:.45}
+.vote-cell:focus-visible{outline:3px solid rgba(91,67,232,.28);outline-offset:3px;border-color:var(--accent)}
+.vote-cell:active{transform:none}
+.vote-cell[data-v]:not([data-v=""])::after{opacity:0}
+.vote-name-input{width:100%;min-width:130px;padding:10px 12px;border:2px solid #C7C1EE;border-radius:6px;background:#fff;color:var(--ink);font:700 .9375rem var(--body);box-shadow:none}
+.vote-name-input:focus{outline:3px solid rgba(91,67,232,.18);border-color:var(--accent)}
+.inline-vote-hint{display:block;margin-top:5px;color:var(--ink-soft);font-size:.75rem;font-weight:400}
+.date-input-combo{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center}
+.date-input-combo>input[type="text"]{min-width:0}
+.date-picker-trigger{position:relative;width:48px;height:48px}
+.date-picker-btn{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--accent);cursor:pointer;font-size:1.25rem;box-shadow:none;transition:border-color .2s ease,box-shadow .2s ease;pointer-events:none}
+.date-picker-trigger:hover .date-picker-btn{transform:none;border-color:var(--accent);box-shadow:none}
+.date-picker-trigger:focus-within .date-picker-btn{outline:3px solid rgba(91,67,232,.22);outline-offset:2px;border-color:var(--accent)}
+.native-date-proxy{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;z-index:2}
+.native-date-proxy::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+
+.time-input-combo{position:relative;display:grid;grid-template-columns:minmax(0,7.5rem) 48px;gap:8px;align-items:center;width:max-content;max-width:100%}
+.time-display-input{width:7.5rem;min-width:0;max-width:100%;padding-right:10px;cursor:pointer;background:#fff}
+.time-picker-btn{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--accent);box-shadow:none;transition:border-color .2s ease,box-shadow .2s ease;pointer-events:none}
+.time-picker-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.time-input-combo:hover .time-picker-btn{transform:none;border-color:var(--accent);box-shadow:none}
+.time-input-combo:focus-within .time-picker-btn{outline:3px solid rgba(91,67,232,.22);outline-offset:2px;border-color:var(--accent)}
+.native-time-proxy{position:absolute;right:0;top:0;width:48px;height:48px;opacity:0;cursor:pointer;border:0;padding:0;z-index:3}
+.native-time-proxy::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+.date-row>.date-input-combo{flex:1 1 230px;min-width:0}
+.date-row>.time-input-combo{flex:0 1 auto}
+.entry-grid>*{min-width:0}
+.field,.option-row,.date-row,.entry-grid{max-width:100%}
+.field input,.field textarea,.field select,.option-row input,.date-row input{min-width:0;max-width:100%}
+@media(max-width:600px){
+  .date-row{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+  .date-row>.date-input-combo,.date-row>.time-input-combo,.date-row>.btn{width:100%;max-width:100%}
+  .time-input-combo{grid-template-columns:minmax(0,1fr) 48px}
+  .time-display-input{width:100%}
+  .entry-grid{grid-template-columns:minmax(0,1fr)!important}
+  .entry-grid .date-input-combo,.entry-grid .time-input-combo{width:100%;max-width:100%}
+  .option-row{grid-template-columns:minmax(0,1fr);width:100%}
+}
+
+.vote-cell[data-v="1"]{background:var(--yes);border-color:var(--yes);color:#fff}
+
+.vote-cell[data-v="2"]{background:var(--maybe);border-color:var(--maybe);color:#fff}
+
+.vote-cell[data-v="0"]{background:#EFEDE6;color:var(--no)}
+
+.tally{font:400 .875rem var(--mono)}
+
+/* Diverses */
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:var(--s4);margin:var(--s4) 0}
+
+.linkbox{font:400 .8125rem var(--mono);word-break:break-all;background:var(--paper);border:1px dashed var(--line);
+
+  padding:var(--s2);border-radius:6px;margin:var(--s1) 0 var(--s2)}
+
+.lang-switch{display:flex;gap:2px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+
+.lang-switch button{border:0;background:#fff;padding:6px 12px;font:700 .8125rem var(--body);cursor:pointer;color:var(--ink-soft)}
+
+.lang-switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s3);margin:var(--s4) 0}
+
+.steps div{border-left:3px solid var(--accent);padding-left:var(--s2)}
+
+.steps b{font:700 1.125rem var(--disp);display:block}
+
+.toast{position:fixed;left:50%;bottom:var(--s3);transform:translateX(-50%) translateY(12px);opacity:0;
+
+  background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:10px;font-size:.875rem;
+
+  pointer-events:none;transition:opacity .2s ease-out;z-index:9}
+
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .2s ease-out}
+
+.reveal.in{opacity:1;transform:none}
+
+.badge{display:inline-block;font:400 .75rem var(--mono);border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--ink-soft)}
+
+footer{padding:var(--s6) 0;color:var(--ink-soft);font-size:.8125rem}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:600px){
+
+  .wrap{padding:var(--s2)}
+
+  .btn{width:100%;text-align:center}
+
+  .hero{padding:var(--s4) 0}
+
+  .panel{padding:var(--s3)}
+
+  .result-matrix th,.result-matrix td{padding:8px 6px;min-width:72px}
+
+}
+
+[hidden]{display:none!important}
+
+/* Modern, playful, mobile-first polish */
+:root{--ink:#1A1730;--ink-soft:#5A5672;--accent:#5B43E8;--accent-2:#FF7A59;--accent-3:#25C2A0;--paper:#F7F6FB;--line:#E3E0EE;--yes:#1F9D76;--maybe:#E9A23B;--no:#9BA3B5}
+body{min-height:100vh;background:var(--paper);overflow-x:hidden}
+#particleCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.72}
+.wrap{max-width:1040px;padding-inline:clamp(16px,4vw,36px)}
+header{position:sticky;top:0;z-index:8;padding:16px 0;background:rgba(246,245,255,.82);backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo{font-size:1.375rem;letter-spacing:-.04em}.logo em{color:var(--accent)}
+.hero{position:relative;padding:clamp(48px,9vw,96px) 0 54px;max-width:820px}
+h1{max-width:12ch;text-wrap:balance}.lede{font-size:clamp(1.05rem,2vw,1.25rem)}
+.badge{background:#fff;border-color:rgba(91,67,232,.28);color:var(--accent);box-shadow:none;margin-bottom:18px}
+.btn{min-height:48px;border-radius:6px;border-width:0;box-shadow:none;transition:box-shadow .2s ease}
+.btn:hover{transform:none;box-shadow:none}.btn:focus-visible{outline:3px solid rgba(91,67,232,.32);outline-offset:3px}
+.btn-accent{background:var(--accent);color:#fff}.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.panel{border:1px solid rgba(91,67,232,.16);border-radius:14px;box-shadow:none;padding:clamp(20px,5vw,38px)}
+.field input,.field textarea,.field select{min-height:48px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.92)}
+.field textarea{min-height:96px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{outline:3px solid rgba(91,67,232,.18);border-color:var(--accent)}
+.steps{grid-template-columns:repeat(3,1fr)}.steps div{background:rgba(255,255,255,.72);border:1px solid rgba(91,67,232,.14);border-left:0;border-radius:14px;padding:20px;box-shadow:none}
+.steps b{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;margin-bottom:10px}
+.date-chip{border-radius:999px;border-color:rgba(91,67,232,.2);box-shadow:none}
+.matrix-scroll{margin-top:24px;border-radius:14px;padding:0 0 8px}.result-matrix{border-radius:14px;overflow:hidden;border-collapse:separate;border-spacing:0;box-shadow:none}
+.result-matrix th,.result-matrix td{border-width:0 1px 1px 0}.result-matrix th:first-child,.result-matrix td:first-child{z-index:2}.best{background:#EEEAFE!important;outline-color:var(--accent)}
+.vote-cell{width:48px;height:48px;border-radius:6px}.linkbox{border-radius:6px;background:#F4F2FF;border-color:#BFB7FF}.toast{border-radius:10px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12))}
+@media(max-width:720px){.steps{grid-template-columns:1fr}.date-row{display:grid;grid-template-columns:1fr 1fr}.date-row .btn{grid-column:1/-1}.panel{margin-block:22px}.result-matrix th,.result-matrix td{min-width:76px}.result-matrix th:first-child,.result-matrix td:first-child{min-width:96px}.lang-switch button{min-width:44px;min-height:40px}}
+@media(max-width:760px){.admin-tools{grid-template-columns:1fr 1fr}.admin-tools .btn{width:100%}}@media(max-width:540px){.type-switch{grid-template-columns:1fr}.option-row{display:grid}.option-row .btn{width:100%}.admin-tools{grid-template-columns:1fr}}
+@media(max-width:420px){h1{font-size:clamp(2.45rem,13vw,3.45rem)}.hero{padding-top:40px}.date-row{grid-template-columns:1fr}.date-row .btn{grid-column:auto}.btn{width:100%}.panel{padding:18px;border-radius:14px}.wrap{padding-inline:14px}}
+
+
+.features{margin:clamp(38px,7vw,72px) 0 24px}
+.features-head{max-width:720px;margin:0 auto 24px;text-align:center}
+.features-head h2{margin-bottom:8px}
+.features-head p{color:var(--ink-soft);margin:0}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card{position:relative;overflow:hidden;min-height:230px;padding:24px;border:1px solid rgba(91,67,232,.15);border-radius:14px;background:#fff;box-shadow:none}
+.feature-card:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-42px;bottom:-48px;background:none}
+.feature-icon{display:grid;place-items:center;width:62px;height:62px;margin-bottom:18px;border-radius:14px;background:none;color:#fff;box-shadow:none}
+.feature-icon svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feature-card:nth-child(2) .feature-icon{background:none}
+.feature-card:nth-child(3) .feature-icon{background:none}
+.feature-card h3{font:700 1.125rem var(--disp);margin:0 0 9px}
+.feature-card p{position:relative;z-index:1;color:var(--ink-soft);margin:0;line-height:1.55}
+.server-note{display:flex;align-items:center;justify-content:center;gap:9px;margin:20px auto 0;padding:11px 15px;width:max-content;max-width:100%;border:1px solid rgba(12,166,120,.2);border-radius:999px;background:rgba(232,250,244,.82);color:#087f5b;font-size:.8125rem;font-weight:700;text-align:center}
+.server-note svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:820px){.feature-grid{grid-template-columns:1fr}.feature-card{min-height:0}.features-head{text-align:left}}
+
+
+/* Refined editorial cards: less generic, more tactile and professional */
+.steps{gap:14px;counter-reset:step}
+.steps div{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:154px;padding:24px 22px 22px;
+  border:1px solid rgba(65,55,122,.15);border-radius:14px;
+  background:rgba(255,255,255,.78);box-shadow:none;
+  transition:border-color .2s ease,background-color .2s ease;
+  outline:none;cursor:default
+}
+.steps div::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:none;
+  opacity:0;transition:opacity .2s ease}
+.steps div::after{
+  content:"";position:absolute;left:22px;right:22px;bottom:16px;height:1px;
+  background:none;
+  transform:scaleX(.28);transform-origin:left;
+  transition:none}
+.steps b{
+  display:block;width:auto;height:auto;padding:0;margin:0 0 10px;
+  border:0;background:none;color:var(--accent);
+  font:700 clamp(2.7rem,6vw,4.4rem)/.9 var(--disp);letter-spacing:-.07em
+}
+.steps span{display:block;max-width:23ch;font-weight:700;line-height:1.42}
+
+.feature-grid{gap:14px;align-items:stretch}
+.feature-card{
+  --card-tone:var(--accent);position:relative;isolation:isolate;overflow:hidden;
+  min-height:250px;padding:28px 26px 25px;
+  border:1px solid rgba(65,55,122,.16);border-radius:14px;
+  background:rgba(255,255,255,.86);box-shadow:none;outline:none;
+  transition:border-color .2s ease,background-color .2s ease;
+  cursor:default
+}
+.feature-card:nth-child(2){--card-tone:var(--accent-2);transform:translateY(16px)}
+.feature-card:nth-child(3){--card-tone:var(--accent-3)}
+.feature-card::before{
+  content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:var(--card-tone);
+  transform:scaleX(.22);transform-origin:left;transition:none}
+.feature-card::after{
+  content:"";position:absolute;right:-34px;bottom:-44px;width:118px;height:118px;
+  border:1px solid color-mix(in srgb,var(--card-tone) 24%,transparent);border-radius:50%;
+  background:none;z-index:-1;transition:opacity .2s ease}
+.feature-icon{
+  display:grid;place-items:center;width:52px;height:52px;margin-bottom:34px;
+  border:1px solid color-mix(in srgb,var(--card-tone) 32%,transparent);border-radius:10px 10px 10px 2px;
+  background:color-mix(in srgb,var(--card-tone) 10%,white);color:var(--card-tone);box-shadow:none;
+  transition:background-color .2s ease,color .2s ease}
+.feature-card:nth-child(2) .feature-icon,.feature-card:nth-child(3) .feature-icon{background:color-mix(in srgb,var(--card-tone) 10%,white)}
+.feature-icon svg{width:27px;height:27px;stroke-width:1.65}
+.feature-card h3{font-size:1.25rem;letter-spacing:-.015em;margin-bottom:11px}
+.feature-card p{max-width:29ch}
+
+@media(hover:hover) and (pointer:fine){
+  .steps div:hover,.steps div:focus-visible{
+    transform:none;border-color:rgba(91,67,232,.34);background:#fff
+  }
+  .steps div:hover::before,.steps div:focus-visible::before{opacity:1}
+  .steps div:hover::after,.steps div:focus-visible::after{transform:none}
+  .feature-card:hover,.feature-card:focus-visible{
+    transform:none;border-color:color-mix(in srgb,var(--card-tone) 42%,transparent);background:#fff
+  }
+  .feature-card:nth-child(2):hover,.feature-card:nth-child(2):focus-visible{transform:none}
+  .feature-card:hover::before,.feature-card:focus-visible::before{transform:none}
+  .feature-card:hover::after,.feature-card:focus-visible::after{transform:none}
+  .feature-card:hover .feature-icon,.feature-card:focus-visible .feature-icon{
+    transform:none;background:var(--card-tone);color:#fff
+  }
+}
+/* 2.67.11: nur Maus/Desktop; auf Touch-Geräten bewegt der Fingerdruck die Karten nicht (sonst springt die Scroll-Animation) */
+@media(hover:hover) and (pointer:fine){.steps div:active,.feature-card:active{transform:none;transition-duration:.1s}}
+.steps div:focus-visible,.feature-card:focus-visible{outline:3px solid rgba(91,67,232,.2);outline-offset:4px}
+
+@media(max-width:820px){
+  .feature-grid{gap:12px}.feature-card,.feature-card:nth-child(2){min-height:0;transform:none}
+  .feature-card p{max-width:none}.feature-icon{margin-bottom:22px}
+}
+@media(max-width:720px){
+  .steps div{min-height:0;border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .steps div,.steps div::before,.steps div::after,.feature-card,.feature-card::before,.feature-card::after,.feature-icon,.feature-card:nth-child(2){transition:none!important;transform:none!important}
+}
+
+/* Eintragungslisten */
+.type-switch{grid-template-columns:repeat(3,1fr)}
+.list-format-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.list-format-grid label{display:block;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:700}
+.list-format-grid input{position:absolute;opacity:0;pointer-events:none}
+.list-format-grid input:checked+label{border-color:var(--accent);outline:3px solid rgba(91,67,232,.15);background:#F4F2FF}
+.list-builder{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px;border:1px solid var(--line);border-radius:14px;background:rgba(246,245,255,.62)}
+.list-builder .field{margin-bottom:0}.list-builder .full{grid-column:1/-1}
+.entry-fields{display:grid;gap:12px;margin:0 0 20px}.entry-group{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.entry-group legend{padding:0 6px;font-weight:700}.entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.entry-field label{font-size:.8125rem;margin-bottom:4px}.entry-field input,.entry-field select,.entry-field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font:400 1rem var(--body)}
+.list-table th,.list-table td{text-align:left;min-width:145px}.list-table th:first-child,.list-table td:first-child{min-width:120px}.list-event-heading{margin:12px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:700}
+/* 2.67.11 BROWSER-KOMPATIBILITAET: gleiche Bedingung wie common.js/common.css (auch Tablets/Geräte mit grobem Zeiger); Rückfallfarben vor color-mix() */
+@media(max-width:820px),(hover:none),(pointer:coarse){
+  .feature-card,.feature-card:active{
+    --mobile-progress:0;
+    transform:none;
+    border-color:rgba(91,67,232,.3);
+    background:rgba(255,255,255,.93);
+    border-color:color-mix(in srgb,var(--card-tone) calc(16% + 26% * var(--mobile-progress)),transparent);
+    background:color-mix(in srgb,#fff calc(86% + 14% * var(--mobile-progress)),transparent);
+    transition:none;will-change:transform
+  }
+  /* 2.67.12: Balken oben füllt sich beim Scrollen selbstständig (Klasse bar-on aus common.js), wie beim Darüberfahren am Desktop */
+  .feature-card::before{transform:scaleX(.22);transition:none}
+  .feature-card.bar-on::before{transform:scaleX(1)}
+  .feature-card::after{
+    transform:translate(calc(-14px * var(--mobile-progress)),calc(-10px * var(--mobile-progress))) scale(calc(1 + .12 * var(--mobile-progress)));
+    transition:none
+  }
+  .feature-card .feature-icon{
+    transform:translateY(calc(-3px * var(--mobile-progress))) rotate(calc(-3deg * var(--mobile-progress)));
+    transition:none
+  }
+  .feature-card.mobile-icon-active .feature-icon{background:var(--card-tone);color:#fff}
+}
+/* Breite Touch-Geräte (Tablets quer): die mittlere Karte behält ihren Versatz von 16 px und hebt sich beim Scrollen wie am Desktop (8 px) */
+@media(min-width:821px) and (hover:none),(min-width:821px) and (pointer:coarse){
+  .feature-card:nth-child(2),.feature-card:nth-child(2):active{transform:none}
+}
+@media(max-width:720px){.type-switch,.list-format-grid,.list-builder,.entry-grid{grid-template-columns:1fr}.list-builder .full{grid-column:auto}}
+
+.beta-notice{
+  display:flex;align-items:flex-start;gap:12px;margin:8px 0 22px;padding:13px 16px;
+  border:1px solid rgba(245,158,11,.28);border-radius:10px;background:rgba(255,251,235,.78);
+  color:#6b5a28;font-size:.9375rem;line-height:1.5;box-shadow:none}
+.beta-notice .beta-icon{font-size:1.125rem;line-height:1.35;flex:0 0 auto}
+.beta-notice a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.beta-notice a:hover,.beta-notice a:focus-visible{color:#8a5b00}
+@media(max-width:620px){.beta-notice{margin-top:4px;padding:12px 14px;font-size:.875rem}}
+
+
+/* INTEGRATION – TOUCH TARGETS: Tippflächen mind. 44×44 px und mind. 8 px Abstand (Handy/Tablet).
+   Reine Grössen-/Abstandsregeln, Aussehen und Funktion bleiben gleich. */
+.logo{display:inline-flex;align-items:center;min-height:44px}
+.lang-switch button{min-width:44px;min-height:44px}
+.date-chip{padding-block:2px}
+.date-chip button{min-width:44px;min-height:44px;margin:-4px -10px -4px -6px;border-radius:999px}
+.admin-actions,.edit-actions{gap:8px}
+.admin-row-btn{min-height:44px;padding:10px 12px}
+.vote-name-input,.edit-input,.edit-select,.response-input,.entry-field input,.entry-field select,.entry-field textarea{min-height:44px}
+.option-chip-config label{min-height:44px;padding:0 4px}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.date-chip button{margin-right:-6px}
+#dateList,#optionList,.chip-list{gap:10px!important;margin-top:12px!important}
+.option-chip-config button{margin-left:4px}
+/* Versteckte Radio-Knöpfe der Listenformate im eigenen Feld halten (verhinderte seitliches Scrollen auf Tablets) */
+.list-format-grid>div{position:relative}
+
+/* ===== Seit 2.3.0: Eintragung zuoberst + gemeinsamer Rahmen für mehrere Uhrzeiten am selben Tag ===== */
+.result-matrix .vote-entry-row td{background:#FAF9FF}
+.entry-submit{display:block;width:100%;margin-top:8px}
+.result-matrix th.day-head{background:#EEEAFE;color:var(--accent);border-top:2px solid #BFB7FF}
+.result-matrix th.time-head{background:#F6F4FF}
+.result-matrix .grp-s{border-left:2px solid #BFB7FF}
+.result-matrix .grp-e{border-right:2px solid #BFB7FF}
+.result-matrix tbody tr:last-child .grp{border-bottom:2px solid #BFB7FF}
+/* Zweite Kopfzeile (Uhrzeiten): nicht wie die Namensspalte behandeln */
+.result-matrix tr.time-row th:first-child{position:static;left:auto;text-align:center;min-width:var(--opt-w,0px);background:#F6F4FF;z-index:auto}
+/* Gleich breite, schmale Optionsspalten; Tabelle nur so breit wie nötig */
+.result-matrix:not(.list-table){width:auto}
+.result-matrix:not(.list-table) th:not(:first-child),.result-matrix:not(.list-table) td:not(:first-child),.result-matrix:not(.list-table) tr.time-row th{min-width:var(--opt-w,0px)}
+.result-matrix:not(.list-table) thead th{white-space:normal}
+/* Kompakter Datumskopf */
+.result-matrix th.date-head span{display:block;line-height:1.25}
+.result-matrix th.date-head .hd-yr{font-weight:400;color:var(--ink-soft);font-size:.75rem}
+.result-matrix th.date-head .hd-tm{margin-top:3px;color:var(--accent)}
+.result-matrix th.day-head,.result-matrix th.time-head{white-space:nowrap}
+
+/* ===== Responsive-Audit 27.09.2026 (2.4.0): Smartphone-Optimierung ===== */
+/* overflow:clip statt hidden: runde Ecken bleiben, die Namensspalte bleibt beim seitlichen
+   Scrollen stehen (overflow:hidden machte die Tabelle selbst zum Scroll-Container). Ältere
+   Browser ohne «clip» behalten das bisherige Verhalten. */
+.result-matrix{overflow:clip}
+/* ≥ 16 px: iOS zoomt beim Antippen nicht mehr in das Namensfeld */
+.vote-name-input,.response-input,.edit-input,.edit-select{font-size:16px}
+#betaMail{display:inline-block;padding:6px 0}
+.hdr-right{display:flex;gap:8px;align-items:center}
+.acc-btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:6px;font-size:.875rem;width:auto}
+@media(max-width:720px){
+  .result-matrix:not(.list-table) th:first-child,.result-matrix:not(.list-table) td:first-child{min-width:118px;width:var(--nm-w,118px)}
+  .result-matrix:not(.list-table) tr.time-row th:first-child{min-width:var(--opt-w,0px);width:auto}
+  .result-matrix:not(.list-table) td:first-child{overflow-wrap:break-word}
+  .vote-name-input{min-width:0;padding:10px}
+  .answer-mode-grid{grid-template-columns:1fr}
+  .acc-btn{padding:6px 10px}
+}
+
+/* ===== Einheitliche Hinweisboxen (seit 2.5.0) =====
+   Gleicher Aufbau für alle Hinweise in Terminsuche, Umfragen und Konto – wie der Beta-Hinweis:
+   Symbol links, Text daneben, Schaltflächen rechtsbündig bzw. darunter auf dem Handy.
+   Farben nach Bedeutung: Beta (gelb) · Info/Datenschutz (grün) · Wichtig/vertraulich (orange) · Angebot (violett). */
+.beta-notice,.note,.warn,.offer{
+  display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:flex-start;gap:10px 12px;
+  margin:14px 0;padding:13px 16px;border:1px solid;border-radius:10px;
+  font-size:.9375rem;font-weight:400;line-height:1.5;box-shadow:none}
+.beta-notice{margin:8px 0 22px;border-color:rgba(245,158,11,.28);background:rgba(255,251,235,.78);color:#6b5a28}
+.note{border-color:rgba(12,166,120,.25);background:rgba(232,250,244,.82);color:#087f5b}
+.warn{border-color:rgba(255,122,89,.35);background:#FFF4EF;color:#8a3a1f}
+.offer{border-color:rgba(91,67,232,.25);background:#F4F2FF;color:var(--ink)}
+.note>[aria-hidden],.warn>[aria-hidden],.offer>[aria-hidden],.beta-notice .beta-icon{font-size:1.125rem;line-height:1.35;flex:0 0 auto}
+.note>span:not([aria-hidden]),.warn>span:not([aria-hidden]),.offer>span:not([aria-hidden]),.beta-notice>span:not(.beta-icon){flex:1 1 220px;min-width:0}
+.note .btn,.warn .btn,.offer .btn{margin-left:auto;align-self:center}
+@media(max-width:620px){
+  .beta-notice,.note,.warn,.offer{padding:12px 14px;font-size:.875rem}
+  .note .btn,.warn .btn,.offer .btn{margin-left:0;width:100%}
+}
+
+/* Seit 2.12.0: Der unsichtbare Uhr-Button (native Zeitauswahl) darf nur die 48-px-Schaltfläche abdecken. Die allgemeine Regel
+   «.field input {width:100%}» machte ihn so breit wie das ganze Feld und blockierte die Tastatureingabe HH:MM. */
+.time-input-combo .native-time-proxy{left:auto;right:0;top:0;width:48px;min-width:48px;max-width:48px;height:48px;min-height:48px;padding:0;margin:0;border:0;background:transparent}
+
+/* ---------- Ansicht drehen (seit 2.17.0): Termine als Zeilen, Teilnehmende als Spalten – Design/Farben unverändert ---------- */
+.matrix-tools{display:flex;justify-content:flex-end;margin:20px 0 -12px}
+.matrix-tools .btn[aria-pressed="true"]{border-color:var(--accent);background:#F4F2FF;color:var(--accent)}
+.result-matrix.t-matrix{--t-first:132px;--t-entry:164px;--t-sum:76px;--t-v:100px}
+.result-matrix.t-matrix:not(.list-table){table-layout:fixed;width:calc(var(--t-first) + var(--t-has-entry,1) * var(--t-entry) + var(--t-sum-n,1) * var(--t-sum) + var(--t-n,0) * var(--t-v))}
+.t-matrix col.t-c-first{width:var(--t-first)}.t-matrix col.t-c-entry{width:var(--t-entry)}.t-matrix col.t-c-sum{width:var(--t-sum)}.t-matrix col.t-c-v{width:var(--t-v)}
+.result-matrix.t-matrix th,.result-matrix.t-matrix td{min-width:0!important;padding:8px 6px;overflow-wrap:anywhere}
+.t-matrix thead th{vertical-align:bottom}
+.t-matrix .t-name{display:block;font:700 .875rem var(--body);color:var(--ink);overflow-wrap:anywhere;hyphens:auto}
+.t-matrix .t-entry,.t-matrix .t-entry-head{background:#FAF9FF}
+.t-matrix .vote-name-input{min-width:0;padding:9px 8px}
+.t-matrix .entry-submit{margin-top:8px}
+.t-matrix .t-rowhead{text-align:left}
+.t-matrix .rd-d{display:block;font-weight:700;line-height:1.3}
+.t-matrix .rd-d b{color:var(--accent)}
+.t-matrix .rd-t{display:inline-block;margin-top:3px;color:var(--accent);font:400 .8125rem var(--mono)}
+.t-matrix tr.tg-s>td{border-top:2px solid #BFB7FF}
+.t-matrix tr.tg-e>td{border-bottom:2px solid #BFB7FF}
+.t-matrix .t-stack{flex-direction:column;align-items:stretch}
+.t-matrix .edit-select,.t-matrix .edit-input{width:100%;min-width:0}
+@media(max-width:720px){.result-matrix.t-matrix{--t-first:118px;--t-entry:148px;--t-sum:68px;--t-v:88px}}
+.t-matrix .t-sum-head{font-size:.75rem;letter-spacing:-.02em;padding-inline:3px;hyphens:manual;overflow-wrap:normal}
+.t-matrix .admin-row-btn{padding:7px 3px;font-size:.75rem;white-space:nowrap}
+
+/* Alle Umfragetypen (seit 2.18.0): breitere Spalten für Freitext-Antworten und Eintragslisten */
+.result-matrix.t-matrix.t-wide{--t-first:150px;--t-entry:184px;--t-v:156px}
+@media(max-width:720px){.result-matrix.t-matrix.t-wide{--t-first:122px;--t-entry:164px;--t-v:136px}}
+.t-matrix .response-input{min-width:0;width:100%}
+.t-matrix td.response-cell{text-align:left}
+.t-matrix .t-rowhead .rd-d{font-weight:700}
+/* Animation beim Drehen (Schalter + gestaffeltes Aufpoppen der Zellen) */
+.matrix-tools .btn{position:relative;overflow:visible}
+.matrix-tools .tr-ico{display:inline-block;font-size:1.1em;line-height:1}
+.matrix-tools .btn.spin .tr-ico{animation:none}
+.matrix-tools .btn.spin::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--accent);pointer-events:none;animation:none}
+.t-matrix.t-pop td,.t-matrix.t-pop th{animation:none;animation-delay:calc(var(--i,0) * 40ms + 140ms)}
+@keyframes trSpin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(200deg) scale(1.45)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes trRing{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.35,1.9);opacity:0}}
+@keyframes tCell{0%{opacity:0;transform:scale(.55) rotate(-7deg)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.matrix-tools .btn.spin .tr-ico,.matrix-tools .btn.spin::after,.t-matrix.t-pop td,.t-matrix.t-pop th{animation:none!important}}
+
+/* Während der Drehen-Animation darf die Seite nie seitlich überstehen */
+html{overflow-x:clip}
+
+/* ===== Breite Umfrageansicht (seit 2.19.0): nur so breit wie nötig, höchstens 90 % des Bildschirms, zentriert; Handy fast Vollbild ===== */
+.wrap.poll-view{max-width:var(--pv-w,var(--ts-hdr-w,1040px));padding-inline:var(--ts-hdr-pad,clamp(10px,2.2vw,40px))} /* seit 2.89.9: Mindestbreite und Rand wie die Startseite */
+.poll-view #pollDesc,.poll-view .list-event-heading{max-width:75ch}
+.poll-view .matrix-scroll{margin-top:20px;width:fit-content;max-width:100%;margin-inline:auto}
+@media(min-width:721px){
+  .poll-view .entry-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .poll-view #votePanel{padding:clamp(20px,2vw,32px)}
+  .poll-view .result-matrix th,.poll-view .result-matrix td{padding-block:11px}
+}
+@media(max-width:720px){
+  .wrap.poll-view{max-width:100%;padding-inline:8px}
+  .poll-view .matrix-scroll{width:auto;margin-inline:-2px}
+  .poll-view .panel{padding:14px;border-radius:14px;margin-block:16px}
+}
+
+/* seit 2.66.7: Kopfblock der Umfrage: Titel, Ort/Dauer, dann Beschreibung (untereinander, alle Breiten).
+   Der Typ-Hinweis («Terminumfrage» etc.) wird nicht mehr angezeigt. */
+.poll-view .poll-head #pollInfo{margin:4px 0 0}
+.poll-view .poll-head #pollDesc{margin:10px 0 0;max-width:75ch}
+.poll-view .poll-head h2{margin-bottom:0}
+
+/* Pro: Logo und Farbe (seit 2.25.0) */
+.pro-box summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.pro-row{margin-top:12px}.pro-row>label{display:block;font-weight:700;margin-bottom:6px}
+.pro-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pro-inline input[type=color]{width:56px;height:44px;padding:2px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pro-inline input:not([type=color]){flex:1 1 220px;min-height:44px}
+.pro-inline .btn{width:auto;min-height:44px}
+.pro-prev{max-height:64px;max-width:240px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px}
+.poll-logo{display:block;max-height:64px;max-width:min(240px,100%);width:auto;height:auto;margin:0 0 12px;object-fit:contain}
+#viewPoll.branded .btn-accent{color:var(--on-accent,#1A1A1A)}
+#viewPoll.branded .poll-type-note{color:var(--accent)}
+
+/* Premium-Branding: Live-Vorschau, Hinweise (seit 2.27.0) */
+.pro-badge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;background:#FFF3D6;border:1px solid #E8B94A;color:#6B4A00;font-size:.75rem;font-weight:700;vertical-align:middle}
+.pro-note{margin:10px 0;padding:10px 14px;border-radius:10px;font-size:.9375rem;line-height:1.45}
+.pro-note.warn{background:#FFF6E0;border:1px solid #F0C36A;color:#4A3500}
+.pro-note.ok{background:#E8F7EC;border:1px solid #7CC38F;color:#13501F}
+.pro-blocked{margin:12px 0;padding:12px 14px;border-radius:10px;background:#FFECEC;border:2px solid #D14B4B;color:#7A1111;font-weight:700}
+.pro-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:8px}
+.pro-discard{width:auto;min-height:44px;margin-top:6px}
+.pro-preview{min-width:0}
+.pro-prev-label{font-size:.8125rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+.pro-prev-page{--accent:#5B43E8;--accent-2:#8E7CFF;--on-accent:#fff;padding:18px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:none;min-height:200px}
+.pro-prev-page .poll-logo{margin:0 0 10px}
+.pro-prev-title{font-weight:700;font-size:1.25rem;line-height:1.2;overflow-wrap:anywhere;margin-bottom:8px}
+.pro-prev-pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#F4F2FF;color:var(--accent);font-size:.8125rem;font-weight:700}
+.pro-prev-cells{display:flex;gap:8px;margin:14px 0}
+.pro-prev-cells .c{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:#FAFAFF;color:var(--ink-soft);font-weight:700}
+.pro-prev-cells .c.on{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px;background:#fff;color:var(--accent)}
+.pro-prev-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:6px;background:var(--accent);color:var(--on-accent);font-weight:700}
+@media (min-width:900px){
+  .pro-grid{grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:24px;align-items:start}
+  .pro-preview{position:sticky;top:16px}
+}
+
+/* Premium-Lizenz (seit 2.28.0) */
+.pro-lic{padding:14px;border:1px solid #E8B94A;border-radius:10px;background:#FFFBF0}
+#proRetNote{margin-top:8px}
+
+/* PDF / Drucken: nur die Auswertungstabelle drucken */
+#printSheet{display:none}
+@media print{
+  body.print-sheet>*:not(#printSheet){display:none!important}
+  body.print-sheet #printSheet{display:block;color:#000;background:#fff;font:11pt/1.35 system-ui,sans-serif}
+  #printSheet h1{font-size:16pt;margin:0 0 4pt}
+  #printSheet .ps-sub{margin:0 0 10pt;color:#444;font-size:9pt}
+  #printSheet table{border-collapse:collapse;width:100%}
+  #printSheet th,#printSheet td{border:1px solid #999;padding:3pt 5pt;text-align:left;vertical-align:top;font-size:9pt}
+  #printSheet th{background:#ede9ff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet tr{break-inside:avoid}
+  #printSheet .ps-foot{margin-top:8pt;font-size:8pt;color:#666}
+  /* Seit 2.66.9: Premium-Branding im Ausdruck (Logo oben rechts, Akzentfarbe) */
+  #printSheet .ps-logo-row{text-align:right;margin:0 0 8pt}
+  #printSheet .ps-logo{display:inline-block;height:var(--ps-logo-h,60px);max-width:70mm;width:auto;object-fit:contain}
+  #printSheet.ps-branded h1{color:var(--ps-title,var(--ps-accent));padding-bottom:4pt;border-bottom:2pt solid var(--ps-accent)}
+  #printSheet.ps-branded th{background:var(--ps-accent);color:var(--ps-on)}
+  #printSheet.ps-branded th,#printSheet.ps-branded td{border-color:color-mix(in srgb,var(--ps-accent) 45%,#999)}
+  @page{margin:12mm}
+}
+
+/* Seit 2.30.0: Termin festlegen / Kalenderdatei */
+.final-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:12px 16px;border-radius:10px;background:#E8F7EC;border:1px solid #7CC38F;color:#13501F}
+.final-banner.is-closed{background:#F3F2FB;border-color:var(--line);color:var(--ink)}
+.final-info{margin:4px 0 0;font-size:.9375rem}
+#closeSel{width:100%}
+#closeDlg{max-width:min(92vw,540px)}
+.final-box{width:100%;margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line,#ddd);background:rgba(127,127,127,.06)}
+.final-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.final-row select{min-width:200px;max-width:100%}
+
+/* Seit 2.32.0: Zusatzfragen */
+/* Seit 2.67.7: Pflicht-Checkbox im Standard-Design der übrigen Checkboxen (klein, Akzentfarbe); das Textfeld ist kürzer, damit die Checkbox in allen Sprachen in derselben Zeile Platz hat. */
+.ext-row{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;margin:6px 0}
+.ext-row>input[type=text]{flex:1 1 120px;min-width:0;width:auto}
+.field .ext-req,.ext-req{display:flex;flex:0 0 108px;align-items:center;gap:6px;margin:0;font-weight:700;font-size:.875rem;white-space:nowrap;cursor:pointer}
+.ext-req input[type=checkbox]{width:auto;min-width:0;min-height:0;height:auto;padding:0;margin:0;accent-color:var(--accent)}
+.extra-fill{margin:12px 0}
+.extra-admin{margin:16px 0}
+.extra-admin h3{margin:0 0 8px;font-size:1rem}
+
+.team-offer{background:rgba(91,67,232,.08);border-color:rgba(91,67,232,.35);color:inherit;margin:14px 0}
+
+/* Seit 2.36.0: Vorlagen für Terminumfragen */
+.tpl-panel{margin-bottom:var(--s3,16px)}
+.tpl-panel>summary{cursor:pointer}
+.tpl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+
+/* Seit 2.37.0: Dateianhang */
+.att-view{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.att-view .att-name{overflow-wrap:anywhere}
+#attFile{max-width:100%}
+
+/* Seit 2.38.0: Premium-Hinweis auf der Startseite */
+.home-prem{margin:clamp(28px,5vw,48px) 0 24px;padding:clamp(20px,4vw,32px);border:2px solid #E8B94A;border-radius:14px;background:#fff}
+.home-prem h2{margin:10px 0 8px}
+.home-prem p{color:var(--ink-soft);max-width:70ch}
+.home-prem-list{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0}
+.home-prem-list li{padding:6px 12px;border-radius:99px;background:#fff;border:1px solid #E8B94A;color:#4A3500;font-size:.9375rem}
+.home-prem-list li::before{content:"";display:inline-block;width:.95em;height:.95em;margin-right:.45em;vertical-align:-.12em;background:var(--accent,currentColor);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z'/%3E%3C/svg%3E") center/contain no-repeat}
+.home-prem-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.home-prem-actions .btn{width:auto;flex:0 1 auto;text-decoration:none}
+@media(max-width:600px){.home-prem-actions .btn{width:100%}}
+.home-prem .pro-badge{margin-left:0}
+
+/* Seit 2.42.2: Eigene Markenfarbe (Branding) – Buttons einfarbig, ohne Verlauf zur Standardfarbe */
+#viewPoll.branded .btn-accent,.pro-prev-page[style*="--on-accent"] .btn-accent{background:var(--accent);background-image:none}
+
+/* Seit 2.43.0: Anmeldefenster in der Terminsuche */
+.acc-dlg{margin:auto;border:1px solid var(--line);border-radius:14px;padding:22px;max-width:min(92vw,420px);width:100%;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));color:var(--ink)}
+.acc-dlg::backdrop{background:rgba(23,32,51,.45)}
+.acc-dlg h2{margin:0 0 6px;font-size:1.25rem}
+.acc-dlg .field{display:block;margin:12px 0}.acc-dlg .field span{display:block;font-weight:700;font-size:.875rem;margin-bottom:4px}
+.acc-dlg input{width:100%}
+.acc-err{color:var(--danger,#c43d4f);font-weight:700;margin:8px 0}
+.acc-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.acc-dlg a{color:var(--accent);font-weight:700}
+
+/* Seit 2.44.0: Standard-Branding im Konto */
+.pro-acc{margin-top:10px}.pro-check{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:.875rem}.pro-check input{width:auto;margin-top:3px}
+.pro-acc .btn{margin:8px 0 10px}
+
+/* 2.45.0: Standort/Dauer, ungültige Eingaben markieren */
+.loc-dur-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.loc-dur-grid .field{margin:0}
+.loc-dur-grid select,.loc-dur-grid input{width:100%}
+@media(max-width:600px){.loc-dur-grid{grid-template-columns:1fr}}
+.poll-info{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;color:var(--ink-soft);font-size:.9375rem}
+.poll-info-item b{color:var(--ink)}
+input[aria-invalid="true"]{border-color:#c0392b!important;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
+
+/* Seit 2.48.1: Handy-Feinschliff (Lesbarkeit und Tippflächen, reine Darstellung) */
+body footer{font-size:.875rem;line-height:1.5}
+body footer a{padding:0 8px;margin:2px 0;min-width:44px;justify-content:center}
+body .hint{font-size:.875rem;line-height:1.45}
+body .char-counter,body .badge,body .pro-badge,body .pro-prev-label,body .pro-prev-pill{font-size:.8125rem}
+body .type-choice label span{font-size:.875rem}
+body .tpl-panel>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px}
+body header{gap:8px}
+body .beta-notice a{display:inline-block;padding:6px 2px;margin:-6px 0}
+@media(max-width:380px){body .acc-btn{padding:6px 8px;font-size:.8125rem}body .logo{font-size:1.25rem}}
+
+/* Seit 2.66.1: Premium-Lizenz einklappbar; mit aktiver Lizenz dezent grün statt orange */
+.pro-lic>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;flex-wrap:wrap}
+.pro-lic[open]>summary{margin-bottom:6px}
+.pro-active .pro-badge{background:#EAF6EE;border-color:#BFE3C9;color:#1F6B34;font-weight:700}
+.pro-active .pro-lic{border-color:#BFE3C9;background:#F6FBF7}
+
+/* Seit 2.66.2: eigenes Logo in der Kopfzeile, Akzentfarbe für die ganze Umfrageseite */
+.logo-img{display:block;height:var(--logo-h,40px);max-width:min(200px,50vw);width:auto;object-fit:contain}
+html.tsu-branded .btn-accent{background:var(--accent);background-image:none;color:var(--on-accent,#1A1A1A)}
+
+/* Seit 2.66.3: Live-Vorschau mit Kopfzeile (Logo-Grösse einstellbar) und Umfrage-Eingaben */
+.pro-prev-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:-18px -18px 14px;border-bottom:1px solid var(--line);background:#F7F6FB;border-radius:10px 10px 0 0;min-height:56px}
+.pro-prev-brand{font-weight:700;font-size:1.125rem;letter-spacing:-.04em;color:#1A1730}
+.pro-prev-brand em{color:var(--accent);font-style:normal}
+.pro-prev-logo{display:block;width:auto;max-width:60%;object-fit:contain}
+.pro-prev-menu{flex:none;font-size:.8125rem;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:4px 10px;background:#fff}
+.pro-prev-meta,.pro-prev-desc{margin:8px 0 0;font-size:.875rem;color:#5A5672;overflow-wrap:anywhere}
+#proSize{width:min(260px,70%);accent-color:var(--accent)}
+#proSizeOut{font-weight:700;min-width:4ch}
+
+/* Seit 2.66.4: Logo-Grösse im Verwaltungsbereich */
+.logo-sz{margin:0 0 var(--s2,14px)}.logo-sz label{display:block;font-weight:700;margin-bottom:6px}
+#lsSize{width:min(260px,70%);accent-color:var(--accent)}#lsOut{font-weight:700;min-width:4ch}
+.logo-sz #lsPrev{margin-top:8px;height:40px}
+
+/* BROWSER-KOMPATIBILITAET (seit 2.67.3) – Chromium, Safari, Firefox.
+   Schaltflächen und Klickziele verschieben/skalieren sich bei :hover/:active NICHT mehr. Firefox löst «click» nur aus, wenn mousedown und mouseup
+   auf demselben Element liegen; bewegte Klickziele (translateY/scale) führten dort zu verlorenen Klicks («mehrfach klicken»). Rückmeldung nur per Schatten/Filter. */
+html .btn:hover,html .btn:active,html .acc-btn:active,html .vote-cell:hover,html .vote-cell:active,html .icon-btn:active,html .admin-row-btn:active,
+html .add-menu button:active,html .type-choice label:active,html .choice:active,
+html .date-picker-trigger:hover .date-picker-btn,html .time-input-combo:hover .time-picker-btn{transform:none!important}
+html .btn:active,html .acc-btn:active,html .vote-cell:active{filter:brightness(.93)}
+.tsu-timelist{position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:132px;max-height:240px;overflow:auto;background:#fff;border:1px solid var(--line,#ddd);border-radius:10px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));padding:6px;display:grid;gap:2px}
+.tsu-timeopt{border:0;background:transparent;font:700 .9375rem var(--body,inherit);padding:9px 10px;border-radius:6px;text-align:left;cursor:pointer;color:inherit;min-height:40px}
+.tsu-timeopt:hover,.tsu-timeopt:focus-visible{background:#F1EEFF}
+.tsu-timeopt[aria-selected="true"]{background:var(--accent,#5B43E8);color:var(--on-accent,#fff)}
+
+/* Seit 2.67.7: Safari/WebKit und Firefox – die Uhr ist eine echte Schaltfläche (öffnet die Viertelstunden-Liste), kein verstecktes Zeitfeld */
+.time-picker-btn.is-btn{pointer-events:auto;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0;margin:0;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.time-picker-btn.is-btn:focus-visible{outline:3px solid rgba(91,67,232,.22);outline-offset:2px;border-color:var(--accent)}
+.tsu-timelist{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* Seit 2.67.10: Festgelegter Termin – die ganze Terminspalte (bzw. in der gedrehten Ansicht die ganze Zeile) ist klar hervorgehoben.
+   Die Best-Option-Hervorhebung (.best) bleibt wie vorgegeben nur auf der Summenzelle und behält ihre Farbe. */
+.result-matrix td.fin-col:not(.best),.result-matrix th.fin-col{background:#E3F5E8}
+.result-matrix th.fin-col{background:#BFE6C8;color:#0F4A1E;box-shadow:inset 3px 0 0 #3FA75A,inset -3px 0 0 #3FA75A,inset 0 3px 0 #3FA75A}
+.result-matrix td.fin-col{box-shadow:inset 3px 0 0 #3FA75A,inset -3px 0 0 #3FA75A}
+.result-matrix tbody tr:last-child>td.fin-col{box-shadow:inset 3px 0 0 #3FA75A,inset -3px 0 0 #3FA75A,inset 0 -3px 0 #3FA75A}
+.result-matrix th.fin-col .rd-d b,.result-matrix th.fin-col .rd-t{color:#0F4A1E}
+.t-matrix tr.fin-col>td:not(.best){background:#E3F5E8}
+.t-matrix tr.fin-col>td{box-shadow:inset 0 3px 0 #3FA75A,inset 0 -3px 0 #3FA75A}
+.t-matrix tr.fin-col>td.t-rowhead{background:#BFE6C8;color:#0F4A1E;box-shadow:inset 3px 0 0 #3FA75A,inset 0 3px 0 #3FA75A,inset 0 -3px 0 #3FA75A}
+.t-matrix tr.fin-col>td:last-child{box-shadow:inset -3px 0 0 #3FA75A,inset 0 3px 0 #3FA75A,inset 0 -3px 0 #3FA75A}
+.t-matrix tr.fin-col .rd-d b,.t-matrix tr.fin-col .rd-t{color:#0F4A1E}
+@media print{.result-matrix td.fin-col:not(.best),.result-matrix th.fin-col,.t-matrix tr.fin-col>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* 2.70.0: Hinweis «Antwort ändern» (60 s) */
+.undo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--accent-soft,#efeaff);color:var(--ink,#1b1740);font-size:.9375rem;line-height:1.45}
+.undo-bar .undo-text{flex:1 1 220px}
+
+
+/* ===== seit 2.74.0: Namensfeld wächst mit dem Inhalt; Handy nutzt die ganze Breite ===== */
+textarea.vote-name-input{display:block;resize:none;overflow:hidden;min-height:44px;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--body)}
+@media(max-width:720px){
+  .wrap.poll-view{padding-inline:4px}
+  .poll-view .matrix-scroll{margin-inline:0}
+  /* Gedrehte Tabelle: mindestens bildschirmbreit, Zusatzbreite wird auf die Spalten verteilt */
+  .result-matrix.t-matrix:not(.list-table){width:max(100%,calc(var(--t-first) + var(--t-has-entry,1) * var(--t-entry) + var(--t-sum-n,1) * var(--t-sum) + var(--t-n,0) * var(--t-v)))}
+}
+
+/* ===== FIREFOX-OPTIMIERUNG (seit 2.84.0) – BROWSER-KOMPATIBILITAET =====
+   Nur Gecko-Browser (Firefox, LibreWolf, Waterfox, Tor Browser). Reine Darstellung; Layout, Texte und Daten unverändert.
+   - Kopfzeile: backdrop-filter:blur() wird in Firefox bei jedem Bild neu berechnet, solange der Hintergrund animiert (Punkte-Canvas) → fast deckende Fläche statt Unschärfe.
+   - Auswertungstabelle: kleinerer Schatten (grosse Unschärfe-Schatten machen waagrechtes Scrollen träge); dünne, passende Scrollleiste. */
+@supports (-moz-appearance:none){
+  header{backdrop-filter:none;background:rgba(246,245,255,.97)}
+  .result-matrix{box-shadow:none}
+  .matrix-scroll,.table-scroll{scrollbar-width:thin;scrollbar-color:#BFB7FF transparent}
+}
+button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0}
+
+/* ===== FIREFOX-KALENDER (seit 2.85.3) – BROWSER-KOMPATIBILITAET: echte Schaltfläche + eigener Monatskalender statt unsichtbarem Datumsfeld ===== */
+.date-input-combo{position:relative}
+.date-picker-btn.is-btn{pointer-events:auto;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0;margin:0;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.date-picker-btn.is-btn:focus-visible{outline:3px solid rgba(91,67,232,.22);outline-offset:2px;border-color:var(--accent)}
+.tsu-cal{position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:292px;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;border:1px solid var(--line,#ddd);border-radius:10px;box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));padding:10px}
+.tsu-cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.tsu-cal-title{font-weight:700;text-align:center;flex:1}
+.tsu-cal-nav{width:40px;height:40px;border:0;background:transparent;border-radius:6px;cursor:pointer;font:700 1.375rem var(--body,inherit);color:inherit}
+.tsu-cal-nav:hover,.tsu-cal-nav:focus-visible{background:#F1EEFF}
+.tsu-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.tsu-cal-wd{font-size:.75rem;font-weight:700;color:var(--ink-soft,#5A5672);padding:4px 0}
+.tsu-cal-day{border:0;background:transparent;font:700 .9375rem var(--body,inherit);height:38px;border-radius:6px;cursor:pointer;color:inherit;padding:0}
+.tsu-cal-day:hover,.tsu-cal-day:focus-visible{background:#F1EEFF}
+.tsu-cal-day.is-today{box-shadow:inset 0 0 0 1px var(--accent,#5B43E8)}
+.tsu-cal-day[aria-selected="true"]{background:var(--accent,#5B43E8);color:var(--on-accent,#fff)}
+/* Seit 2.89.7: Kopfzeile wie im Dashboard (survey.css): volle Breite, Breite/Seitenrand aus common.css (--ts-hdr-w/--ts-hdr-pad), 75 px hoch.
+   Die Kopfzeile liegt ausserhalb des Inhalts-«.wrap» (dessen Breite je nach Ansicht wechselt), damit Logo und Buttons nie wandern.
+   BACKWARD COMPATIBILITY: nur Geometrie; Farben/Dunkelmodus der Kopfzeile unverändert. */
+header{padding:14px 0;border-bottom:1px solid rgba(91,67,232,.10)}
+header>.hdr-wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:420px){header>.hdr-wrap{gap:8px}}
+.acc-btn{padding:6px 12px}
+@media(max-width:420px){.logo{font-size:1.25rem}}
+/* ===== Druckvorschau für Teilnehmende (seit 2.92.0) =====
+   Dialog mit Format/Anzeige-Schaltern und massstäblicher Vorschau; Vorschau (.ps2-prev) und Ausdruck (#printSheet2) teilen sich dieselben Blatt-Regeln (.ps2).
+   Das Blatt bleibt in jedem Modus hell (Druck/PDF); nur der Dialog hat eine Dunkel-Entsprechung (Block nach DARK-END).
+   BROWSER-KOMPATIBILITAET: echte Radio-/Checkbox-Felder (nur visuell verborgen, per Tastatur bedienbar), keine transform-Effekte bei :hover/:active,
+   Querformat per benannter Seite (@page ps2land) – Browser ohne «page»-Eigenschaft drucken im Hochformat; das Blatt passt sich der Breite an. */
+.matrix-tools{gap:8px;flex-wrap:wrap}
+.pv-dlg{margin:auto;padding:0;border:1px solid var(--line);border-radius:14px;width:min(96vw,1140px);max-width:96vw;max-height:94vh;background:#fff;color:var(--ink);box-shadow:var(--sh-overlay,0 8px 24px rgba(20,16,40,.12));overflow:hidden}
+.pv-dlg[open]{display:flex;flex-direction:column;height:min(94vh,900px)}
+.pv-dlg::backdrop{background:rgba(23,32,51,.55)}
+.pv-head{padding:18px 22px 0}.pv-head h2{margin:0;font-size:1.25rem}
+.pv-body{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:20px;padding:14px 22px;overflow:auto;min-height:0;flex:1 1 auto}
+.pv-opts{min-width:0}
+.pv-fs{border:0;margin:0 0 14px;padding:0;min-width:0}
+.pv-fs legend{font-weight:700;font-size:.875rem;padding:0;margin:0 0 6px}
+.pv-seg{display:flex;position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pv-seg input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.pv-seg label{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;font-weight:700;font-size:.9375rem;text-align:center;cursor:pointer}
+.pv-seg input:checked+label{background:var(--accent);color:var(--on-accent,#fff)}
+.pv-seg input:focus-visible+label{outline:3px solid currentColor;outline-offset:-5px}
+.pv-chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.9375rem;cursor:pointer}
+.pv-chk[hidden]{display:none}
+.pv-chk input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.pv-hint{margin:6px 0 0;line-height:1.45}
+.pv-stage{display:flex;min-width:0;min-height:0;padding:14px;overflow:auto;border-radius:14px;background:#e9e7f5}
+.pv-fit{position:relative;flex:none;margin:auto;min-height:60px}
+.pv-paper{position:absolute;left:0;top:0;transform-origin:0 0}
+.pv-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line)}
+@media(max-width:760px){.pv-dlg[open]{height:auto;max-height:96vh}.pv-head{padding:16px 16px 0}.pv-body{grid-template-columns:1fr;grid-template-rows:none;gap:12px;padding:12px 16px}.pv-stage{order:-1;height:auto;max-height:min(56vh,520px);padding:8px}.pv-stage.pv-rot{max-height:min(64vh,640px)}.pv-foot{padding:12px 16px}.pv-foot .btn{flex:1 1 140px}}
+.ps2{--ps-accent:#5B43E8;--ps-on:#fff;--ps-title:#1d1a3a;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;color:#1d1a3a;font:400 10pt/1.35 var(--body,system-ui,sans-serif);text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps2 *{box-sizing:border-box}
+.ps2-prev{padding:12mm;box-shadow:0 1px 3px rgba(20,16,40,.14)}
+.ps2-prev.ps2-land{width:297mm;min-height:210mm}.ps2-prev.ps2-port{width:210mm;min-height:297mm}
+.ps2-print.ps2-land{min-height:180mm}.ps2-print.ps2-port{min-height:266mm}
+.ps2-title{max-width:none;margin:0 0 3pt;font:700 20pt/1.15 var(--body,system-ui,sans-serif);color:var(--ps-title);overflow-wrap:anywhere}
+.ps2-meta{display:flex;flex-wrap:wrap;gap:2pt 14pt;margin:0;font-size:9.5pt;color:#4a4670}
+.ps2-desc{margin:5pt 0 0;font-size:9.5pt;color:#2d2a4d;white-space:pre-line;overflow-wrap:anywhere}
+.ps2-rule{height:2.2pt;margin:8pt 0 10pt;background:var(--ps-accent);border-radius:1pt}
+.ps2-logo-row{margin:0 0 6pt;text-align:right}
+.ps2-wm{font:700 15pt/1 var(--body,system-ui,sans-serif);letter-spacing:-.04em;color:#1d1a3a}.ps2-wm em{font-style:normal;color:#5B43E8}.ps2-wm small{font-size:inherit;color:#6b6785}
+.ps2-logo{display:inline-block;height:var(--ps-logo-h,48px);max-width:60mm;width:auto;object-fit:contain}
+.ps2 table{width:100%;border-collapse:collapse;font-size:9.5pt}
+.ps2 th,.ps2 td{position:relative;padding:3.5pt 5pt;border:.6pt solid #8d89a8;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+.ps2 th{background:#ede9ff;color:#1d1a3a;font-weight:700}
+.ps2 .ps2-n{text-align:left}
+.ps2-t{display:block;font-weight:400;font-size:8.5pt}
+.ps2 thead{display:table-header-group}
+.ps2 tr{break-inside:avoid;page-break-inside:avoid}
+.ps2 tr.ps2-sum td{background:#f6f4ff;font-weight:700}
+.ps2 tr.ps2-sum td.ps2-best,.ps2 td.ps2-best{background:var(--ps-accent);color:var(--ps-on)}
+.ps2-ic{width:13pt;height:13pt;vertical-align:middle}
+.ps2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ps2-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;margin-top:auto;padding-top:12pt;break-inside:avoid}
+.ps2-foot-l{min-width:0;font-size:8.5pt;color:#4a4670}
+.ps2-legend{display:flex;flex-wrap:wrap;align-items:center;gap:3pt 14pt;margin:0 0 6pt;font-size:9pt;color:#1d1a3a}
+.ps2-legend .ps2-ic{width:11pt;height:11pt;margin-right:2pt}
+.ps2-sw{display:inline-block;width:14pt;height:9pt;border-radius:1.5pt;background:var(--ps-accent);vertical-align:middle}
+.ps2-status,.ps2-brand{margin:0 0 2pt}
+.ps2-qr{flex:none;display:flex;flex-direction:column;align-items:center;width:26mm}
+.ps2-qr-svg{display:block;width:26mm;height:26mm}
+.ps2-qr-cap{margin-top:1pt;font-size:7pt;color:#4a4670;text-align:center}
+/* Mehrseitiges Druckblatt (seit 2.95.0): echte Seiten mit Seitenzahl im Titelbereich */
+.ps2-titlebar{display:flex;align-items:flex-start;justify-content:space-between;gap:12pt}
+.ps2-titlebar .ps2-title{flex:1 1 auto;min-width:0}
+.ps2-pg{flex:none;margin-top:2pt;padding:3pt 10pt;border-radius:99pt;background:var(--ps-accent);color:var(--ps-on);font:700 11pt/1.2 var(--body,system-ui,sans-serif);white-space:nowrap}
+.ps2-chead .ps2-title{font-size:14pt;margin:0}.ps2-chead .ps2-rule{margin:6pt 0 8pt}
+.ps2-page{display:flex;flex-direction:column;box-sizing:border-box}
+.ps2-prev.ps2-multi{padding:0;box-shadow:none;background:transparent;gap:5mm;min-height:0}
+.ps2-prev.ps2-multi .ps2-page{background:#fff;padding:12mm;box-shadow:0 1px 3px rgba(20,16,40,.14);overflow:hidden}
+.ps2-prev.ps2-land.ps2-multi .ps2-page{width:297mm;height:210mm}.ps2-prev.ps2-port.ps2-multi .ps2-page{width:210mm;height:297mm}
+.ps2-prev.ps2-multi .ps2-page .ps2-foot{margin-top:auto}
+.ps2-print.ps2-multi{min-height:0}
+.ps2-print.ps2-multi .ps2-page{break-after:page;page-break-after:always}
+.ps2-print.ps2-multi .ps2-page:last-child{break-after:auto;page-break-after:auto}
+.ps2-print.ps2-land.ps2-multi .ps2-page:last-child{min-height:180mm}.ps2-print.ps2-port.ps2-multi .ps2-page:last-child{min-height:266mm}
+.ps2-print .ps2-page .ps2-foot{margin-top:auto}
+/* «Alles auf 1 Seite» (seit 2.96.0): Titelbereich + Tabelle werden skaliert (Breite = 100 %/Massstab), Fusszeile mit QR-Code bleibt in Originalgrösse */
+.ps2-fit1-box{flex:none;width:100%;overflow:hidden}
+.ps2-fit1-in{transform-origin:0 0}
+.ps2-dense th,.ps2-dense td{padding:1.6pt 4pt}
+.ps2-dense .ps2-ic{width:11pt;height:11pt}
+.ps2-dense .ps2-t{font-size:8pt}
+.ps2-dense .ps2-rule{margin:5pt 0 6pt}
+.pv-scale{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.pv-scale label{font-size:.9375rem}
+.pv-scale-in{position:relative;display:inline-flex;align-items:center}
+.pv-scale input{width:92px;min-height:44px;margin:0;padding:0 28px 0 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:.9375rem;text-align:right}
+.pv-scale input:disabled{opacity:.6}
+/* Zahlenfeld ohne Pfeilknöpfe (sie überdeckten Wert und «%»); Eingabe per Tastatur, Pfeiltasten ↑/↓ funktionieren weiterhin */
+.pv-scale input::-webkit-outer-spin-button,.pv-scale input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@supports (-moz-appearance:none){.pv-scale input{-moz-appearance:textfield}}
+.pv-scale-u{position:absolute;right:11px;pointer-events:none;font-size:.9375rem}
+.pv-scale-hint{margin:0 0 4px}
+/* Hinweis «Umfrage beendet» (seit 2.98.0): Schloss-Symbol + fetter Titel + Erklärung; Akzentbalken links, nicht nur Farbe (Symbol und Text tragen die Bedeutung) */
+.closed-note{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;background:#F3F2FB;color:var(--ink);font-size:.9375rem;line-height:1.5}
+.closed-note[hidden]{display:none}
+.closed-note .tsi{flex:none;width:1.35rem;height:1.35rem;margin-top:1px;color:var(--accent)}
+.closed-note-txt{min-width:0}
+.closed-note-txt strong{display:block;font-weight:700}
+@media(max-width:620px){.closed-note{padding:12px 14px;font-size:.875rem}}
+#printSheet2{display:none}
+/* seit 2.93.1: iOS – Blatt bleibt als sichtbare Ebene stehen (siehe pvPrint) */
+body.ps2-ios-on #printSheet2{display:block;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#fff;color:#1d1a3a;overflow:auto;-webkit-overflow-scrolling:touch}
+.ps2-ios-bar{position:sticky;left:0;top:0;z-index:3;display:flex;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid #d9d5ee}
+.ps2-ios-bar .btn{flex:1 1 0;min-height:44px}
+@page ps2land{size:A4 landscape;margin:12mm}
+@page ps2port{size:A4 portrait;margin:12mm}
+@media print{
+  body.print-sheet2>*:not(#printSheet2){display:none!important}
+  body.print-sheet2 #printSheet2{display:block}
+  body.ps2-ios-on #printSheet2{position:static;overflow:visible}
+  /* seit 2.93.2: iOS druckt mit eigenen Rändern/Kopf-/Fusszeile (kleinere Nutzfläche) – eine feste Mindesthöhe liess die Fusszeile auf eine 2. Seite fallen */
+  body.ps2-ios-on #printSheet2 .ps2-print,body.ps2-ios-on #printSheet2 .ps2-print .ps2-page{min-height:0!important}
+  .ps2-ios-bar{display:none!important}
+  body.print-sheet2{background:#fff!important}
+  #printSheet2.ps2-land{page:ps2land}
+  #printSheet2.ps2-port{page:ps2port}
+}
+
+/* ===== Kompakte Ansicht + Druckvorschau unterhalb (seit 2.94.0) =====
+   Nur Handy (≤720 px) und nur bei mehr als 3 Optionen (JS blendet #btnCompact ein/aus). Inaktiv: ohne Rahmen, aktiv: mit Rahmen (violett).
+   Die Klasse .m-cmpx und die Variable --cp (0 = normal … 1 = kompakt) steuern auch die Animation (Schrumpfen/Wachsen, siehe toggleCompact).
+   BROWSER-KOMPATIBILITAET: keine transform-/filter-Animation, nur Breiten-/Schriftinterpolation per JS (requestAnimationFrame) – identisch in Firefox/Safari/Chromium. */
+.matrix-tools [hidden]{display:none!important}
+/* inaktiv: Standard-Rahmen wie die übrigen Schalter (.btn-ghost, var(--line)); aktiv: Akzentrahmen über .matrix-tools .btn[aria-pressed="true"] */
+.matrix-tools #btnCompact .cm-ico,.matrix-tools #btnPrintPv .pr-ico{flex:none;vertical-align:-5px;transition:none}
+.matrix-tools #btnCompact[aria-pressed="true"] .cm-ico{transform:scaleX(.82)}
+.matrix-below{display:none}
+@media(max-width:720px){
+  .matrix-below{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.matrix-below:empty{display:none}
+  .matrix-below .btn{position:relative}
+  .matrix-below #btnPrintPv .pr-ico{vertical-align:-5px}
+  .result-matrix.m-cmpx{--cp:1}
+  .result-matrix.m-cmpx th,.result-matrix.m-cmpx td{padding:calc(8px - 3px*var(--cp)) calc(6px - 5px*var(--cp))}
+  .result-matrix.m-cmpx:not(.list-table) th:first-child,.result-matrix.m-cmpx:not(.list-table) td:first-child{min-width:0;width:var(--nm-w,84px)}
+  .result-matrix.m-cmpx:not(.list-table) th:not(:first-child),.result-matrix.m-cmpx:not(.list-table) td:not(:first-child){min-width:0}
+  .result-matrix.m-cmpx thead th{font-size:calc(.8rem - .1rem*var(--cp))}
+  .result-matrix.m-cmpx th.date-head .hd-yr{font-size:calc(.72rem*(1 - var(--cp)));line-height:calc(1.25*(1 - var(--cp)))}
+  .result-matrix.m-cmpx th.date-head .hd-tm{margin-top:calc(3px*(1 - var(--cp)))}
+  .result-matrix.m-cmpx tbody td:first-child{font-size:calc(1rem - .2rem*var(--cp))}
+  .result-matrix.m-cmpx tbody td.tally:first-child{font-size:calc(1rem - .32rem*var(--cp));letter-spacing:calc(-.02em*var(--cp))}
+  .result-matrix.m-cmpx .vote-cell{width:calc(48px - 8px*var(--cp));height:calc(48px - 8px*var(--cp));border-radius:6px}
+  .result-matrix.m-cmpx .vote-cell::after{inset:calc(7px - 2px*var(--cp))}
+  .result-matrix.m-cmpx .inline-vote-hint{font-size:calc(.7rem*(1 - var(--cp)));margin-top:calc(5px*(1 - var(--cp)));opacity:calc(1 - var(--cp))}
+  .result-matrix.m-cmpx .entry-submit{padding:8px calc(16px - 12px*var(--cp));font-size:calc(.875rem - .1rem*var(--cp))}
+}
+
+/* seit 2.121.0: «Als neue Umfrage kopieren» (Adminansicht) – Premium-Abzeichen nur ohne Premium; Hinweis mit Link. Dunkel: bestehende Regeln für .btn-ghost/.pro-badge. */
+.dup-box{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.dup-btn{display:inline-flex;align-items:center;gap:8px}
+.dup-btn .pro-badge{margin-left:2px}
+.dup-btn[hidden],.dup-btn .pro-badge[hidden],.dup-note[hidden]{display:none}
+.dup-note{margin:0}
+/* seit 2.125.0: Platzvergabe («Option darf nur 1x gewählt werden») und verborgene Namen.
+   Formular: Unteroption eingerückt unter der Hauptoption (nur sichtbar, wenn diese an ist); gesperrtes «Vielleicht» abgeschwächt mit Begründung.
+   Tabelle: belegte Option = gesperrte Zelle mit Schloss (Bedeutung über Symbol + Beschriftung, nicht nur Farbe), ohne Hover-Rückmeldung.
+   Dunkel: Abschnitt nach DARK-END (von Hand gepflegt). */
+.decision-option.sub-option{margin:8px 0 0 28px;padding:11px 14px}
+.decision-option.sub-option[hidden]{display:none}
+.decision-option.is-off{opacity:.55}
+.decision-option.is-off label,.decision-option.is-off input{cursor:not-allowed}
+.maybe-off-note{margin:6px 0 0}
+.maybe-off-note[hidden]{display:none}
+.vote-cell.slot-taken{cursor:not-allowed;background:#F1EFF7;border:2px dashed #C9C3DE;color:#7A7396;box-shadow:none;display:inline-grid;place-items:center}
+.vote-cell.slot-taken::after{display:none}
+.vote-cell.slot-taken:hover,.vote-cell.slot-taken:active{border-color:#C9C3DE;box-shadow:none;filter:none}
+.vote-cell.slot-taken .tsi{width:1.2rem;height:1.2rem}
+.poll-note+.poll-note,.poll-note+.closed-note{margin-top:10px}
+@media(max-width:620px){.decision-option.sub-option{margin-left:16px}}
+/* seit 2.125.1: Kästchen (Checkboxen) in .field zeigten nach dem Anklicken den allgemeinen Eingabefeld-Fokusrahmen (.field input:focus), solange sie fokussiert blieben.
+   Jetzt: Rahmen nur bei Tastaturbedienung (:focus-visible, bleibt für Barrierefreiheit erhalten), nicht nach Maus-/Fingertipp.
+   BROWSER-KOMPATIBILITAET: :focus-visible in Chromium, Firefox >= 85 und Safari >= 15.4; in älteren Browsern wird die Regel verworfen (Verhalten wie zuvor). Keine Farbe -> keine Dunkel-Entsprechung nötig. */
+.field input[type=checkbox]:focus:not(:focus-visible){outline:none;box-shadow:none}
+.field input[type=checkbox]:focus-visible{outline:3px solid rgba(91,67,232,.32);outline-offset:3px}
+/* seit 2.126.0: «Maximale Eintragungen pro Termin/Option» – Anzahl (1, 2, 3, «Andere Anzahl …» 1–999), eingerückt unter dem Kästchen wie die Unteroption.
+   Eigene Klasse statt .decision-option, weil dort «input» auf 18 px Breite (Kästchen) gesetzt ist. Felder übernehmen .field-Stil (48 px hoch, 16 px Schrift
+   gegen iOS-Zoom). Zahlenfeld ist type=text + inputmode=numeric (keine Pfeilknöpfe, gleich in Chromium/Firefox/Safari).
+   Fehler direkt beim Feld (rot, nicht nur Farbe: Text + aria-invalid). Dunkel: Abschnitt nach DARK-END. */
+.slot-cap{margin:8px 0 0 28px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.slot-cap[hidden],.slot-cap-cell[hidden],.slot-cap-msg[hidden]{display:none}
+.slot-cap-row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.slot-cap-cell{flex:0 1 180px;min-width:0}
+.slot-cap-cell label{display:block;font-weight:700;font-size:.875rem;margin-bottom:6px}
+.field .slot-cap select,.field .slot-cap input{width:100%;font-size:16px}
+.slot-cap input{font-variant-numeric:tabular-nums}
+.slot-cap-msg{margin:8px 0 0}
+.slot-cap-msg.is-err{color:#b3261e;font-weight:700}
+.tally-cap{font-weight:400;opacity:.7;white-space:nowrap}
+@media(max-width:620px){.slot-cap{margin-left:16px}.slot-cap-cell{flex:1 1 130px}}
+/* ===================== Live-Vorschau beim Erstellen (seit 2.129.0) =====================
+   Die echte Teilnehmeransicht (#viewPoll) steht während des Erstellens in .tprev-page (Klasse poll-view: gleiche Regeln wie die Umfrageseite).
+   Breite Bildschirme (ab 1280 px): Formular links, Vorschau rechts mitlaufend (sticky), Desktop-Ansicht verkleinert (transform, Höhe per Skript).
+   Darunter: Vorschau unter dem Formular. «Vergrössern»: Vorschau über der ganzen Seite in Seitenbreite (1:1).
+   BROWSER-KOMPATIBILITAET: kein CSS-zoom, kein backdrop-filter, Klickziele ohne transform bei :hover/:active (die Verkleinerung liegt auf der ganzen Fläche, nicht am Knopf).
+   Dunkel: Abschnitt nach DARK-END (von Hand). Druck: Vorschau ausgeblendet. */
+.tprev{margin:var(--s4,32px) 0 0;min-width:0}
+.tprev-col{display:none}
+.pro-grid.pro-grid-1{grid-template-columns:minmax(0,1fr)} /* Logo und Farbe: ohne eigene Mini-Vorschau einspaltig */
+.tprev-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:0 0 12px}
+.tprev-hd{min-width:0;flex:1 1 240px}
+.tprev-hd h3{margin:0;font-size:.8125rem;line-height:1.3;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.tprev-hd .hint{margin:2px 0 0;font-size:.875rem;line-height:1.4}
+.tprev-max-btn{flex:none;min-height:44px}
+.tprev-stage{position:relative;overflow:hidden;border:1px solid rgba(91,67,232,.18);border-radius:14px;background:var(--paper);box-shadow:none}
+.tprev-page{position:relative;transform-origin:0 0;padding:0 clamp(10px,2.2vw,28px) 24px;background:var(--paper);min-height:220px}
+.tprev-page .tprev-hdr{margin:0 calc(-1*clamp(10px,2.2vw,28px)) 6px;border-radius:0;background:rgba(246,245,255,.95)}
+.tprev-stage.is-scaled .tprev-page{padding-inline:28px}
+.tprev-stage.is-scaled .tprev-page .tprev-hdr{margin-inline:-28px}
+.tprev-page #viewPoll{margin:0}
+.tprev-page #viewPoll .poll-head{padding-top:14px}
+#pollTitle.tprev-ph{color:var(--ink-soft);font-style:italic;font-weight:700}
+.tprev-empty{margin:16px 0 0;padding:12px 14px;border:1px dashed rgba(91,67,232,.4);border-radius:10px;background:rgba(255,255,255,.7);color:var(--ink-soft);font-size:.9375rem}
+.tprev-empty[hidden]{display:none}
+.tprev-page.is-empty #matrixTools,.tprev-page.is-empty .matrix-scroll,.tprev-page.is-empty #matrixBelow{display:none}
+@media(min-width:1280px){
+  .wrap.create-view{max-width:min(1760px,100%)}
+  #viewCreate:not([hidden]){display:grid;grid-template-columns:minmax(600px,760px) minmax(0,1fr);column-gap:32px;align-items:start}
+  #viewCreate>.demo-band{grid-column:1/-1}
+  #viewCreate>.tc-main{grid-column:1;min-width:0}
+  #viewCreate>.tprev-col{display:block;grid-column:2;align-self:stretch;min-height:1px}
+  /* Mitlaufend: position:sticky greift hier nicht (body ist wegen overflow-x:hidden ein eigener Scroll-Container), darum richtet das Skript die Vorschau
+     mit position:fixed an der rechten Spalte aus (tprevPin). Ohne Skript-Ausrichtung steht sie einfach oben in der Spalte. */
+  #viewCreate>.tprev{grid-column:2;grid-row:1;margin-top:4px;max-height:calc(100vh - 32px);overflow:auto;padding:2px 2px 8px} /* 2.129.1: ohne overscroll-behavior – das Mausrad scrollt am Ende der Vorschau die Seite weiter */
+  #viewCreate>.demo-band~.tprev{grid-row:2}
+  #viewCreate>.tprev.is-pinned{margin:0;z-index:5}
+  /* 2.129.1: Mitlaufen ohne Ruckeln. Während des Erstellens (html.tsu-create) ist body kein eigener Scroll-Container mehr (overflow-x:clip statt hidden),
+     damit position:sticky vom Browser selbst geführt wird (kein Nachziehen per Skript, kein Versatz an der Kopfzeile). Die Kopfzeile verhält sich wie bisher
+     (scrollt mit der Seite weg). BROWSER-KOMPATIBILITAET: overflow:clip ab Chromium 90, Firefox 81, Safari 16; ältere Browser behalten die Ausrichtung per Skript (tprevPin). */
+  @supports (overflow-x:clip){
+    html.tsu-create body{overflow-x:clip}
+    html.tsu-create header{position:relative}
+    #viewCreate>.tprev{position:sticky;top:16px}
+    #viewCreate>.tprev-col{display:none}
+  }
+  #viewCreate>.tprev:not(.is-max) .tprev-stage{box-shadow:none} /* mitlaufende Spalte scrollt selbst: kleiner Schatten, sonst würde er am Rand abgeschnitten */
+}
+@media(max-width:720px){
+  .tprev-page{padding:0 8px 16px}
+  .tprev-page .tprev-hdr{margin-inline:-8px}
+}
+/* Vergrössert: ganze Seite, 1:1 */
+#viewCreate>.tprev.is-max,.tprev.is-max{position:fixed;inset:0;top:0;z-index:1100;margin:0;max-height:none;overflow:auto;overscroll-behavior:contain;padding:12px clamp(8px,2.2vw,40px) 32px;background:var(--paper)}
+.tprev.is-max .tprev-bar{position:sticky;top:-12px;z-index:3;margin:-12px calc(-1*clamp(8px,2.2vw,40px)) 12px;padding:12px clamp(8px,2.2vw,40px);background:var(--paper);border-bottom:1px solid var(--line)}
+.tprev.is-max .tprev-stage{max-width:var(--ts-hdr-w,1040px);margin-inline:auto;min-width:min(100%,var(--ts-hdr-w,1040px))}
+html.tprev-lock,html.tprev-lock body{overflow:hidden}
+@media print{.tprev{display:none!important}}
+
+/* DARK-BEGIN (seit 2.85.0) – automatisch erzeugt aus den Hellmodus-Regeln, nicht von Hand ändern */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]){color-scheme:dark;--ink:#fff;--ink-soft:#B9B3D4;--paper:#151027;--line:#2F2850;--danger:#ff8a98;--ts-ink:#fff}
+html:not([data-theme="light"]) .btn:not(.btn-accent):not(.btn-ghost):not(.btn-danger),html:not([data-theme="light"]) .lang-switch button[aria-pressed="true"],html:not([data-theme="light"]) .preview-bar,html:not([data-theme="light"]) .toast{background:#2b2057;color:#fff}
+html:not([data-theme="light"]) .field input,html:not([data-theme="light"]) .field textarea,html:not([data-theme="light"]) .field select{background:#1C1733}
+html:not([data-theme="light"]) .date-chip{background:#1C1733}
+html:not([data-theme="light"]) .type-choice label{background:#1C1733}
+html:not([data-theme="light"]) .type-choice input:checked+label{background:#151027}
+html:not([data-theme="light"]) .poll-type-note{background:#151027}
+html:not([data-theme="light"]) .admin-tools{background:#1C1733}
+html:not([data-theme="light"]) .decision-option{background:#1C1733}
+html:not([data-theme="light"]) .response-input{background:#1C1733}
+html:not([data-theme="light"]) .result-matrix{background:#1C1733}
+html:not([data-theme="light"]) .result-matrix th:first-child,html:not([data-theme="light"]) .result-matrix td:first-child{background:#1C1733}
+html:not([data-theme="light"]) .admin-row-btn{background:#1C1733}
+html:not([data-theme="light"]) .admin-row-btn.danger:hover{color:#de929c}
+html:not([data-theme="light"]) .edit-input,html:not([data-theme="light"]) .edit-select{background:#1C1733}
+html:not([data-theme="light"]) .best{background:#362712!important}
+html:not([data-theme="light"]) .vote-cell{border:2px solid #342f55;background:#1C1733}
+html:not([data-theme="light"]) .vote-name-input{border:2px solid #342f55;background:#1C1733}
+html:not([data-theme="light"]) .date-picker-btn{background:#1C1733}
+html:not([data-theme="light"]) .time-display-input{background:#1C1733}
+html:not([data-theme="light"]) .time-picker-btn{background:#1C1733}
+html:not([data-theme="light"]) .vote-cell[data-v="0"]{background:#1a1a1a}
+html:not([data-theme="light"]) .panel{background:#1C1733}
+html:not([data-theme="light"]) .lang-switch button{background:#1C1733}
+html:not([data-theme="light"]) body{background:var(--paper)}
+html:not([data-theme="light"]) header{background:rgba(20,16,55,0.82)}
+html:not([data-theme="light"]) .badge{background:#1C1733}
+html:not([data-theme="light"]) .btn-ghost{background:#1C1733}
+html:not([data-theme="light"]) .field input,html:not([data-theme="light"]) .field textarea,html:not([data-theme="light"]) .field select{background:#1C1733}
+html:not([data-theme="light"]) .steps div{background:#1C1733}
+html:not([data-theme="light"]) .best{background:#151027!important}
+html:not([data-theme="light"]) .linkbox{background:#151027;border-color:#2F2850}
+html:not([data-theme="light"]) .feature-card{background:#1C1733}
+html:not([data-theme="light"]) .server-note{background:rgba(22,49,40,0.82);color:#a9fae1}
+html:not([data-theme="light"]) .steps div{background:#1C1733}
+html:not([data-theme="light"]) .feature-card{background:#1C1733}
+html:not([data-theme="light"]) .feature-icon{background:color-mix(in srgb,var(--card-tone) 10%,#1C1733)}
+html:not([data-theme="light"]) .feature-card:nth-child(2) .feature-icon,html:not([data-theme="light"]) .feature-card:nth-child(3) .feature-icon{background:color-mix(in srgb,var(--card-tone) 10%,#1C1733)}
+html:not([data-theme="light"]) .list-format-grid label{background:#1C1733}
+html:not([data-theme="light"]) .list-format-grid input:checked+label{background:#151027}
+html:not([data-theme="light"]) .list-builder{background:rgba(20,16,55,0.62)}
+html:not([data-theme="light"]) .entry-field input,html:not([data-theme="light"]) .entry-field select,html:not([data-theme="light"]) .entry-field textarea{background:#1C1733}
+html:not([data-theme="light"]) .beta-notice{background:rgba(55,47,16,0.78);color:#e6dbbc}
+html:not([data-theme="light"]) .beta-notice a:hover,html:not([data-theme="light"]) .beta-notice a:focus-visible{color:#fadea8}
+html:not([data-theme="light"]) .result-matrix .vote-entry-row td{background:#151027}
+html:not([data-theme="light"]) .result-matrix th.day-head{background:#151027;border-top:2px solid #2F2850}
+html:not([data-theme="light"]) .result-matrix th.time-head{background:#151027}
+html:not([data-theme="light"]) .result-matrix .grp-s{border-left:2px solid #2F2850}
+html:not([data-theme="light"]) .result-matrix .grp-e{border-right:2px solid #2F2850}
+html:not([data-theme="light"]) .result-matrix tbody tr:last-child .grp{border-bottom:2px solid #2F2850}
+html:not([data-theme="light"]) .result-matrix tr.time-row th:first-child{background:#151027}
+html:not([data-theme="light"]) .beta-notice{background:rgba(55,47,16,0.78);color:#e6dbbc}
+html:not([data-theme="light"]) .note{background:rgba(22,49,40,0.82);color:#a9fae1}
+html:not([data-theme="light"]) .warn{background:#371c10;color:#e5a18a}
+html:not([data-theme="light"]) .offer{background:#151027}
+html:not([data-theme="light"]) .matrix-tools .btn[aria-pressed="true"]{background:#151027}
+html:not([data-theme="light"]) .t-matrix .t-entry,html:not([data-theme="light"]) .t-matrix .t-entry-head{background:#151027}
+html:not([data-theme="light"]) .t-matrix tr.tg-s>td{border-top:2px solid #2F2850}
+html:not([data-theme="light"]) .t-matrix tr.tg-e>td{border-bottom:2px solid #2F2850}
+html:not([data-theme="light"]) .pro-inline input[type=color]{background:#1C1733}
+html:not([data-theme="light"]) .pro-prev{background:#1C1733}
+html:not([data-theme="light"]) #viewPoll.branded .btn-accent{color:var(--on-accent,#ffffff)}
+html:not([data-theme="light"]) .pro-badge{background:#372c10;color:#fae1a8}
+html:not([data-theme="light"]) .pro-note.warn{background:#372c10;color:#fae3a8}
+html:not([data-theme="light"]) .pro-note.ok{background:#192e1f;color:#b5edc0}
+html:not([data-theme="light"]) .pro-blocked{background:#371010;color:#f4aeae}
+html:not([data-theme="light"]) .pro-prev-page{background:#1C1733}
+html:not([data-theme="light"]) .pro-prev-pill{background:#151027}
+html:not([data-theme="light"]) .pro-prev-cells .c{background:#101037}
+html:not([data-theme="light"]) .pro-prev-cells .c.on{background:#1C1733}
+html:not([data-theme="light"]) .pro-lic{background:#372d10}
+html:not([data-theme="light"]) .final-banner{background:#192e1f;color:#b5edc0}
+html:not([data-theme="light"]) .final-banner.is-closed{background:#1b182f}
+html:not([data-theme="light"]) .final-box{border:1px solid var(--line,#4c3838)}
+html:not([data-theme="light"]) .home-prem{background:#1C1733}
+html:not([data-theme="light"]) .home-prem-list li{background:#1C1733;color:#fae3a8}
+html:not([data-theme="light"]) .acc-err{color:var(--danger,#de929c)}
+html:not([data-theme="light"]) .pro-active .pro-badge{background:#1b2d21;border-color:#354f3d;color:#b8eac6}
+html:not([data-theme="light"]) .pro-active .pro-lic{border-color:#354f3d;background:#1b2d1e}
+html:not([data-theme="light"]).tsu-branded .btn-accent{color:var(--on-accent,#ffffff)}
+html:not([data-theme="light"]) .pro-prev-head{background:#151027}
+html:not([data-theme="light"]) .pro-prev-brand{color:#c0cbe2}
+html:not([data-theme="light"]) .pro-prev-menu{background:#1C1733}
+html:not([data-theme="light"]) .pro-prev-meta,html:not([data-theme="light"]) .pro-prev-desc{color:#B9B3D4}
+html:not([data-theme="light"]) .tsu-timelist{background:#1C1733;border:1px solid var(--line,#4c3838)}
+html:not([data-theme="light"]) .tsu-timeopt:hover,html:not([data-theme="light"]) .tsu-timeopt:focus-visible{background:#151027}
+html:not([data-theme="light"]) .result-matrix td.fin-col:not(.best),html:not([data-theme="light"]) .result-matrix th.fin-col{background:#1a2e1f}
+html:not([data-theme="light"]) .result-matrix th.fin-col{background:#1a2d1f;color:#b3f0c2}
+html:not([data-theme="light"]) .result-matrix th.fin-col .rd-d b,html:not([data-theme="light"]) .result-matrix th.fin-col .rd-t{color:#b3f0c2}
+html:not([data-theme="light"]) .t-matrix tr.fin-col>td:not(.best){background:#1a2e1f}
+html:not([data-theme="light"]) .t-matrix tr.fin-col>td.t-rowhead{background:#1a2d1f;color:#b3f0c2}
+html:not([data-theme="light"]) .t-matrix tr.fin-col .rd-d b,html:not([data-theme="light"]) .t-matrix tr.fin-col .rd-t{color:#b3f0c2}
+html:not([data-theme="light"]) .undo-bar{background:var(--accent-soft,#191037);color:var(--ink,#c0bbe7)}
+@supports (-moz-appearance:none){html:not([data-theme="light"]) header{background:rgba(20,16,55,0.97)}}
+html:not([data-theme="light"]) .tsu-cal{background:#1C1733;border:1px solid var(--line,#4c3838)}
+html:not([data-theme="light"]) .tsu-cal-nav:hover,html:not([data-theme="light"]) .tsu-cal-nav:focus-visible{background:#151027}
+html:not([data-theme="light"]) .tsu-cal-wd{color:var(--ink-soft,#B9B3D4)}
+html:not([data-theme="light"]) .tsu-cal-day:hover,html:not([data-theme="light"]) .tsu-cal-day:focus-visible{background:#151027}
+}
+@media screen{
+html[data-theme="dark"]{color-scheme:dark;--ink:#fff;--ink-soft:#B9B3D4;--paper:#151027;--line:#2F2850;--danger:#ff8a98;--ts-ink:#fff}
+html[data-theme="dark"] .btn:not(.btn-accent):not(.btn-ghost):not(.btn-danger),html[data-theme="dark"] .lang-switch button[aria-pressed="true"],html[data-theme="dark"] .preview-bar,html[data-theme="dark"] .toast{background:#2b2057;color:#fff}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .field textarea,html[data-theme="dark"] .field select{background:#1C1733}
+html[data-theme="dark"] .date-chip{background:#1C1733}
+html[data-theme="dark"] .type-choice label{background:#1C1733}
+html[data-theme="dark"] .type-choice input:checked+label{background:#151027}
+html[data-theme="dark"] .poll-type-note{background:#151027}
+html[data-theme="dark"] .admin-tools{background:#1C1733}
+html[data-theme="dark"] .decision-option{background:#1C1733}
+html[data-theme="dark"] .response-input{background:#1C1733}
+html[data-theme="dark"] .result-matrix{background:#1C1733}
+html[data-theme="dark"] .result-matrix th:first-child,html[data-theme="dark"] .result-matrix td:first-child{background:#1C1733}
+html[data-theme="dark"] .admin-row-btn{background:#1C1733}
+html[data-theme="dark"] .admin-row-btn.danger:hover{color:#de929c}
+html[data-theme="dark"] .edit-input,html[data-theme="dark"] .edit-select{background:#1C1733}
+html[data-theme="dark"] .best{background:#362712!important}
+html[data-theme="dark"] .vote-cell{border:2px solid #342f55;background:#1C1733}
+html[data-theme="dark"] .vote-name-input{border:2px solid #342f55;background:#1C1733}
+html[data-theme="dark"] .date-picker-btn{background:#1C1733}
+html[data-theme="dark"] .time-display-input{background:#1C1733}
+html[data-theme="dark"] .time-picker-btn{background:#1C1733}
+html[data-theme="dark"] .vote-cell[data-v="0"]{background:#1a1a1a}
+html[data-theme="dark"] .panel{background:#1C1733}
+html[data-theme="dark"] .lang-switch button{background:#1C1733}
+html[data-theme="dark"] body{background:var(--paper)}
+html[data-theme="dark"] header{background:rgba(20,16,55,0.82)}
+html[data-theme="dark"] .badge{background:#1C1733}
+html[data-theme="dark"] .btn-ghost{background:#1C1733}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .field textarea,html[data-theme="dark"] .field select{background:#1C1733}
+html[data-theme="dark"] .steps div{background:#1C1733}
+html[data-theme="dark"] .best{background:#151027!important}
+html[data-theme="dark"] .linkbox{background:#151027;border-color:#2F2850}
+html[data-theme="dark"] .feature-card{background:#1C1733}
+html[data-theme="dark"] .server-note{background:rgba(22,49,40,0.82);color:#a9fae1}
+html[data-theme="dark"] .steps div{background:#1C1733}
+html[data-theme="dark"] .feature-card{background:#1C1733}
+html[data-theme="dark"] .feature-icon{background:color-mix(in srgb,var(--card-tone) 10%,#1C1733)}
+html[data-theme="dark"] .feature-card:nth-child(2) .feature-icon,html[data-theme="dark"] .feature-card:nth-child(3) .feature-icon{background:color-mix(in srgb,var(--card-tone) 10%,#1C1733)}
+html[data-theme="dark"] .list-format-grid label{background:#1C1733}
+html[data-theme="dark"] .list-format-grid input:checked+label{background:#151027}
+html[data-theme="dark"] .list-builder{background:rgba(20,16,55,0.62)}
+html[data-theme="dark"] .entry-field input,html[data-theme="dark"] .entry-field select,html[data-theme="dark"] .entry-field textarea{background:#1C1733}
+html[data-theme="dark"] .beta-notice{background:rgba(55,47,16,0.78);color:#e6dbbc}
+html[data-theme="dark"] .beta-notice a:hover,html[data-theme="dark"] .beta-notice a:focus-visible{color:#fadea8}
+html[data-theme="dark"] .result-matrix .vote-entry-row td{background:#151027}
+html[data-theme="dark"] .result-matrix th.day-head{background:#151027;border-top:2px solid #2F2850}
+html[data-theme="dark"] .result-matrix th.time-head{background:#151027}
+html[data-theme="dark"] .result-matrix .grp-s{border-left:2px solid #2F2850}
+html[data-theme="dark"] .result-matrix .grp-e{border-right:2px solid #2F2850}
+html[data-theme="dark"] .result-matrix tbody tr:last-child .grp{border-bottom:2px solid #2F2850}
+html[data-theme="dark"] .result-matrix tr.time-row th:first-child{background:#151027}
+html[data-theme="dark"] .beta-notice{background:rgba(55,47,16,0.78);color:#e6dbbc}
+html[data-theme="dark"] .note{background:rgba(22,49,40,0.82);color:#a9fae1}
+html[data-theme="dark"] .warn{background:#371c10;color:#e5a18a}
+html[data-theme="dark"] .offer{background:#151027}
+html[data-theme="dark"] .matrix-tools .btn[aria-pressed="true"]{background:#151027}
+html[data-theme="dark"] .t-matrix .t-entry,html[data-theme="dark"] .t-matrix .t-entry-head{background:#151027}
+html[data-theme="dark"] .t-matrix tr.tg-s>td{border-top:2px solid #2F2850}
+html[data-theme="dark"] .t-matrix tr.tg-e>td{border-bottom:2px solid #2F2850}
+html[data-theme="dark"] .pro-inline input[type=color]{background:#1C1733}
+html[data-theme="dark"] .pro-prev{background:#1C1733}
+html[data-theme="dark"] #viewPoll.branded .btn-accent{color:var(--on-accent,#ffffff)}
+html[data-theme="dark"] .pro-badge{background:#372c10;color:#fae1a8}
+html[data-theme="dark"] .pro-note.warn{background:#372c10;color:#fae3a8}
+html[data-theme="dark"] .pro-note.ok{background:#192e1f;color:#b5edc0}
+html[data-theme="dark"] .pro-blocked{background:#371010;color:#f4aeae}
+html[data-theme="dark"] .pro-prev-page{background:#1C1733}
+html[data-theme="dark"] .pro-prev-pill{background:#151027}
+html[data-theme="dark"] .pro-prev-cells .c{background:#101037}
+html[data-theme="dark"] .pro-prev-cells .c.on{background:#1C1733}
+html[data-theme="dark"] .pro-lic{background:#372d10}
+html[data-theme="dark"] .final-banner{background:#192e1f;color:#b5edc0}
+html[data-theme="dark"] .final-banner.is-closed{background:#1b182f}
+html[data-theme="dark"] .final-box{border:1px solid var(--line,#4c3838)}
+html[data-theme="dark"] .home-prem{background:#1C1733}
+html[data-theme="dark"] .home-prem-list li{background:#1C1733;color:#fae3a8}
+html[data-theme="dark"] .acc-err{color:var(--danger,#de929c)}
+html[data-theme="dark"] .pro-active .pro-badge{background:#1b2d21;border-color:#354f3d;color:#b8eac6}
+html[data-theme="dark"] .pro-active .pro-lic{border-color:#354f3d;background:#1b2d1e}
+html[data-theme="dark"].tsu-branded .btn-accent{color:var(--on-accent,#ffffff)}
+html[data-theme="dark"] .pro-prev-head{background:#151027}
+html[data-theme="dark"] .pro-prev-brand{color:#c0cbe2}
+html[data-theme="dark"] .pro-prev-menu{background:#1C1733}
+html[data-theme="dark"] .pro-prev-meta,html[data-theme="dark"] .pro-prev-desc{color:#B9B3D4}
+html[data-theme="dark"] .tsu-timelist{background:#1C1733;border:1px solid var(--line,#4c3838)}
+html[data-theme="dark"] .tsu-timeopt:hover,html[data-theme="dark"] .tsu-timeopt:focus-visible{background:#151027}
+html[data-theme="dark"] .result-matrix td.fin-col:not(.best),html[data-theme="dark"] .result-matrix th.fin-col{background:#1a2e1f}
+html[data-theme="dark"] .result-matrix th.fin-col{background:#1a2d1f;color:#b3f0c2}
+html[data-theme="dark"] .result-matrix th.fin-col .rd-d b,html[data-theme="dark"] .result-matrix th.fin-col .rd-t{color:#b3f0c2}
+html[data-theme="dark"] .t-matrix tr.fin-col>td:not(.best){background:#1a2e1f}
+html[data-theme="dark"] .t-matrix tr.fin-col>td.t-rowhead{background:#1a2d1f;color:#b3f0c2}
+html[data-theme="dark"] .t-matrix tr.fin-col .rd-d b,html[data-theme="dark"] .t-matrix tr.fin-col .rd-t{color:#b3f0c2}
+html[data-theme="dark"] .undo-bar{background:var(--accent-soft,#191037);color:var(--ink,#c0bbe7)}
+@supports (-moz-appearance:none){html[data-theme="dark"] header{background:rgba(20,16,55,0.97)}}
+html[data-theme="dark"] .tsu-cal{background:#1C1733;border:1px solid var(--line,#4c3838)}
+html[data-theme="dark"] .tsu-cal-nav:hover,html[data-theme="dark"] .tsu-cal-nav:focus-visible{background:#151027}
+html[data-theme="dark"] .tsu-cal-wd{color:var(--ink-soft,#B9B3D4)}
+html[data-theme="dark"] .tsu-cal-day:hover,html[data-theme="dark"] .tsu-cal-day:focus-visible{background:#151027}
+}
+/* DARK-END */
+/* Seit 2.92.0 – Dunkel-Entsprechung der Druckvorschau (von Hand gepflegt, steht ausserhalb des generierten DARK-Blocks; das Blatt selbst bleibt hell) */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .pv-dlg{background:#1C1733;border-color:#3D3563}
+html:not([data-theme="light"]) .pv-stage{background:#150c33}
+html:not([data-theme="light"]) .pv-seg{border-color:#3D3563}
+html:not([data-theme="light"]) .closed-note{background:#1b182f;color:var(--ink,#c0bbe7)}
+html:not([data-theme="light"]) .pv-scale input{background:#1C1733;color:#ffffff;border-color:#3D3563}
+}
+html[data-theme="dark"] .pv-dlg{background:#1C1733;border-color:#3D3563}
+html[data-theme="dark"] .pv-stage{background:#150c33}
+html[data-theme="dark"] .pv-seg{border-color:#3D3563}
+html[data-theme="dark"] .closed-note{background:#1b182f;color:var(--ink,#c0bbe7)}
+html[data-theme="dark"] .pv-scale input{background:#1C1733;color:#ffffff;border-color:#3D3563}
+/* Seit 2.125.0 – Dunkel-Entsprechung der gesperrten Zelle (Platzvergabe), von Hand gepflegt ausserhalb des generierten DARK-Blocks */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .vote-cell.slot-taken{background:#14102b;border:2px dashed #4a3f78;color:#b3acd6}
+html:not([data-theme="light"]) .vote-cell.slot-taken:hover,html:not([data-theme="light"]) .vote-cell.slot-taken:active{border-color:#4a3f78}
+}
+html[data-theme="dark"] .vote-cell.slot-taken{background:#14102b;border:2px dashed #4a3f78;color:#b3acd6}
+html[data-theme="dark"] .vote-cell.slot-taken:hover,html[data-theme="dark"] .vote-cell.slot-taken:active{border-color:#4a3f78}
+/* Seit 2.126.0 – Dunkel-Entsprechung «Maximale Eintragungen» (Fläche schwarz wie .decision-option, Fehlertext aufgehellt), von Hand gepflegt ausserhalb des generierten DARK-Blocks */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .slot-cap{background:#1C1733;border-color:#3D3563}
+html:not([data-theme="light"]) .slot-cap-msg.is-err{color:#ff8a80}
+}
+html[data-theme="dark"] .slot-cap{background:#1C1733;border-color:#3D3563}
+html[data-theme="dark"] .slot-cap-msg.is-err{color:#ff8a80}
+/* Seit 2.129.0 – Dunkel-Entsprechung der Live-Vorschau (Fläche dunkelviolett wie die Seite, Kopfzeile wie die Mini-Vorschau), von Hand gepflegt ausserhalb des generierten DARK-Blocks */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .tprev-stage{border-color:#3D3563;box-shadow:none}
+html:not([data-theme="light"]) .tprev-page{background:#151027}
+html:not([data-theme="light"]) .tprev-page .tprev-hdr{background:#151027}
+html:not([data-theme="light"]) .tprev-empty{background:#1C1733;border-color:#4a3d78;color:#B9B3D4}
+html:not([data-theme="light"]) .tprev.is-max,html:not([data-theme="light"]) .tprev.is-max .tprev-bar{background:#151027}
+}
+html[data-theme="dark"] .tprev-stage{border-color:#3D3563;box-shadow:none}
+html[data-theme="dark"] .tprev-page{background:#151027}
+html[data-theme="dark"] .tprev-page .tprev-hdr{background:#151027}
+html[data-theme="dark"] .tprev-empty{background:#1C1733;border-color:#4a3d78;color:#B9B3D4}
+html[data-theme="dark"] .tprev.is-max,html[data-theme="dark"] .tprev.is-max .tprev-bar{background:#151027}
+
+/* Seit 2.130.0 – Dunkel: Kennzeichnung «Standard» und Verbindungslinie zum Kästchen «Vielleicht» (von Hand ausserhalb des generierten DARK-Blocks) */
+@media screen and (prefers-color-scheme:dark){
+html:not([data-theme="light"]) .answer-mode-grid .am-std{background:rgba(160,148,255,.22);color:#e4dfff}
+html:not([data-theme="light"]) .answer-maybe-slot .decision-option.sub-option::before{border-color:rgba(160,148,255,.45)}
+}
+html[data-theme="dark"] .answer-mode-grid .am-std{background:rgba(160,148,255,.22);color:#e4dfff}
+html[data-theme="dark"] .answer-maybe-slot .decision-option.sub-option::before{border-color:rgba(160,148,255,.45)}
+
+/* Seit 2.131.0: Laufende Umfrage bearbeiten (gleicher Link). Nur Variablen bzw. Deckkraft – gilt hell und dunkel ohne eigenen DARK-Eintrag.
+   Gesperrte Formatfelder (es liegen Antworten vor): nicht gewählte Karten abgeschwächt, Mauszeiger «nicht erlaubt»; die gewählte bleibt klar lesbar. */
+.is-edit .type-choice input:disabled+label,.is-edit .list-format-grid input:disabled+label,.is-edit .decision-option input:disabled+label{cursor:not-allowed}
+.is-edit .type-choice input:disabled:not(:checked)+label,.is-edit .list-format-grid input:disabled:not(:checked)+label{opacity:.5}
+.is-edit .decision-option input:disabled+label{opacity:.7}
+.edit-box{display:flex;flex-wrap:wrap;gap:var(--s1,8px)}
+.edit-btn{min-height:44px}
+/* «keine Antwort» (Option nach dieser Stimme hinzugefügt): Strich in gedämpfter Farbe; Bedeutung zusätzlich als Text für Screenreader und Tooltip */
+td.no-ans{color:var(--ink-soft);font-weight:400}
+.ts-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.edit-row{display:flex;flex-wrap:wrap;gap:var(--s1,8px);align-items:center}
+.edit-lock-note{display:flex;align-items:center;gap:6px;margin:6px 0 0;color:var(--ink-soft);font-size:.875rem}
+.edit-lock-note .tsi{flex:0 0 auto}
+.no-ans-note{margin:6px 0 0;font-size:.875rem;color:var(--ink-soft)}
+.no-ans-note[hidden]{display:none}
+.no-ans-key{display:inline-block;min-width:1em;text-align:center;font-weight:700}
+@media print{.no-ans-note{display:none}}
