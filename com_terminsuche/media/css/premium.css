@@ -89,6 +89,10 @@
 .pm-done:focus{outline:none}
 .pm-key{font:700 1.25rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;padding:12px 14px;margin:4px 0 8px;border:2px dashed var(--pm-accent);border-radius:6px;background:var(--pm-paper);overflow-wrap:anywhere;user-select:all}
 .pm-keylbl{margin-top:14px;font-weight:700}
+/* Seit 2.136.0: 14-tägiges Widerrufsrecht in «Mein Abo» (withdraw.js). Farben nur über Variablen → gilt unverändert in Hell und Dunkel. */
+.pm-wdr{margin-top:20px;padding-top:16px;border-top:1px solid var(--pm-line)}
+.pm-wdr .wdr-h{margin:0 0 6px;font-weight:700}
+.pm-wdr .pm-note{margin:0 0 12px;text-align:left}
 /* Seit 2.128.0: Verwaltungscode in «Mein Abo» (Senden an die Rechnungsadresse). Farben nur über Variablen → gilt unverändert in Hell und Dunkel. */
 .pm-adm{margin-top:16px}
 .pm-adm .pm-note{margin-top:8px;text-align:left}

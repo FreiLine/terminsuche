@@ -51,6 +51,10 @@ final class LicenseConfig
             'qrEnabled' => false,
             // Seit 2.88.0: Frist (Tage) für die Freigabe von Vereinsbestellungen; die Kartenreservation hält je nach Herausgeber nur ca. 7–30 Tage
             'clubReviewDays' => max(1, min(28, (int) $p->get('club_review_days', LicenseService::REVIEW_DAYS))),
+            // Seit 2.136.0 (Widerruf): automatische Rückerstattung per Payrexx-API (Standard Ja = Entscheid des Inhabers 29.11.2026; Nein = alle Widerrufe manuell)
+            // und Empfängeradresse der Widerruf-Meldung (Standard kontakt@terminsuche.ch)
+            'withdrawAuto' => (int) $p->get('withdraw_auto', 1) === 1,
+            'withdrawMail' => trim((string) $p->get('withdraw_mail', '')),
             'provider' => $provider ?? ($online ? 'payrexx' : 'invoice'),
             'payrexx'  => $px,
         ];

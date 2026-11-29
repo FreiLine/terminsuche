@@ -152,6 +152,7 @@ class HtmlView extends BaseHtmlView
         $wam = $doc->getWebAssetManager();
         $wam->getRegistry()->addExtensionRegistryFile('com_terminsuche');
         $wam->useScript('com_terminsuche.theme'); // seit 2.85.3: gewählte Darstellung (Hell/Dunkel) früh anwenden
+        $wam->useScript('com_terminsuche.withdraw'); // seit 2.136.0: 14-tägiges Widerrufsrecht («Mein Abo»), vor dem Seitenskript
         $wam->useStyle('com_terminsuche.premium')->useScript('com_terminsuche.premium');
         $wam->useStyle('com_terminsuche.ui'); // seit 2.132.0: Design-System als letzte Stilebene
         $wam->useScript('com_terminsuche.team'); // seit 2.33.0

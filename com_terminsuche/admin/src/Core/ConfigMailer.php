@@ -14,7 +14,7 @@ namespace FreiLine\Component\Terminsuche\Administrator\Core;
 
 \defined('_JEXEC') or \defined('TSU_STANDALONE') or die;
 
-final class ConfigMailer implements HtmlMailer
+final class ConfigMailer implements PriorityMailer
 {
     public function __construct(private array $c) {}
 
@@ -51,7 +51,13 @@ final class ConfigMailer implements HtmlMailer
         return $this->deliver($to, $subject, $text, $html);
     }
 
-    private function deliver(string $to, string $subject, string $text, ?string $html): bool
+    /** Seit 2.136.0: Mail mit Wichtigkeit «hoch» (Widerruf-Meldung an den Betreiber) */
+    public function sendPriority(string $to, string $subject, string $text, string $html): bool
+    {
+        return $this->deliver($to, $subject, $text, $html, true);
+    }
+
+    private function deliver(string $to, string $subject, string $text, ?string $html, bool $high = false): bool
     {
         $c = $this->c;
         $from = (string) ($c['smtp']['from'] ?? ($c['smtp']['user'] ?? ''));
@@ -64,7 +70,8 @@ final class ConfigMailer implements HtmlMailer
             . 'Subject: =?UTF-8?B?' . base64_encode($subject) . "?=\r\n"
             . 'Message-ID: <' . bin2hex(random_bytes(12)) . "@$domain>\r\n"
             . "MIME-Version: 1.0\r\n"
-            . "Auto-Submitted: auto-generated\r\n";
+            . "Auto-Submitted: auto-generated\r\n"
+            . ($high ? "Importance: High\r\nX-Priority: 1 (Highest)\r\nX-MSMail-Priority: High\r\n" : '');
         if ($html === null) {
             $msg .= "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text), 76, "\r\n");
         } else {

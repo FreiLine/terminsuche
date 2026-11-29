@@ -17,6 +17,7 @@ use FreiLine\Component\Terminsuche\Administrator\Core\JoomlaDb;
 use FreiLine\Component\Terminsuche\Administrator\Core\LicenseConfig;
 use FreiLine\Component\Terminsuche\Administrator\Core\LicenseService;
 use FreiLine\Component\Terminsuche\Administrator\Core\Mailer;
+use FreiLine\Component\Terminsuche\Administrator\Core\Withdrawal;
 use FreiLine\Component\Terminsuche\Site\Service\JoomlaMailer;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -29,6 +30,11 @@ use Joomla\Database\DatabaseInterface;
 /** Zahlungen erfassen, Bestellungen stornieren, Lizenzen sperren/Schlüssel neu ausstellen, Rechnungsläufe, Export. Nur Super User (core.admin). */
 class OrdersController extends BaseController
 {
+    /** Seit 2.136.0: Optionen und Mailer der zuletzt erstellten service()-Instanz (für den Widerruf) */
+    private array $svcOpts = [];
+    private ?Mailer $svcMailer = null;
+    private ?JoomlaDb $svcDb = null;
+
     private function service(): LicenseService
     {
         if (!$this->app->getIdentity()->authorise('core.admin', 'com_terminsuche')) throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -39,7 +45,15 @@ class OrdersController extends BaseController
             if ($src !== 'joomla') { $cm = new ConfigMailer(ConfigMailer::load(JPATH_ROOT)); if ($cm->enabled()) $mailer = $cm; }
             if ($mailer === null && $src !== 'config') $mailer = new JoomlaMailer();
         }
-        return new LicenseService(new JoomlaDb(Factory::getContainer()->get(DatabaseInterface::class)), LicenseConfig::options($params, $root), $mailer);
+        $this->svcDb = new JoomlaDb(Factory::getContainer()->get(DatabaseInterface::class)); $this->svcOpts = LicenseConfig::options($params, $root); $this->svcMailer = $mailer;
+        return new LicenseService($this->svcDb, $this->svcOpts, $mailer);
+    }
+
+    /** Seit 2.136.0: Widerruf-Dienst (gleiche Datenbank, Optionen und Mailer wie service(); prüft die Berechtigung dort) */
+    private function withdrawal(): Withdrawal
+    {
+        $svc = $this->service();
+        return new Withdrawal($this->svcDb, $svc, $this->svcOpts, $this->svcMailer);
     }
 
     private function done(string $msg, string $view = 'orders'): void
@@ -133,6 +147,39 @@ class OrdersController extends BaseController
             if ($in->getInt('send_mail', 0) === 1) $this->app->enqueueMessage(Text::_($r['mailed'] ? 'COM_TERMINSUCHE_CLUB_MAIL_SENT' : 'COM_TERMINSUCHE_CLUB_MAIL_FAILED'), $r['mailed'] ? 'message' : 'warning');
         }
         $this->setRedirect(Route::_('index.php?option=com_terminsuche&view=orders&filter=review', false));
+    }
+
+    /** Seit 2.136.0: Widerruf freigeben (Rückerstattung bei Payrexx auslösen, Lizenz beenden; Mail an die Kundschaft) */
+    public function wdApprove(): void
+    {
+        $this->checkToken();
+        $id = $this->input->post->getInt('id', 0);
+        if ($this->input->post->getInt('confirm', 0) !== 1) { $this->done(Text::_('COM_TERMINSUCHE_WD_CONFIRM_MISSING'), 'orders&filter=withdrawals'); return; }
+        $r = $this->withdrawal()->approve($id, $this->actor());
+        if (!$r['ok']) $this->app->enqueueMessage(Text::_('COM_TERMINSUCHE_WD_ERR_' . strtoupper((string) $r['code'])), 'error');
+        elseif ($r['result'] === 'refunded') $this->app->enqueueMessage(Text::_('COM_TERMINSUCHE_WD_APPROVED_REFUNDED'));
+        else $this->app->enqueueMessage(Text::_('COM_TERMINSUCHE_WD_APPROVED_MANUAL'), 'warning');
+        $this->setRedirect(Route::_('index.php?option=com_terminsuche&view=orders&filter=withdrawals', false));
+    }
+
+    /** Seit 2.136.0: Widerruf ablehnen (Missbrauchsverdacht o. Ä.): Lizenz läuft weiter, Kundschaft erhält eine Mail mit der Begründung */
+    public function wdReject(): void
+    {
+        $this->checkToken();
+        $id = $this->input->post->getInt('id', 0);
+        $r = $this->withdrawal()->reject($id, $this->actor(), trim((string) $this->input->post->getString('reason', '')));
+        if (!$r['ok']) $this->app->enqueueMessage(Text::_('COM_TERMINSUCHE_WD_ERR_' . strtoupper((string) $r['code'])), 'error');
+        else $this->app->enqueueMessage(Text::_($r['mailed'] ? 'COM_TERMINSUCHE_WD_REJECTED_MAILED' : 'COM_TERMINSUCHE_WD_REJECTED_NOMAIL'), $r['mailed'] ? 'message' : 'warning');
+        $this->setRedirect(Route::_('index.php?option=com_terminsuche&view=orders&filter=withdrawals', false));
+    }
+
+    /** Seit 2.136.0: Rückerstattung wurde von Hand bei Payrexx ausgelöst → Fall abschliessen */
+    public function wdRefunded(): void
+    {
+        $this->checkToken();
+        $ok = $this->withdrawal()->markRefunded($this->input->post->getInt('id', 0), $this->actor(), trim((string) $this->input->post->getString('ref', '')));
+        $this->app->enqueueMessage(Text::_($ok ? 'COM_TERMINSUCHE_WD_MARKED' : 'COM_TERMINSUCHE_WD_ERR_STATE'), $ok ? 'message' : 'error');
+        $this->setRedirect(Route::_('index.php?option=com_terminsuche&view=orders&filter=withdrawals', false));
     }
 
     public function cancel(): void
@@ -271,7 +318,8 @@ class OrdersController extends BaseController
         fwrite($f, "\xEF\xBB\xBF");
         foreach ($rows as $r) {
             // Schutz vor Formel-Einschleusung in Excel: Zellen, die mit = + - @ beginnen, werden mit ' markiert
-            $r = array_map(static fn ($v) => preg_match('/\A[=+\-@\t\r]/', (string) $v) === 1 ? "'" . $v : (string) $v, $r);
+            // 2.136.0: negative Beträge der Widerruf-Gegenbuchung («-29.00») sind Zahlen und bleiben unmarkiert
+            $r = array_map(static fn ($v) => preg_match('/\A[=+\-@\t\r]/', (string) $v) === 1 && preg_match('/\A-[0-9]+(\.[0-9]{1,2})?\z/', (string) $v) !== 1 ? "'" . $v : (string) $v, $r);
             fputcsv($f, $r, ';');
         }
         fclose($f);

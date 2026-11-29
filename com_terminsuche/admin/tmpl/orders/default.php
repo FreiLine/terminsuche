@@ -87,11 +87,15 @@ $badge = ['open' => 'bg-warning text-dark', 'paid' => 'bg-success', 'cancelled' 
         <div class="alert alert-warning"><?php echo Text::_('COM_TERMINSUCHE_ORDERS_NOT_READY'); ?></div>
     <?php endif; ?>
     <div class="d-flex flex-wrap gap-2 mb-3">
-        <?php foreach (['review', 'open', 'paid', 'cancelled', 'rejected', 'all'] as $f) : ?>
-            <a class="btn btn-sm <?php echo $this->filter === $f ? 'btn-primary' : 'btn-outline-secondary'; ?>" href="<?php echo $link(['filter' => $f]); ?>"><?php echo Text::_('COM_TERMINSUCHE_ORDERS_FILTER_' . strtoupper($f)); ?><?php echo $f === 'review' && $this->reviewCount > 0 ? ' (' . (int) $this->reviewCount . ')' : ''; ?></a>
+        <?php foreach (['withdrawals', 'review', 'open', 'paid', 'cancelled', 'rejected', 'all'] as $f) : ?>
+            <a class="btn btn-sm <?php echo $this->filter === $f ? 'btn-primary' : 'btn-outline-secondary'; ?>" href="<?php echo $link(['filter' => $f]); ?>"><?php echo Text::_('COM_TERMINSUCHE_ORDERS_FILTER_' . strtoupper($f)); ?><?php echo $f === 'review' && $this->reviewCount > 0 ? ' (' . (int) $this->reviewCount . ')' : ''; ?><?php echo $f === 'withdrawals' && $this->wdCount > 0 ? ' (' . (int) $this->wdCount . ')' : ''; ?></a>
         <?php endforeach; ?>
         <span class="ms-auto text-muted align-self-center"><?php echo Text::sprintf('COM_TERMINSUCHE_ORDERS_COUNT', (int) $this->total); ?></span>
     </div>
+    <?php if ($this->filter === 'withdrawals') : /* 2.136.0: Widerrufe haben eigene Formulare (Freigeben/Ablehnen) – darum das adminForm hier schliessen (keine verschachtelten Formulare) */ ?>
+</form>
+<?php require __DIR__ . '/withdrawals.php'; return; ?>
+    <?php endif; ?>
     <?php if ($this->items) : ?>
     <details class="card mb-3"<?php echo $this->filter === 'open' ? ' open' : ''; ?>>
         <summary class="card-header"><?php echo Text::_('COM_TERMINSUCHE_ORDERS_PAYFORM_TITLE'); ?></summary>

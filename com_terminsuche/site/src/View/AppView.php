@@ -84,7 +84,7 @@ abstract class AppView extends BaseHtmlView
             'slugs'        => ['terminsuche' => Lang::SLUGS['terminsuche'], 'umfragen' => Lang::SLUGS['umfragen']],
             // Seit 2.27.0: Pro-Funktionen (Logo/Farbe). gate = nur mit aktiver Lizenz; Standard: für alle offen (Testphase)
             'pro'          => ['gate' => (int) AppConfig::params()->get('pro_gate', 1) === 1, 'api' => Uri::root(true) . '/index.php?option=com_terminsuche&task=api.license&format=raw'],
-            'i18n'         => ['base' => Uri::root(true) . '/media/com_terminsuche/i18n/', 'v' => '2.135.6'],
+            'i18n'         => ['base' => Uri::root(true) . '/media/com_terminsuche/i18n/', 'v' => '2.136.0'],
         ];
         // Wörterbuch der aktuellen Sprache gleich mitliefern (FR/IT/EN); andere Sprachen lädt die Oberfläche bei Bedarf nach
         if (\in_array($lang, ['fr', 'it', 'en'], true)) {
@@ -133,6 +133,7 @@ abstract class AppView extends BaseHtmlView
         if ($this->app !== 't') $wam->useScript('com_terminsuche.hdrimg'); // seit 2.111.0: Header-Bild (nur Umfragen), vor dem App-Skript
         $wam->useScript('com_terminsuche.tour'); // seit 2.114.0: Einführungen (Dashboard; seit 2.115.0 auch Terminsuche und Umfrage erstellen/auswerten), vor dem App-Skript
         $wam->useScript('com_terminsuche.tourdemo'); // seit 2.116.0: Beispielinhalte und Sperre für die Einführungen (nach den Standardvorlagen), vor dem App-Skript
+        if ($this->app !== 't') $wam->useScript('com_terminsuche.withdraw'); // seit 2.136.0: 14-tägiges Widerrufsrecht (Konto-Seite), vor dem App-Skript
         if ($this->app !== 't') $wam->useScript('com_terminsuche.passkey'); // seit 2.133.0: Anmeldung mit Passkey ohne Passwort (Konto-Seite), vor dem App-Skript
         $wam->useStyle($this->asset)->useScript($this->asset);
         $wam->useStyle('com_terminsuche.ui'); // seit 2.132.0: Design-System als letzte Stilebene (nach termin.css/survey.css)

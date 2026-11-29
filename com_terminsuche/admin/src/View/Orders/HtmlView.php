@@ -13,6 +13,7 @@ namespace FreiLine\Component\Terminsuche\Administrator\View\Orders;
 use FreiLine\Component\Terminsuche\Administrator\Core\JoomlaDb;
 use FreiLine\Component\Terminsuche\Administrator\Core\LicenseConfig;
 use FreiLine\Component\Terminsuche\Administrator\Core\LicenseService;
+use FreiLine\Component\Terminsuche\Administrator\Core\Withdrawal;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -33,6 +34,9 @@ class HtmlView extends BaseHtmlView
     /** Seit 2.88.0: Vereinsbestellungen, die auf die Freigabe warten (Anzahl) und ihre Karten (mit Mailvorschlag für die Ablehnung) */
     public int $reviewCount = 0;
     public array $reviews = [];
+    /** Seit 2.136.0: Widerrufe (offene zuerst) und Anzahl offener Fälle (Prüfung, läuft, manuell zu erstatten) */
+    public int $wdCount = 0;
+    public array $withdrawals = [];
 
     public function display($tpl = null): void
     {
@@ -42,8 +46,12 @@ class HtmlView extends BaseHtmlView
         $this->ready = (new LicenseService($db, $opts))->ready();
         $o = $db->t('orders'); $l = $db->t('licenses');
         $this->reviewCount = (int) ($db->one("SELECT COUNT(*) AS n FROM $o WHERE status = 'review'")['n'] ?? 0);
-        $f = $in->getCmd('filter', $this->reviewCount > 0 ? 'review' : 'open'); // 2.88.0: warten Vereinsbestellungen, startet die Liste dort
-        $this->filter = \in_array($f, ['all', 'open', 'paid', 'cancelled', 'review', 'rejected'], true) ? $f : 'open';
+        $wd = new Withdrawal($db, new LicenseService($db, $opts), $opts);
+        $this->wdCount = $wd->openCount();
+        // 2.136.0: offene Widerrufe sind dringend (Frist, Rückerstattung) – die Liste startet dort, sofern keine Vereinsbestellung wartet
+        $f = $in->getCmd('filter', $this->reviewCount > 0 ? 'review' : ($this->wdCount > 0 ? 'withdrawals' : 'open')); // 2.88.0: warten Vereinsbestellungen, startet die Liste dort
+        $this->filter = \in_array($f, ['all', 'open', 'paid', 'cancelled', 'review', 'rejected', 'withdrawals'], true) ? $f : 'open';
+        if ($this->filter === 'withdrawals') $this->withdrawals = $wd->list($in->getCmd('wd', 'open') === 'all' ? 'all' : 'open');
         if ($this->filter === 'review') {
             $svc = new LicenseService($db, $opts);
             foreach ($db->all("SELECT seq FROM $o WHERE status = 'review' ORDER BY due_at ASC LIMIT 50") as $row) {

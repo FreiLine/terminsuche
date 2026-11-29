@@ -489,6 +489,8 @@ $createUrl = static fn (string $u): string => $u . (str_contains($u, '?') ? '&' 
           <p class="hint" id="emlNote" role="status" aria-live="polite" hidden></p>
         </div>
         <div id="keyMailBox" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)" hidden><p class="hint" data-i="keyMailText" style="margin-top:0"></p><button class="btn btn-sm" id="btnKeyMail" data-i="keyMailBtn"></button></div>
+        <?php /* seit 2.136.0: 14-tägiges Widerrufsrecht (Skripte: withdraw.js + survey.js wdrSync). Bleibt verborgen, solange der Server keine Berechtigung meldet (nur Erstkauf, 14 Tage, Privatkunden). */ ?>
+        <div id="wdrBox" class="wdr-box" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)" hidden></div>
         <?php /* seit 2.132.8: Erklärung, was «Konto löschen» bewirkt (Unterschied zu «Konto und alle Daten löschen») */ ?>
         <div id="accDelBox" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)"><p class="hint" style="margin-top:0" data-i="deleteAccHint"></p><button class="btn btn-danger btn-sm" id="btnDeleteAcc" data-i="deleteAcc"></button></div>
         <!-- Seit 2.61.0: Konto UND alle Daten löschen (Bestätigung + Passwort). Skript: survey.js -->

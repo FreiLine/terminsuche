@@ -127,6 +127,12 @@
         <field name="bill_vat_rate" type="text" default="0" filter="string" label="COM_TERMINSUCHE_BILL_VATRATE_LABEL" description="COM_TERMINSUCHE_BILL_VATRATE_DESC" />
         <field name="bill_mail" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_MAIL_LABEL" />
         <field name="bill_notify" type="text" default="" filter="string" label="COM_TERMINSUCHE_BILL_NOTIFY_LABEL" description="COM_TERMINSUCHE_BILL_NOTIFY_DESC" />
+        <!-- Seit 2.136.0: Widerruf (14 Tage nach dem Erstkauf) -->
+        <field name="withdraw_auto" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="COM_TERMINSUCHE_WD_AUTO_LABEL" description="COM_TERMINSUCHE_WD_AUTO_DESC">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="withdraw_mail" type="text" default="" filter="string" label="COM_TERMINSUCHE_WD_MAIL_LABEL" description="COM_TERMINSUCHE_WD_MAIL_DESC" hint="kontakt@terminsuche.ch" />
         <field name="bill_footer" type="textarea" rows="3" default="" filter="string" label="COM_TERMINSUCHE_BILL_FOOTER_LABEL" />
         <field name="bill_pay_days" type="number" default="30" min="5" max="90" label="COM_TERMINSUCHE_BILL_PAYDAYS_LABEL" />
         <!-- Seit 2.119.0: Kulanzfrist je Rhythmus (ersetzt bill_grace_days; der alte Wert bleibt gespeichert, wird aber nicht mehr gelesen) -->

@@ -380,5 +380,34 @@ html[data-theme="dark"] .org-box .pill.pill-ok,html[data-theme="dark"] .dash-bil
 html[data-theme="dark"] .org-box .pill.pill-wait,html[data-theme="dark"] .dash-term .bill-state.is-warn,html[data-theme="dark"] .dash-bill .bill-state.is-warn{background:#3A2E0C;color:#F6D88A}
 html[data-theme="dark"] .org-box .pill.pill-bad{background:#3A1520;color:#FF9AAA}
 
+/* ---------- 20. Widerruf: 14-tägiges Widerrufsrecht (seit 2.136.0; Skript: withdraw.js) ---------- */
+/* Dialog baut auf .tsu-cfm auf (Rahmen, Hintergrund, Dunkel). Mobil scrollt der Inhalt im Dialog (kleine Bildschirme, Hochformat). Keine transform-/Filter-Effekte (Firefox). */
+.tsu-wdr{box-sizing:border-box;width:min(94vw,520px);max-height:90vh;max-height:90dvh;overflow:auto}
+.tsu-wdr-h{margin:0 0 8px;font-size:1.25rem;line-height:1.3}
+.tsu-wdr-lead{margin:0 0 10px;line-height:1.5}
+.tsu-wdr-list{margin:0 0 16px;padding-left:20px;line-height:1.5}
+.tsu-wdr-list li{margin:0 0 8px}
+.tsu-wdr-check{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;line-height:1.45;cursor:pointer}
+.tsu-wdr-check input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#5B43E8}
+.tsu-wdr-check input:focus-visible{outline:3px solid #5B43E8;outline-offset:2px}
+.tsu-wdr-check input[aria-invalid="true"]{outline:2px solid #B4233A;outline-offset:2px}
+.tsu-wdr-err{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#FBEAEC;color:#8E1F30;font-weight:600;line-height:1.45}
+.wdr-h{margin:0 0 6px;font-weight:700}
+.wdr-note:focus{outline:none}
+/* Dunkel */
+@media screen and (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .tsu-wdr-err{background:#3A1520;color:#FF9AAA}
+  html:not([data-theme="light"]) dialog.tsu-wdr .btn.btn-danger-solid:not(.btn-ghost):not(.btn-wa),html:not([data-theme="light"]) dialog.tsu-wdr .btn.btn-danger-solid:not(.btn-ghost):not(.btn-wa):hover{background:#B4233A;border-color:#B4233A;color:#fff}
+  html:not([data-theme="light"]) .tsu-wdr-check input{accent-color:#8F7BFF}
+  html:not([data-theme="light"]) .tsu-wdr-check input:focus-visible{outline-color:#C9BFFF}
+  html:not([data-theme="light"]) .tsu-wdr-check input[aria-invalid="true"]{outline-color:#FF9AAA}
+}
+html[data-theme="dark"] .tsu-wdr-err{background:#3A1520;color:#FF9AAA}
+/* Dunkel: der rote Bestätigungsknopf bleibt rot (die allgemeinen Dunkel-Regeln für .btn sind spezifischer als .btn-danger-solid) */
+html[data-theme="dark"] dialog.tsu-wdr .btn.btn-danger-solid:not(.btn-ghost):not(.btn-wa),html[data-theme="dark"] dialog.tsu-wdr .btn.btn-danger-solid:not(.btn-ghost):not(.btn-wa):hover{background:#B4233A;border-color:#B4233A;color:#fff}
+html[data-theme="dark"] .tsu-wdr-check input{accent-color:#8F7BFF}
+html[data-theme="dark"] .tsu-wdr-check input:focus-visible{outline-color:#C9BFFF}
+html[data-theme="dark"] .tsu-wdr-check input[aria-invalid="true"]{outline-color:#FF9AAA}
+
 /* ---------- 15. Druck bleibt hell und schlicht ---------- */
 @media print{.btn{border:1px solid #999;background:#fff;color:#000}}

@@ -34,7 +34,7 @@ final class LicenseApi
     public ?array $raw = null;
 
     /** @param array $options siehe LicenseService; zusätzlich: enabled (Bestellung möglich) */
-    public function __construct(private Db $db, private Request $req, private array $options = [], ?Mailer $mailer = null)
+    public function __construct(private Db $db, private Request $req, private array $options = [], private ?Mailer $mailer = null)
     {
         $this->s = new Support($db, $req);
         $this->svc = new LicenseService($db, $options, $mailer);
@@ -66,6 +66,7 @@ final class LicenseApi
                 'pay'       => $this->pay(), // seit 2.60.0
                 'order_status' => $this->orderStatus(), // seit 2.76.0: Schlüssel nach bestätigter Online-Zahlung
                 'seats_quote' => $this->seatsQuote(), 'seats_order' => $this->seatsOrder(), // seit 2.65.0: Konten nachträglich erweitern
+                'withdraw_info' => $this->withdrawInfo(), 'withdraw' => $this->withdraw(), // seit 2.136.0: 14-Tage-Widerruf (Mein Konto, Mein Abo)
                 'admin_send' => $this->adminSend(), // seit 2.128.0: neuen Verwaltungscode an die Rechnungsadresse senden
                 'team_create' => $this->teamCreate(), 'team_get' => $this->teamGet(), 'team_save' => $this->teamSave(), 'team_delete' => $this->teamDelete(), // seit 2.33.0
                 default     => throw new ApiException('unknown_action', 404),
@@ -336,6 +337,49 @@ final class LicenseApi
         $r = $this->svc->reissueAdmin((int) $lic['seq'], 'customer', 'self', true);
         if (!$r || !$r['stored']) throw new ApiException('mail_unavailable', 503);
         return [200, ['ok' => true, 'sent' => true]];
+    }
+
+    /** Frist des 14-Tage-Widerrufs (Sekunden) oder 0 (nicht berechtigt/nicht verfügbar) */
+    private function wdUntil(array $lic): int
+    {
+        try { $e = $this->withdrawal()->eligibility($lic); return $e['ok'] ? (int) $e['until'] : 0; }
+        catch (\Throwable) { return 0; }
+    }
+
+    private function withdrawal(): Withdrawal { return new Withdrawal($this->db, $this->svc, $this->options, $this->mailer); }
+
+    /**
+     * Seit 2.136.0: Stand des 14-Tage-Widerrufs (Berechtigung, Frist, Betrag, bereits erfolgt/in Prüfung). Nur mit Verwaltungscode (wie Kündigung und Belege);
+     * ohne Zahlungs- oder Personendaten in der Antwort. BACKWARD COMPATIBILITY: neue Aktion; fehlt die Tabelle (Datenbank-Update), meldet sie available=false.
+     */
+    private function withdrawInfo(): array
+    {
+        $this->s->requireMethod('POST'); $this->s->validateOrigin();
+        $this->s->rateLimit('lic_wd_info', 30);
+        $b = $this->s->jsonBody(self::MAX_BODY);
+        $lic = $this->svc->byKey(Support::str($b, 'key'));
+        if (!$lic) throw new ApiException('unknown_key', 404);
+        self::admin($lic, $b);
+        return [200, ['ok' => true] + $this->withdrawal()->publicState($lic)];
+    }
+
+    /**
+     * Seit 2.136.0: Widerruf erklären. Pflicht: Verwaltungscode, Häkchen «Privatkunde» (consumer) und Bestätigung der Folgen (accept). Der Server prüft Berechtigung,
+     * Frist und früheren Widerruf selbst; der Browser entscheidet nichts. Antwort: result = refunded | manual | review.
+     */
+    private function withdraw(): array
+    {
+        $this->s->requireMethod('POST'); $this->s->validateOrigin();
+        $this->s->rateLimit('lic_wd', 5);
+        $this->s->rateLimit('lic_wd_day', 15, 86400);
+        $b = $this->s->jsonBody(self::MAX_BODY);
+        $lic = $this->svc->byKey(Support::str($b, 'key'));
+        if (!$lic) throw new ApiException('unknown_key', 404);
+        self::admin($lic, $b);
+        if (($b['consumer'] ?? null) !== true) throw new ApiException('consumer_required');
+        if (($b['accept'] ?? null) !== true) throw new ApiException('accept_required');
+        $r = $this->withdrawal()->request($lic, (string) ($lic['lang'] ?? 'de'));
+        return [200, ['ok' => true, 'result' => $r['result'], 'amount' => $r['amount'], 'number' => $r['number']]];
     }
 
     /** Preisauskunft für die Erweiterung (Schlüssel im Body, nie in der Adresse) */
@@ -624,6 +668,8 @@ final class LicenseApi
             // Seit 2.128.0: Hat die Lizenz einen Verwaltungscode? (false = Lizenz von vor 2.128.0, Code muss angefordert werden; null = Datenbank-Update fehlt)
             'adminSet' => LicenseService::adminSet($lic),
             'canMail' => FormApi::validEmail((string) ($lic['billing']['email'] ?? '')),
+            // Seit 2.136.0: Frist des 14-Tage-Widerrufs (Sekunden), 0 = nicht möglich. Nur ein Hinweis; ausgeführt wird der Widerruf nur mit Verwaltungscode («withdraw»).
+            'wdUntil' => $this->wdUntil($lic),
         ] + $this->renewalInfo($lic);
     }
 

@@ -153,7 +153,7 @@ final class PayrexxPayment implements PaymentProvider
 
     /**
      * Seit 2.88.0: Transaktion bei Payrexx abfragen (Beweis, nicht Webhook-Inhalt).
-     * @return array{status:string,ref:string,amount:int|null,currency:string}
+     * @return array{status:string,ref:string,amount:int|null,currency:string,fp:string}
      * @throws \RuntimeException bei Netzwerk-/API-Fehlern
      */
     public function transaction(int $id): array
@@ -167,7 +167,55 @@ final class PayrexxPayment implements PaymentProvider
             'status' => strtolower((string) ($real['status'] ?? '')), 'ref' => self::reference($real),
             'amount' => (\is_int($amt) || (\is_string($amt) && ctype_digit($amt))) ? (int) $amt : null,
             'currency' => strtoupper((string) ($real['currency'] ?? ($inv['currencyAlpha3'] ?? ($inv['currency'] ?? self::CURRENCY)))),
+            'fp' => self::cardFingerprint($real), // seit 2.136.0 (additiv): Kartenmerkmal für den Widerrufs-Abgleich, '' wenn Payrexx keines meldet
         ];
+    }
+
+    /**
+     * Seit 2.136.0 (Widerruf): Merkmal des Zahlungsmittels aus der Payrexx-Transaktion, NUR zum Wiedererkennen (der Aufrufer speichert ausschliesslich
+     * einen gesalzenen Hash davon). Verwendet wird, was Payrexx als maskierte Kartennummer meldet (payment.cardNumber, z. B. «411111xxxxxx1111») samt
+     * Marke und Ablaufdatum; nie eine vollständige Kartennummer. Meldet Payrexx nichts Brauchbares (z. B. TWINT), ist das Ergebnis '' (kein Abgleich).
+     * HINWEIS: Aufbau der Antwort gegen das echte Payrexx-Konto noch zu bestätigen (Testserver hat nur Platzhalter) – darum defensiv gelesen.
+     */
+    private static function cardFingerprint(array $tx): string
+    {
+        $p = $tx['payment'] ?? null;
+        if (!\is_array($p)) return '';
+        $num = strtolower(preg_replace('/\s+/', '', (string) ($p['cardNumber'] ?? '')) ?? '');
+        if (\strlen($num) < 8 || preg_match('/\d{4}/', $num) !== 1 || preg_match('/\A[0-9x*•.\-]+\z/u', $num) !== 1) return '';
+        $digits = preg_replace('/\D/', '', $num) ?? '';
+        if (\strlen($digits) > 10) return ''; // eine vollständige Nummer wird nie verwendet (Datenschutz)
+        return strtolower((string) ($p['brand'] ?? '')) . '|' . $num . '|' . preg_replace('/\D/', '', (string) ($p['expiry'] ?? ''));
+    }
+
+    /**
+     * Seit 2.136.0 (Widerruf): Belastete Transaktion bei Payrexx zurückerstatten (Payrexx-API «Refund a Transaction», POST Transaction/{id}/refund/).
+     * Vorher wird die Transaktion bei Payrexx geprüft (Bestellnummer, Betrag, Währung, Status «confirmed»); nachher muss Payrexx «refunded» bzw.
+     * «refund_pending» melden. Ist sie schon zurückerstattet, wird nicht erneut erstattet.
+     * HINWEIS: gegen das echte Payrexx-Konto noch nicht getestet (Entscheid des Inhabers 29.11.2026: «direkt an»). Jeder unklare Ausgang wirft; der Aufrufer
+     * erstattet dann NIE automatisch erneut, sondern meldet es zur manuellen Prüfung.
+     * @return array{state:string} 'refunded' | 'pending' (Payrexx bearbeitet noch) | 'already' (war schon erstattet) | 'failed' (Payrexx lehnt ab, sicher nichts erstattet)
+     * @throws \RuntimeException bei unklarem Ausgang (Netzwerk, unerwartete Antwort) oder wenn Bestellnummer/Betrag/Status nicht passen
+     */
+    public function refund(int $txId, int $amount, string $number): array
+    {
+        if ($txId < 1 || $amount < 1 || preg_match('/\A[0-9]{4}-[0-9]{4,6}\z/D', $number) !== 1) throw new \RuntimeException('payrexx: bad refund request');
+        $t = $this->transaction($txId);
+        if ($t['ref'] !== $number) throw new \RuntimeException('payrexx: reference mismatch');
+        if ($t['currency'] !== self::CURRENCY || ($t['amount'] !== null && $t['amount'] !== $amount)) throw new \RuntimeException('payrexx: amount mismatch');
+        if (\in_array($t['status'], ['refunded', 'refund_pending'], true)) return ['state' => 'already'];
+        if ($t['status'] !== 'confirmed') throw new \RuntimeException('payrexx: transaction is ' . ($t['status'] !== '' ? $t['status'] : 'unknown') . ', not confirmed');
+        try {
+            $this->call('POST', 'Transaction/' . $txId . '/refund/', ['amount' => $amount]);
+        } catch (\RuntimeException $e) {
+            // Payrexx hat geantwortet und die Rückerstattung abgelehnt (HTTP 4xx) = sicher nichts erstattet. Netzwerk-/Serverfehler bleiben unklar.
+            if (preg_match('/HTTP 4[0-9][0-9]/', $e->getMessage()) === 1) { error_log('terminsuche payrexx refund: ' . $e->getMessage()); return ['state' => 'failed']; }
+            throw $e;
+        }
+        $after = $this->transaction($txId);
+        if ($after['status'] === 'refunded') return ['state' => 'refunded'];
+        if ($after['status'] === 'refund_pending') return ['state' => 'pending'];
+        throw new \RuntimeException('payrexx: refund not confirmed (status ' . ($after['status'] !== '' ? $after['status'] : 'unknown') . ')');
     }
 
     /**

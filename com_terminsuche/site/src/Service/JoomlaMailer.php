@@ -17,9 +17,10 @@ use FreiLine\Component\Terminsuche\Administrator\Core\FormApi;
 use FreiLine\Component\Terminsuche\Administrator\Core\HtmlMailer;
 use FreiLine\Component\Terminsuche\Administrator\Core\Mailer;
 use Joomla\CMS\Factory;
+use FreiLine\Component\Terminsuche\Administrator\Core\PriorityMailer;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 
-final class JoomlaMailer implements HtmlMailer
+final class JoomlaMailer implements PriorityMailer
 {
     /** Nur SMTP gilt als zuverlässig (PHP-mail() funktioniert beim Hosting nicht). */
     public function enabled(): bool
@@ -40,7 +41,13 @@ final class JoomlaMailer implements HtmlMailer
         return $this->deliver($to, $subject, $text, $html);
     }
 
-    private function deliver(string $to, string $subject, string $text, ?string $html): bool
+    /** Seit 2.136.0: Mail mit Wichtigkeit «hoch» (Widerruf-Meldung an den Betreiber) */
+    public function sendPriority(string $to, string $subject, string $text, string $html): bool
+    {
+        return $this->deliver($to, $subject, $text, $html, true);
+    }
+
+    private function deliver(string $to, string $subject, string $text, ?string $html, bool $high = false): bool
     {
         if (!FormApi::validEmail($to)) return false;
         try {
@@ -58,6 +65,10 @@ final class JoomlaMailer implements HtmlMailer
                 $mail->AltBody = $text;
             }
             if (method_exists($mail, 'addCustomHeader')) $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
+            if ($high) { // seit 2.136.0: Wichtigkeit hoch (Importance für Outlook/Apple Mail, X-Priority für ältere Programme)
+                $mail->Priority = 1;
+                if (method_exists($mail, 'addCustomHeader')) { $mail->addCustomHeader('Importance', 'High'); $mail->addCustomHeader('X-MSMail-Priority', 'High'); }
+            }
             return (bool) $mail->send();
         } catch (\Throwable $e) {
             error_log('terminsuche mail: ' . $e->getMessage());

@@ -350,6 +350,8 @@ $contact = (string) ($this->urls['contact'] ?? '');
       </div>
       <p class="pm-ok" id="pmAdmSent" role="status" tabindex="-1" hidden><?php echo $o('admSent'); ?></p>
     </div>
+    <?php /* Seit 2.136.0: 14-tägiges Widerrufsrecht (Skripte: withdraw.js + premium.js). Erscheint nur nach «Abo prüfen» mit gültigem Verwaltungscode, wenn der Server «berechtigt» meldet. */ ?>
+    <div class="pm-wdr" id="pmWdr" hidden></div>
 <?php if ($this->orderReady) : ?>
     <!-- Seit 2.65.0: Konten nachträglich hinzufügen (Team bis 10 Konten, Organisation ohne Obergrenze); Rechnung anteilig bis Laufzeitende -->
     <form class="pm-ext" id="pmExt" novalidate hidden

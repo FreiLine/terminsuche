@@ -577,7 +577,7 @@
   /* 2.128.1: Feld bei Code-Fehlern markieren (aria-invalid, Meldung über aria-describedby), beim Tippen zurücksetzen */
   function admInvalid(on) { var a = $('pmMyAdm'); if (!a) return; if (on) a.setAttribute('aria-invalid', 'true'); else a.removeAttribute('aria-invalid'); }
   function admFail(r) { if (r && r.data && /^admin_/.test(r.data.error || '')) { admInvalid(true); var a = $('pmMyAdm'); if (a) a.focus(); } }
-  if ($('pmMyAdm')) $('pmMyAdm').addEventListener('input', function () { admInvalid(false); });
+  if ($('pmMyAdm')) $('pmMyAdm').addEventListener('input', function () { admInvalid(false); if (wdrAdmOk) { wdrAdmOk = false; wdrSync(null, false); } }); // 2.136.0: Code geändert → Widerruf erst nach erneutem Prüfen
   function needAdm(errEl) { if (admNow()) return false; show(errEl, T('e-admin-required')); admInvalid(true); var a = $('pmMyAdm'); if (a) a.focus(); return true; }
   var admT = $('pmAdmTools');
   function admTools(d) {
@@ -602,6 +602,21 @@
       }, function () { b.disabled = false; b.textContent = lbl; show($('pmMyErr'), T('e-generic')); });
     });
   }
+  /* 2.136.0: 14-tägiges Widerrufsrecht (withdraw.js). Der Server entscheidet alles; ohne geprüften Verwaltungscode nur ein Hinweis mit der Frist (wdUntil).
+     BACKWARD COMPATIBILITY: älterer Server ohne wdUntil/Aktionen → Bereich bleibt verborgen. */
+  var wdrBox = $('pmWdr'), wdr = null, wdrAdmOk = false, wdrLast = null;
+  function wdrSync(d, force) {
+    if (!wdrBox || !window.TSU_WITHDRAW) return;
+    if (d) wdrLast = d;
+    if (!wdrLast) { wdrBox.hidden = true; return; }
+    if (!wdr) wdr = window.TSU_WITHDRAW.mount({
+      box: wdrBox, lang: function () { return siteLang; }, btnClass: 'pm-btn pm-btn--ghost', noteClass: 'pm-note',
+      canAdmin: function () { return wdrAdmOk && !!admNow(); }, hintUntil: function () { return wdrLast && wdrLast.wdUntil ? wdrLast.wdUntil : 0; },
+      post: function (a, b) { return call(a, 'POST', Object.assign({ key: curKey, adminCode: admNow() }, b)); },
+      onDone: function () { call('check', 'POST', { key: curKey, adminCode: admNow() }).then(function (r) { if (r.status === 200) render(r.data); }); }
+    });
+    wdr.refresh(!!force);
+  }
   function row(dt, dd) { var a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = dt; b.textContent = dd; res.appendChild(a); res.appendChild(b); }
   function render(d) {
     var g = function (k) { return res.getAttribute('data-' + k) || ''; };
@@ -621,15 +636,17 @@
     tog.setAttribute('data-on', d.autoRenew ? '1' : '0');
     extReset(d);
     admTools(d); // 2.128.0
+    wdrSync(d, true); // 2.136.0
   }
   my.addEventListener('submit', function (e) {
     e.preventDefault();
-    show($('pmMyErr'), ''); show($('pmMyOk'), ''); res.hidden = true; tog.hidden = true; if (ext) ext.hidden = true; if (admT) admT.hidden = true;
+    show($('pmMyErr'), ''); show($('pmMyOk'), ''); res.hidden = true; tog.hidden = true; if (ext) ext.hidden = true; if (admT) admT.hidden = true; wdrAdmOk = false; wdrLast = null; wdr = null; if (wdrBox) { wdrBox.hidden = true; wdrBox.textContent = ''; } /* 2.136.0 */
     curKey = $('pmMyKey').value.trim();
     if (!curKey) return;
     var adm = admNow(), body = { key: curKey }; if (adm) body.adminCode = adm; // 2.128.0: Code optional mitprüfen (nur ja/nein)
     call('check', 'POST', body).then(function (r) {
       if (r.status !== 200) { show($('pmMyErr'), errText(r)); return; }
+      wdrAdmOk = !!adm && r.data.adminOk === true; /* 2.136.0: vor render(), damit der Widerruf-Bereich den Stand kennt */
       render(r.data);
       admInvalid(!!adm && r.data.adminOk === false);
       if (adm && r.data.adminOk === false) show($('pmMyErr'), T(r.data.adminSet === false ? 'e-admin-missing' : 'e-admin-invalid'));

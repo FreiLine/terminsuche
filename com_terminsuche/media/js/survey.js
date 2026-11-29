@@ -2850,17 +2850,17 @@ function licRenderInfo(j){
 }
 function licLoad(force){
   const sec=$('licBox');if(!sec)return;
-  const api=billApi();sec.hidden=!(state.acc&&api);if(!state.acc||!api){LICB.key='';termHide();admRender(null);return;}
+  const api=billApi();sec.hidden=!(state.acc&&api);if(!state.acc||!api){LICB.key='';termHide();admRender(null);wdrSync();return;}
   const key=accLicNow();
   $('licHave').hidden=!key;$('licNone').hidden=!!key;
-  if(!key){LICB.key='';termHide();admRender(null);$('licMsg').hidden=true;const inp=$('licIn');if(inp&&!inp.value&&PRO.key)inp.value=PRO.key;return;}
+  if(!key){LICB.key='';termHide();admRender(null);wdrSync();$('licMsg').hidden=true;const inp=$('licIn');if(inp&&!inp.value&&PRO.key)inp.value=PRO.key;return;}
   const kf=$('licKeyField');kf.value=key;
-  if(!LICB.busy&&!force&&LICB.key===key&&TERM.j&&TERM.key===key){termRender(TERM.j);admRender();} // seit 2.118.0: Sprachwechsel/erneutes Öffnen ohne neue Abfrage
+  if(!LICB.busy&&!force&&LICB.key===key&&TERM.j&&TERM.key===key){termRender(TERM.j);admRender();wdrSync();} // seit 2.118.0: Sprachwechsel/erneutes Öffnen ohne neue Abfrage
   if(LICB.busy||(!force&&LICB.key===key))return;
   LICB.busy=true;LICB.key=key;$('licMsg').hidden=true;
   fetch(api+'&action=check',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({key})})
-    .then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{if(!j||!j.plan)throw 0;licRenderInfo(j);TERM.key=key;termRender(j);admRender(j);})
-    .catch(()=>{LICB.key='';termHide();admRender(null);$('licInfo').textContent='';$('licMsg').textContent=t('licNet');$('licMsg').hidden=false;})
+    .then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{if(!j||!j.plan)throw 0;licRenderInfo(j);TERM.key=key;termRender(j);admRender(j);wdrSync(true);})
+    .catch(()=>{LICB.key='';termHide();admRender(null);wdrSync();$('licInfo').textContent='';$('licMsg').textContent=t('licNet');$('licMsg').hidden=false;})
     .then(()=>{LICB.busy=false;});
 }
 {
@@ -2959,7 +2959,7 @@ async function admSave(){
     if(j.adminOk!==true){ADM.draft=admFmt(code);back(t('admBad'));return;}
     await accSetPrefs(()=>({adm:admFmt(code)}));
     ADM.busy='';ADM.mode='';ADM.ask=false;ADM.draft='';ADM.err='';ADM.msg=t('admSaved');ADM.kind='ok';ADM.j=j;
-    licRenderInfo(j);TERM.key=key;termRender(j);admRender();BILL.key='';BILL.list=null;billLoad(true);
+    licRenderInfo(j);TERM.key=key;termRender(j);admRender();wdrSync(true);BILL.key='';BILL.list=null;billLoad(true);
     const m=$('admMsg');if(m)m.focus();
   }catch(e){back(t('admSaveErr'));}
 }
@@ -2975,7 +2975,7 @@ async function admSend(){
       if(ADM.j)ADM.j.adminSet=true;
       if(accAdmNow()){try{await accSetPrefs(()=>({adm:''}));}catch(e){/* der alte Code ist auf dem Server ohnehin ungültig */}}
       ADM.mode='edit';ADM.ask=false;ADM.draft='';ADM.err='';
-      if(TERM.j)termRender(TERM.j);BILL.key='';BILL.list=null;billLoad(true);
+      if(TERM.j)termRender(TERM.j);wdrSync();BILL.key='';BILL.list=null;billLoad(true);
     }else if(r.status===429)msg='admRate';
     else if(d&&d.error==='no_email')msg='admNoMail';
   }catch(e){/* Netzwerkfehler: Meldung admSendErr */}
@@ -3118,6 +3118,23 @@ function termSetAuto(on,btn){
     $('termBox').addEventListener('keydown',e=>{if(e.key!=='Escape')return;
       if(!$('termCancelAsk').hidden){e.preventDefault();$('termCancelNo').click();}else if(!$('termSwitchAsk').hidden){e.preventDefault();$('termSwitchNo').click();}});
   }
+}
+/* =====================================================================
+   MEIN KONTO – 14-TÄGIGES WIDERRUFSRECHT (seit 2.136.0; Skript: withdraw.js, Bereich «wdrBox» vor «Konto löschen»)
+   Vertragliches Widerrufsrecht gemäss AGB (nur Erstkauf, 14 Tage nach Zahlung, einmal je E-Mail/Zahlungsmittel, nur Privatkunden). Der Server entscheidet
+   alles (LicenseApi «withdraw_info» / «withdraw»); der Bereich erscheint nur, wenn er «berechtigt» meldet. Schlüssel und Verwaltungscode nur im POST-Body.
+   BACKWARD COMPATIBILITY: älterer Server ohne die Aktionen → Bereich bleibt verborgen. Kein neues Tresorfeld.
+   ===================================================================== */
+const WDR={c:null};
+function wdrSync(force){
+  const b=$('wdrBox');if(!b)return;
+  const api=billApi();
+  if(!window.TSU_WITHDRAW||!state.acc||!api||!accLicNow()||!accAdmNow()){b.hidden=true;b.textContent='';return;}
+  if(!WDR.c)WDR.c=TSU_WITHDRAW.mount({box:b,lang:()=>lang,canAdmin:()=>!!accAdmNow(),btnClass:'btn btn-danger btn-sm',noteClass:'hint',
+    post:(a,body)=>fetch(billApi()+'&action='+a,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify(Object.assign({key:accLicNow(),adminCode:accAdmNow()},body))})
+      .then(r=>r.json().catch(()=>({})).then(d=>({status:r.status,data:d||{}}))),
+    onDone:()=>{LICB.key='';BILL.key='';BILL.list=null;licLoad(true);billLoad(true);}}); // Lizenzstand und Belege neu laden
+  WDR.c.refresh(!!force);
 }
 document.addEventListener('tsu-org-view',()=>{if(state.acc)applyDash();});
 function setDash(tab,focus){state.accDash=tab;applyDash();

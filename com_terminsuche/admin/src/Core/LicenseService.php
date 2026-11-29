@@ -396,6 +396,9 @@ final class LicenseService
         return (string) $this->db->one("SELECT v FROM $m WHERE k = ?", ['lickey'])['v'];
     }
 
+    /** Seit 2.136.0 (Widerruf-Register): geheimer Schlüssel zum Salzen der Hashes (aus dem Server-Geheimnis abgeleitet, getrennt je Zweck; nie ausgegeben) */
+    public function hmacSecret(string $purpose): string { return hash_hmac('sha256', 'purpose|' . $purpose, $this->derivSecret()); }
+
     private function deriveKey(int $licSeq, int $createdAt): string
     {
         $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1241,15 +1244,36 @@ final class LicenseService
         $tz = new \DateTimeZone('Europe/Zurich');
         $d = static fn (int $ts): string => $ts > 0 ? (new \DateTimeImmutable('@' . $ts))->setTimezone($tz)->format('d.m.Y') : '';
         $out = [['Rechnungsnummer', 'Typ', 'Rechnungsdatum', 'Kunde', 'Firma', 'Name', 'E-Mail', 'Strasse', 'PLZ', 'Ort', 'Land', 'Plan', 'Plätze', 'Laufzeit', 'Leistung von', 'Leistung bis', 'Betrag CHF', 'MWST-Satz %', 'Status', 'Fällig am', 'Bezahlt am', 'Zahlart', 'Beleg/Referenz', 'Zahlungsreferenz (QR)', 'Lizenz-Nr.']];
+        // Seit 2.136.0 (Widerruf): erstattete Widerrufe als eigene Gegenbuchung (negativer Betrag) direkt unter der ursprünglichen Zahlung. Die Zeile nennt
+        // Rechnungsnummer und Payrexx-Transaktion der Zahlung, damit Zahlung und Rückerstattung eindeutig zusammengehören.
+        // BACKWARD COMPATIBILITY: ohne die Tabelle (Datenbank-Update fehlt) unverändert; die ursprüngliche Zeile bleibt wie bisher (Status «paid»).
+        $wdr = [];
+        try { foreach ($this->db->all('SELECT * FROM ' . $this->db->t('withdrawals') . " WHERE status = 'refunded' ORDER BY seq ASC") as $w) $wdr[(int) $w['order_seq']] = $w; }
+        catch (\Throwable) { /* Tabelle fehlt vor 2.136.0 */ }
+        $wdRow = function (array $r, array $w) use ($d): array {
+            $b = $r['billing']; $at = (int) $w['decided_at'] > 0 ? (int) $w['decided_at'] : (int) $w['created_at'];
+            return [(string) $r['number'] . '-W', 'withdrawal', $d($at), self::customerName($b), (string) ($b['company'] ?? ''), (string) ($b['name'] ?? ''), (string) ($b['email'] ?? ''),
+                trim((string) ($b['street'] ?? '') . ' ' . (string) ($b['nr'] ?? '')), (string) ($b['zip'] ?? ''), (string) ($b['city'] ?? ''), (string) ($b['country'] ?? ''),
+                strtoupper((string) $r['plan']), (string) $r['seats'], (string) $r['period'], '', '', '-' . number_format($r['amount'] / 100, 2, '.', ''), rtrim(rtrim(number_format($r['vat_rate'], 2, '.', ''), '0'), '.'),
+                'refunded', '', $d($at), (string) $r['provider'],
+                'Widerruf zu Zahlung ' . $r['number'] . ' (Zahlungsbeleg ' . (string) $r['provider_ref'] . ')' . ((string) $w['refund_ref'] !== '' ? ' · Erstattung ' . $w['refund_ref'] : ''),
+                (string) $r['reference'], (string) $r['license_seq']];
+        };
+        $tail = [];
         foreach ($rows as $r) {
             $r = $this->hydrate($r);
-            if ($year !== null && (int) (new \DateTimeImmutable('@' . $r['created_at']))->setTimezone($tz)->format('Y') !== $year) continue;
+            $inYear = static fn (int $ts): bool => $year === null || (int) (new \DateTimeImmutable('@' . $ts))->setTimezone(new \DateTimeZone('Europe/Zurich'))->format('Y') === $year;
+            $w = $wdr[(int) $r['seq']] ?? null;
+            $wAt = $w ? ((int) $w['decided_at'] > 0 ? (int) $w['decided_at'] : (int) $w['created_at']) : 0;
+            if ($year !== null && (int) (new \DateTimeImmutable('@' . $r['created_at']))->setTimezone($tz)->format('Y') !== $year) { if ($w && $inYear($wAt)) $tail[] = $wdRow($r, $w); continue; }
             $b = $r['billing'];
             $out[] = [(string) $r['number'], (string) $r['type'], $d($r['created_at']), self::customerName($b), (string) ($b['company'] ?? ''), (string) ($b['name'] ?? ''), (string) ($b['email'] ?? ''),
                 trim((string) ($b['street'] ?? '') . ' ' . (string) ($b['nr'] ?? '')), (string) ($b['zip'] ?? ''), (string) ($b['city'] ?? ''), (string) ($b['country'] ?? ''),
                 strtoupper((string) $r['plan']), (string) $r['seats'], (string) $r['period'], $d($r['period_from']), $d($r['period_to']), number_format($r['amount'] / 100, 2, '.', ''), rtrim(rtrim(number_format($r['vat_rate'], 2, '.', ''), '0'), '.'),
                 (string) $r['status'], $d($r['due_at']), $d($r['paid_at']), (string) $r['provider'], (string) $r['provider_ref'], (string) $r['reference'], (string) $r['license_seq']];
+            if ($w && $inYear($wAt)) $out[] = $wdRow($r, $w);
         }
+        foreach ($tail as $t) $out[] = $t; // Erstattung in einem anderen Jahr als die Zahlung (Bezug steht in der Spalte «Beleg/Referenz»)
         return $out;
     }
 

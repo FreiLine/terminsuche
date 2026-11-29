@@ -67,6 +67,17 @@ final class MailHtml
         return $mailer->send($to, $subject, $text);
     }
 
+    /**
+     * Seit 2.136.0: Meldung an den Betreiber mit Wichtigkeit «hoch» (Widerruf). Mailer ohne PriorityMailer versenden sie als normale Mail.
+     * BACKWARD COMPATIBILITY: neue Methode, bestehende Aufrufe unverändert.
+     */
+    public static function sendPriority(?Mailer $mailer, string $to, string $subject, string $text): bool
+    {
+        if ($mailer === null) return false;
+        if ($mailer instanceof PriorityMailer) return $mailer->sendPriority($to, $subject, $text, self::render('de', $subject, $text));
+        return self::send($mailer, $to, $subject, $text, 'de');
+    }
+
     public static function render(string $lang, string $subject, string $text): string
     {
         $t = self::T[LicenseTexts::lang($lang)];
