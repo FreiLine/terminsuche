@@ -61,6 +61,8 @@ $cta = function (string $plan) use ($l, $h, $buy): string {
 
 /** Text Bestellformular / «Mein Abo» */
 $o = fn(string $k): string => $h((string) ($this->ot[$k] ?? ''));
+// Seit 2.135.6: Beschriftung des AGB-Häkchens; {agb} wird zum Link auf die AGB-Seite der Sprache (neuer Tab, rel=noopener). Texte sind bereits maskiert.
+$termsLabel = str_replace('{agb}', '<a href="' . $h((string) $this->termsUrl) . '" target="_blank" rel="noopener">' . $o('termsLink') . '</a>', $o('terms'));
 
 $pr = $this->prices;
 $mo = $this->monthly;
@@ -285,6 +287,8 @@ $contact = (string) ($this->urls['contact'] ?? '');
         <p class="pm-note"><?php echo $o('accPwNote'); ?></p>
       </fieldset>
       <label class="pm-check"><input type="checkbox" name="accept" required> <span><?php echo $o('accept'); ?></span></label>
+      <?php /* Seit 2.135.6: AGB-Häkchen (nicht vorangekreuzt; der Server verlangt «terms»). Der Link öffnet in neuem Tab, damit die Eingaben erhalten bleiben. */ ?>
+      <label class="pm-check"><input type="checkbox" name="terms" required aria-required="true"> <span><?php echo $termsLabel; ?></span></label>
       <p class="pm-note"><?php echo $o('vatNote'); ?></p>
       <p class="pm-err" id="pmErr" role="alert" hidden></p>
       <button type="submit" class="pm-btn pm-btn--main" id="pmSubmit" data-sending="<?php echo $o('sending'); ?>"><?php echo $o('submit'); ?></button>
@@ -355,6 +359,7 @@ $contact = (string) ($this->urls['contact'] ?? '');
       <label class="pm-f"><span><?php echo $o('extSeats'); ?></span><input type="number" id="pmExtSeats" min="3" max="10" inputmode="numeric"></label>
       <p class="pm-quote" id="pmExtQuote" aria-live="polite"></p>
       <label class="pm-check"><input type="checkbox" id="pmExtAccept"> <span><?php echo $o('extAccept'); ?></span></label>
+      <label class="pm-check"><input type="checkbox" id="pmExtTerms" aria-required="true"> <span><?php echo $termsLabel; ?></span></label>
       <p class="pm-err" id="pmExtErr" role="alert" hidden></p>
       <p class="pm-done" id="pmExtDone" role="status" tabindex="-1" hidden></p>
       <button type="submit" class="pm-btn pm-btn--main" id="pmExtBtn" data-sending="<?php echo $o('sending'); ?>"><?php echo $o('extBtn'); ?></button>
@@ -443,7 +448,7 @@ $contact = (string) ($this->urls['contact'] ?? '');
     </div>
   </section>
   <div id="pmErrs" hidden
-<?php foreach (['e_generic','e_bad_email','e_bad_zip','e_accept_required','e_rate_limited','e_orders_disabled','e_unknown_key','e_bad_field','e_month_unavailable','e_bad_seats','e_seats_unavailable','e_bad_clubname','e_bad_clubproof','e_club_unavailable','e_admin_required','e_admin_invalid','e_admin_is_key','e_admin_missing','e_mail_unavailable','e_update_required','e_no_email','priceClub','priceYear','priceMonth','priceMonthNote','priceFlat'] as $k) echo ' data-' . str_replace('_', '-', $k) . '="' . $o($k) . '"'; ?>></div>
+<?php foreach (['e_generic','e_bad_email','e_bad_zip','e_accept_required','e_terms_required','e_rate_limited','e_orders_disabled','e_unknown_key','e_bad_field','e_month_unavailable','e_bad_seats','e_seats_unavailable','e_bad_clubname','e_bad_clubproof','e_club_unavailable','e_admin_required','e_admin_invalid','e_admin_is_key','e_admin_missing','e_mail_unavailable','e_update_required','e_no_email','priceClub','priceYear','priceMonth','priceMonthNote','priceFlat'] as $k) echo ' data-' . str_replace('_', '-', $k) . '="' . $o($k) . '"'; ?>></div>
 <?php endif; ?>
 
   <section class="pm-why">

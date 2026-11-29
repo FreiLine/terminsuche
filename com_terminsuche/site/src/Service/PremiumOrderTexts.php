@@ -39,6 +39,8 @@ final class PremiumOrderTexts
             'e_bad_seats' => 'Die gewünschte Kontenzahl ist nicht möglich.',
             'e_seats_unavailable' => 'Diese Lizenz kann nicht online erweitert werden. Bitte melde dich bei uns.', 'vatNote' => 'Alle Preise inklusive allfälliger MWST.',
             'billTitle' => 'Rechnungsadresse', 'company' => 'Firma (optional)', 'name' => 'Name', 'street' => 'Strasse', 'nr' => 'Nr.', 'zip' => 'PLZ', 'city' => 'Ort', 'country' => 'Land', 'email' => 'E-Mail für die Rechnung',
+            // Seit 2.135.6: AGB-Häkchen im Bestellformular ({agb} wird zum Link auf die AGB-Seite der Sprache)
+            'terms' => 'Ich habe die {agb} gelesen und akzeptiere sie.', 'termsLink' => 'AGB', 'e_terms_required' => 'Bitte bestätige die AGB.',
             'accept' => 'Ich bestelle kostenpflichtig. Das Abo verlängert sich automatisch um die gleiche Laufzeit; der Betrag wird jeweils über mein bei Payrexx gespeichertes Zahlungsmittel belastet. Ich kann das Abo jederzeit unter «Mein Abo» bzw. «Mein Konto» zum Laufzeitende kündigen. Die Angaben werden nur für Rechnung und Lizenz verwendet.',
             'submit' => 'Kostenpflichtig bestellen', 'sending' => 'Wird gesendet …',
             'doneTitle' => 'Bestellung eingegangen', 'doneText' => 'Rechnung {n}: CHF {a}, zahlbar bis {d}.', 'doneMail' => 'Wir haben dir die Rechnung und den Lizenzschlüssel per E-Mail gesendet.', 'doneNoMail' => 'Die E-Mail konnte nicht gesendet werden. Bitte speichere Lizenzschlüssel und Rechnung jetzt.',
@@ -164,6 +166,8 @@ final class PremiumOrderTexts
             'e_bad_seats' => 'D gwünscht Kontezahl isch nöd möglich.',
             'e_seats_unavailable' => 'Die Lizenz chas nöd online erwiteret wärde. Bitte mäld dich bi eus.', 'vatNote' => 'Alli Priise inklusive allfälliger MWST.',
             'billTitle' => 'Rächnigsadrässe', 'company' => 'Firma (optional)', 'name' => 'Name', 'street' => 'Strass', 'nr' => 'Nr.', 'zip' => 'PLZ', 'city' => 'Ort', 'country' => 'Land', 'email' => 'E-Mail für d Rächnig',
+            // Seit 2.135.6: AGB-Häkchen im Bestellformular ({agb} wird zum Link auf die AGB-Seite der Sprache)
+            'terms' => 'Ich ha d {agb} gläse und akzeptiere sie.', 'termsLink' => 'AGB', 'e_terms_required' => 'Bitte bestätig d AGB.',
             'accept' => 'Ich bestell kostepflichtig. S Abo verlängeret sich automatisch um die gliich Laufziit; de Betrag wird jedesmal über mis bi Payrexx gspeicherete Zahligsmittel belastet. Ich cha s Abo jederziit under «Mis Abo» oder «Mis Konto» uf s Änd vo de Laufziit chünde. D Aagabe wärde nume für d Rächnig und d Lizänz bruucht.',
             'submit' => 'Kostepflichtig bestelle', 'sending' => 'Wird gschickt …',
             'doneTitle' => 'Bestellig igange', 'doneText' => 'Rächnig {n}: CHF {a}, zahlbar bis {d}.', 'doneMail' => 'Mir händ dir d Rächnig und de Lizänzschlüssel per E-Mail gschickt.', 'doneNoMail' => 'D E-Mail het nöd chönne gschickt wärde. Bitte spichere de Lizänzschlüssel und d Rächnig jetzt.',
@@ -289,6 +293,8 @@ final class PremiumOrderTexts
             'e_bad_seats' => 'Le nombre de comptes souhaité n\'est pas possible.',
             'e_seats_unavailable' => 'Cette licence ne peut pas être étendue en ligne. Contacte-nous.', 'vatNote' => 'Tous les prix incluent la TVA, le cas échéant.',
             'billTitle' => 'Adresse de facturation', 'company' => 'Entreprise (facultatif)', 'name' => 'Nom', 'street' => 'Rue', 'nr' => 'N°', 'zip' => 'NPA', 'city' => 'Localité', 'country' => 'Pays', 'email' => 'E-mail pour la facture',
+            // Seit 2.135.6: AGB-Häkchen im Bestellformular ({agb} wird zum Link auf die AGB-Seite der Sprache)
+            'terms' => 'J’ai lu les {agb} et je les accepte.', 'termsLink' => 'conditions générales', 'e_terms_required' => 'Confirme les conditions générales.',
             'accept' => 'Je passe une commande payante. L\'abonnement se renouvelle automatiquement pour la même durée ; le montant est débité à chaque fois via mon moyen de paiement enregistré chez Payrexx. Je peux résilier l\'abonnement à tout moment pour la fin de la période sous « Mon abonnement » ou « Mon compte ». Les données servent uniquement à la facture et à la licence.',
             'submit' => 'Commander (payant)', 'sending' => 'Envoi en cours …',
             'doneTitle' => 'Commande reçue', 'doneText' => 'Facture {n} : CHF {a}, payable jusqu\'au {d}.', 'doneMail' => 'Nous t\'avons envoyé la facture et la clé de licence par e-mail.', 'doneNoMail' => 'L\'e-mail n\'a pas pu être envoyé. Enregistre maintenant la clé de licence et la facture.',
@@ -414,6 +420,8 @@ final class PremiumOrderTexts
             'e_bad_seats' => 'Il numero di account desiderato non è possibile.',
             'e_seats_unavailable' => 'Questa licenza non può essere ampliata online. Contattaci.', 'vatNote' => 'Tutti i prezzi includono l\'IVA, se dovuta.',
             'billTitle' => 'Indirizzo di fatturazione', 'company' => 'Ditta (facoltativo)', 'name' => 'Nome', 'street' => 'Via', 'nr' => 'N.', 'zip' => 'NPA', 'city' => 'Località', 'country' => 'Paese', 'email' => 'E-mail per la fattura',
+            // Seit 2.135.6: AGB-Häkchen im Bestellformular ({agb} wird zum Link auf die AGB-Seite der Sprache)
+            'terms' => 'Ho letto le {agb} e le accetto.', 'termsLink' => 'condizioni generali', 'e_terms_required' => 'Conferma le condizioni generali.',
             'accept' => 'Effettuo un ordine a pagamento. L\'abbonamento si rinnova automaticamente per la stessa durata; l\'importo viene addebitato ogni volta sul mio mezzo di pagamento registrato presso Payrexx. Posso disdire l\'abbonamento in qualsiasi momento per la fine del periodo sotto «Il mio abbonamento» o «Il mio account». I dati servono solo per la fattura e la licenza.',
             'submit' => 'Ordina (a pagamento)', 'sending' => 'Invio in corso …',
             'doneTitle' => 'Ordine ricevuto', 'doneText' => 'Fattura {n}: CHF {a}, pagabile entro il {d}.', 'doneMail' => 'Ti abbiamo inviato la fattura e la chiave di licenza via e-mail.', 'doneNoMail' => 'Non è stato possibile inviare l\'e-mail. Salva ora la chiave di licenza e la fattura.',
@@ -539,6 +547,8 @@ final class PremiumOrderTexts
             'e_bad_seats' => 'The requested number of accounts is not possible.',
             'e_seats_unavailable' => 'This licence cannot be extended online. Please contact us.', 'vatNote' => 'All prices include VAT where applicable.',
             'billTitle' => 'Billing address', 'company' => 'Company (optional)', 'name' => 'Name', 'street' => 'Street', 'nr' => 'No.', 'zip' => 'ZIP', 'city' => 'City', 'country' => 'Country', 'email' => 'Email for the invoice',
+            // Seit 2.135.6: AGB-Häkchen im Bestellformular ({agb} wird zum Link auf die AGB-Seite der Sprache)
+            'terms' => 'I have read and accept the {agb}.', 'termsLink' => 'terms and conditions', 'e_terms_required' => 'Please accept the terms and conditions.',
             'accept' => 'I am placing a paid order. The subscription renews automatically for the same term; the amount is charged each time to my payment method saved at Payrexx. I can cancel the subscription at any time, effective at the end of the term, under “My subscription” or “My account”. My details are used only for the invoice and licence.',
             'submit' => 'Place paid order', 'sending' => 'Sending …',
             'doneTitle' => 'Order received', 'doneText' => 'Invoice {n}: CHF {a}, due by {d}.', 'doneMail' => 'We have emailed you the invoice and the licence key.', 'doneNoMail' => 'The email could not be sent. Please save your licence key and invoice now.',

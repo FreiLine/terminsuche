@@ -86,12 +86,14 @@ final class LicenseApi
         return $v;
     }
 
-    /** @return array{plan:string,seats:int,period:string,lang:string,billing:array} */
+    /** @return array{plan:string,seats:int,period:string,lang:string,terms:bool,billing:array} */
     private function validateOrder(array $b): array
     {
         if (!($this->options['enabled'] ?? false) || !$this->svc->ready()) throw new ApiException('orders_disabled', 503);
         if (Support::str($b, 'website') !== '') throw new ApiException('bad_request'); // Honigtopf
         if (($b['accept'] ?? false) !== true) throw new ApiException('accept_required');
+        // Seit 2.135.6: AGB gelesen und akzeptiert – serverseitig erzwungen (nur das boolesche true zählt, kein Browser-Verlass).
+        if (($b['terms'] ?? false) !== true) throw new ApiException('terms_required');
         $plan = Support::str($b, 'plan'); $period = Support::str($b, 'period');
         if (!Pricing::orderable($plan)) throw new ApiException('bad_plan');
         if (!\in_array($period, Pricing::PERIODS, true)) throw new ApiException('bad_period');
@@ -122,7 +124,7 @@ final class LicenseApi
         if (mb_strlen($nr) > 16 || preg_match('/[\x00-\x1F\x7F]/', $nr) === 1) throw new ApiException('bad_nr');
         $lang = Support::str($b, 'lang'); if (!\in_array($lang, ['de', 'ch', 'fr', 'it', 'en'], true)) $lang = 'de';
         return [
-            'plan' => $plan, 'seats' => $seats, 'period' => $period, 'lang' => $lang,
+            'plan' => $plan, 'seats' => $seats, 'period' => $period, 'lang' => $lang, 'terms' => true,
             'billing' => [
                 'company' => $company, 'name' => self::field($b, 'name', 2, 70), 'street' => self::field($b, 'street', 2, 70), 'nr' => $nr,
                 'zip' => $zip, 'city' => self::field($b, 'city', 2, 35), 'country' => $country, 'email' => $email,
@@ -354,9 +356,10 @@ final class LicenseApi
         $this->s->rateLimit('lic_seats_day', self::RATE_ORDER_DAY, 86400);
         $b = $this->s->jsonBody(self::MAX_BODY);
         if (($b['accept'] ?? false) !== true) throw new ApiException('accept_required');
+        if (($b['terms'] ?? false) !== true) throw new ApiException('terms_required'); // seit 2.135.6: AGB (serverseitig erzwungen)
         [$lic, $seats] = $this->extendableLicense($b);
         self::admin($lic, $b); // seit 2.128.0
-        $o = $this->svc->createSeatsOrder($lic, $seats);
+        $o = $this->svc->createSeatsOrder($lic, $seats, true);
         $prov = Payments::provider((string) ($this->options['provider'] ?? 'invoice'), $this->options);
         $online = $prov !== null && $prov->id() === 'payrexx';
         return [201, [

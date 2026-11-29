@@ -569,7 +569,8 @@ final class LicenseService
         $licSeq = (int) $order['license_seq'];
         $admin = $deferred ? $this->deriveAdmin($licSeq, $now) : self::newAdminCode();
         if (!$this->storeAdmin($licSeq, $admin)) $admin = null;
-        $this->log($licSeq, (int) $order['seq'], 'order_created', 'customer', ['number' => $order['number'], 'plan' => $in['plan'], 'seats' => $in['seats'], 'period' => $in['period'], 'amount' => $amount, 'provider' => $order['provider']]);
+        $this->log($licSeq, (int) $order['seq'], 'order_created', 'customer', ['number' => $order['number'], 'plan' => $in['plan'], 'seats' => $in['seats'], 'period' => $in['period'], 'amount' => $amount, 'provider' => $order['provider']]
+            + (!empty($in['terms']) ? ['terms' => 1, 'termsLang' => (string) $in['lang']] : [])); // seit 2.135.6: Nachweis AGB-Zustimmung (Zeitpunkt = created_at des Journal-Eintrags; Sprache = Sprache der AGB-Seite)
         if (!$deferred) $this->sendOrderMail($order, 'order', $key, $token, $admin);
         $this->notify('Neue Bestellung ' . $order['number'] . ': ' . $in['plan'] . ' ' . $in['period'] . ' CHF ' . Pricing::fmt($amount) . ($deferred ? ' (Online-Zahlung, noch unbezahlt)' : ''));
         return ['order' => $order, 'key' => $deferred ? null : $key, 'admin' => $deferred ? null : $admin, 'deferred' => $deferred];
@@ -723,7 +724,7 @@ final class LicenseService
     }
 
     /** Legt die Rechnung für die Erweiterung an (Typ «seats»). Frühere, noch offene Erweiterungsrechnungen dieser Lizenz werden storniert. */
-    public function createSeatsOrder(array $lic, int $newSeats): array
+    public function createSeatsOrder(array $lic, int $newSeats, bool $terms = false): array
     {
         $q = $this->seatsQuote($lic, $newSeats);
         if ($q === null) throw new ApiException('bad_seats');
@@ -734,7 +735,7 @@ final class LicenseService
             return $this->insertOrder((int) $lic['seq'], 'seats', (string) $lic['plan'], $q['seats'], (string) $lic['period'], $q['amount'], $now, $q['until'], $billing, (string) $lic['lang'], $token);
         });
         $order = $this->order($seq); $order['token'] = $token;
-        $this->log((int) $lic['seq'], $seq, 'seats_order', 'customer', ['number' => $order['number'], 'from' => $q['current'], 'to' => $q['seats'], 'amount' => $q['amount']]);
+        $this->log((int) $lic['seq'], $seq, 'seats_order', 'customer', ['number' => $order['number'], 'from' => $q['current'], 'to' => $q['seats'], 'amount' => $q['amount']] + ($terms ? ['terms' => 1, 'termsLang' => (string) $lic['lang']] : [])); // seit 2.135.6: Nachweis AGB-Zustimmung (Zeitpunkt = created_at des Journal-Eintrags)
         $this->sendOrderMail($order, 'seats', null, $token);
         $this->notify('Erweiterung ' . $order['number'] . ': ' . $lic['plan'] . ' ' . $q['current'] . ' -> ' . $q['seats'] . ' Konten, CHF ' . Pricing::fmt($q['amount']));
         return $order;

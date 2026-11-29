@@ -52,6 +52,7 @@
     if (c === 'bad_email') return T('e-bad-email');
     if (c === 'bad_zip') return T('e-bad-zip');
     if (c === 'accept_required') return T('e-accept-required');
+    if (c === 'terms_required') return T('e-terms-required') || T('e-accept-required'); /* 2.135.6: AGB-Häkchen */
     if (c === 'bad_seats') return T('e-bad-seats'); /* 2.65.0 */
     if (c === 'seats_unavailable') return T('e-seats-unavailable');
     if (c === 'bad_clubname') return T('e-bad-clubname'); /* 2.88.0 */
@@ -64,11 +65,18 @@
     return T('e-generic');
   }
   function show(el, msg) { if (!el) return; el.textContent = msg || ''; el.hidden = !msg; }
+  /* 2.135.6: Fehler am AGB-Häkchen programmatisch mit dem Feld verbinden (aria-invalid + aria-describedby auf die Fehlermeldung); rein additiv, ohne Wirkung auf das Aussehen */
+  function flagTerms(box, errId, on) {
+    if (!box) return;
+    if (on) { box.setAttribute('aria-invalid', 'true'); box.setAttribute('aria-describedby', errId); }
+    else { box.removeAttribute('aria-invalid'); box.removeAttribute('aria-describedby'); }
+  }
 
   var clubBox = $('pmClub'), monthBlock = $('pmMonthBlock');
   function isClub() { return !!(clubBox && clubBox.checked); }
   var form = $('pmOrderForm'), planSel = $('pmPlan'), seats = $('pmSeats'), seatsWrap = $('pmSeatsWrap'), quote = $('pmQuote');
   function period() { var r = form.querySelector('input[name=period]:checked'); return r ? r.value : 'year'; }
+  if (form.elements.terms) form.elements.terms.addEventListener('change', function () { flagTerms(form.elements.terms, 'pmErr', false); }); /* 2.135.6 */
   var qTimer = 0, qSeq = 0;
   function refreshQuote() {
     /* 2.65.0: Team = 2–10 Konten (2 inklusive), Organisation = ab 10 Konten (10 inklusive, keine Obergrenze); Pro = 1 */
@@ -417,16 +425,18 @@
     fd.forEach(function (v, k) { b[k] = typeof v === 'string' ? v.trim() : v; });
     delete b.accType; // 2.82.0: Kontoart gehört nicht zur Bestellung
     b.accept = form.elements.accept.checked === true;
+    b.terms = !!form.elements.terms && form.elements.terms.checked === true; /* 2.135.6: AGB gelesen und akzeptiert (nur true zählt; der Server prüft erneut) */
     b.seats = (planSel.value === 'team' || planSel.value === 'org') ? parseInt(b.seats, 10) || 0 : 1;
     b.lang = siteLang;
     b.club = isClub(); // 2.50.0
-    show($('pmErr'), '');
+    show($('pmErr'), ''); flagTerms(form.elements.terms, 'pmErr', false);
     // Vorprüfung im Browser (spart Anfragen; der Server prüft alles erneut)
     var miss = ['name', 'street', 'city', 'zip', 'email'].some(function (k) { return !b[k]; });
     if (miss) { show($('pmErr'), T('e-bad-field')); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) { show($('pmErr'), T('e-bad-email')); return; }
     if ((b.country === 'CH' || b.country === 'LI') && !/^[0-9]{4}$/.test(b.zip)) { show($('pmErr'), T('e-bad-zip')); return; }
     if (!b.accept) { show($('pmErr'), T('e-accept-required')); return; }
+    if (!b.terms) { show($('pmErr'), T('e-terms-required')); flagTerms(form.elements.terms, 'pmErr', true); if (form.elements.terms) form.elements.terms.focus(); return; }
     if (period() !== 'year' && (!online || isClub())) { show($('pmErr'), T('e-month-unavailable')); return; }
     /* 2.88.0: Verein = Name + Nachweis-Link Pflicht; ohne Online-Zahlung gibt es keine Reservation (Server prüft erneut) */
     if (isClub()) {
@@ -635,7 +645,7 @@
     extSeats.min = d.seats + 1; extSeats.max = d.maxSeats;
     extSeats.value = Math.min(d.maxSeats, d.seats + 1);
     ext.setAttribute('data-cur', d.seats); ext.setAttribute('data-period', d.period);
-    $('pmExtAccept').checked = false; show($('pmExtErr'), ''); show($('pmExtDone'), '');
+    $('pmExtAccept').checked = false; if ($('pmExtTerms')) { $('pmExtTerms').checked = false; flagTerms($('pmExtTerms'), 'pmExtErr', false); } show($('pmExtErr'), ''); show($('pmExtDone'), '');
     $('pmExtPay').hidden = true; $('pmExtInvoice').hidden = true; extBtn.hidden = false; extBtn.disabled = false; extQ.textContent = ''; extOk = false;
     extQuote();
   }
@@ -652,16 +662,18 @@
     }, function () { extQ.textContent = ''; });
   }
   if (ext) {
+    if ($('pmExtTerms')) $('pmExtTerms').addEventListener('change', function () { flagTerms($('pmExtTerms'), 'pmExtErr', false); }); /* 2.135.6 */
     extSeats.addEventListener('input', function () { clearTimeout(extTimer); extTimer = setTimeout(extQuote, 250); });
     ext.addEventListener('submit', function (e) {
       e.preventDefault();
-      show($('pmExtErr'), '');
+      show($('pmExtErr'), ''); flagTerms($('pmExtTerms'), 'pmExtErr', false);
       var n = parseInt(extSeats.value, 10) || 0;
       if (!extOk) { show($('pmExtErr'), T('e-bad-seats')); return; }
       if (!$('pmExtAccept').checked) { show($('pmExtErr'), T('e-accept-required')); return; }
+      if (!$('pmExtTerms') || !$('pmExtTerms').checked) { show($('pmExtErr'), T('e-terms-required')); flagTerms($('pmExtTerms'), 'pmExtErr', true); if ($('pmExtTerms')) $('pmExtTerms').focus(); return; } /* 2.135.6 */
       if (needAdm($('pmExtErr'))) return; // 2.128.0
       var lbl = extBtn.textContent; extBtn.disabled = true; extBtn.textContent = extBtn.getAttribute('data-sending');
-      call('seats_order', 'POST', { key: curKey, adminCode: admNow(), seats: n, accept: true }).then(function (r) {
+      call('seats_order', 'POST', { key: curKey, adminCode: admNow(), seats: n, accept: true, terms: true }).then(function (r) {
         extBtn.disabled = false; extBtn.textContent = lbl;
         if (r.status !== 201 || !r.data.ok) { show($('pmExtErr'), errText(r)); admFail(r); return; }
         var d = r.data, dn = $('pmExtDone');

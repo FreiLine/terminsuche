@@ -55,6 +55,8 @@ class HtmlView extends BaseHtmlView
     public string $apiUrl = '';
     /** Seit 2.81.0: Konto-API (Lizenzschlüssel nach der Bestellung im Konto-Tresor ablegen) */
     public string $apiFormUrl = '';
+    /** Seit 2.135.6: Adresse der AGB-Seite in der aktuellen Sprache (Häkchen im Bestellformular); de/ch = deutsche Seite, fr/it/en = Übersetzung, sonst deutsche Seite (siehe Lang::SLUGS 'agb') */
+    public string $termsUrl = '';
 
     /** Preise (Text, damit «ab 290» möglich ist) */
     public array $prices = [];
@@ -94,6 +96,7 @@ class HtmlView extends BaseHtmlView
         $this->ot = PremiumOrderTexts::T[$this->current] ?? PremiumOrderTexts::T['de'];
         $this->apiUrl = rtrim(Uri::root(), '/') . '/index.php?option=com_terminsuche&task=api.license&format=raw';
         $this->apiFormUrl = rtrim(Uri::root(), '/') . '/index.php?option=com_terminsuche&task=api.form&format=raw';
+        $this->termsUrl = Lang::abs(Uri::root(true), 'agb', $this->current); // seit 2.135.6
 
         $checkout = trim((string) $p->get('premium_checkout_url', ''));
         $this->enabled = ((int) $p->get('premium_enabled', 0) === 1) && ($checkout !== '' || $this->orderReady);

@@ -3,6 +3,16 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.135.6
+
+- **AGB-Häkchen im Bestellprozess** (Entscheid des Inhabers 29.11.2026; AGB geprüft): Unter dem bestehenden Häkchen «Ich bestelle kostenpflichtig …» steht neu «Ich habe die AGB gelesen und akzeptiere sie.» (nicht vorangekreuzt, in DE/CH/FR/IT/EN). «AGB» verlinkt auf die AGB-Seite der aktiven Sprache (de/ch `/agb`, fr `/conditions-generales`, it `/condizioni-generali`, en `/terms`; Adresse aus `Lang::abs()`), Link in neuem Tab (`rel="noopener"`), damit die Eingaben erhalten bleiben. Gilt für die Bestellung auf `/preise` (inkl. Konto anlegen/anmelden, Verein) und für die Erweiterung um Konten («Mein Abo»).
+- **Serverseitig erzwungen:** `order` und `seats_order` lehnen Bestellungen ohne `terms: true` mit `terms_required` ab. Nachweis: Journal-Eintrag `order_created` bzw. `seats_order` enthält `terms: 1` und `termsLang`; der Zeitpunkt ist `created_at` des Eintrags. Kein neues Datenfeld, keine Personendaten.
+- BACKWARD COMPATIBILITY: kein SQL-Update; bestehende Bestellungen, Lizenzen und Rechnungen unverändert (kein Eintrag `terms` bei Altbestellungen). Eine bereits geöffnete Bestellseite mit altem Skript kann nach dem Update nicht mehr bestellen (generische Fehlermeldung) – Seite neu laden genügt.
+- BROWSER-KOMPATIBILITAET: echte Checkbox mit `<label>` (Firefox, Safari, Chromium), kein Overlay, keine `transform`-Effekte; Link innerhalb des Labels schaltet das Häkchen nicht um.
+- Barrierefreiheit (Prüfung mit ui-ux-pro-max, 29.11.2026): Bei fehlendem AGB-Häkchen setzt das Skript `aria-invalid="true"` und `aria-describedby` (Fehlermeldung) auf das Häkchen; beides wird beim Anhaken bzw. neuen Absenden entfernt. Gilt auch für das Häkchen bei der Erweiterung um Konten. Kein Einfluss auf das Aussehen.
+- Dunkelmodus: nur Unterstreichung/Gewicht des Links, Farbe erbt vom Template – kein neues DARK-Gegenstück nötig.
+- Dateien: `site/tmpl/premium/default.php`, `site/src/View/Premium/HtmlView.php`, `site/src/Service/PremiumOrderTexts.php`, `media/js/premium.js`, `media/css/premium.css`, `admin/src/Core/LicenseApi.php`, `admin/src/Core/LicenseService.php`, `site/src/View/AppView.php`, Manifeste. Plugin unverändert (2.15.18).
+
 ## 2.135.5
 
 - **Seitentitel einheitlich ohne Zusatz «– terminsuche.ch»** (Entscheid des Inhabers 28.11.2026): Preisseite und Preisseite für Vereine in allen 5 Sprachen (`PremiumBillingTexts.php`), Fehlerseite 404 (Plugin 2.15.18), Titel der deutschen Startseite in der Sprachtabelle «Terminsuche & Umfragen» (`Lang.php`). Ausnahme bleibt die SEO-Seite «Doodle-Alternative» (Menüeintrag, nicht im Paket).
