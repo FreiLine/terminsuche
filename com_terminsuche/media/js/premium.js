@@ -47,6 +47,13 @@
     var c = (res.data && res.data.error) || '';
     if (res.status === 429) return T('e-rate-limited');
     if (c === 'orders_disabled') return T('e-orders-disabled');
+    /* 2.137.0: Konto-Pflicht (Server) */
+    if (c === 'account_required') return T('e-acc-required');
+    if (c === 'account_not_comfort') return T('e-acc-not-comfort');
+    if (c === 'account_email_mismatch') return T('e-acc-mismatch');
+    if (c === 'comfort_unavailable') return T('e-acc-unavailable');
+    if (c === 'mfa_required') return T('e-acc-mfa');
+    if (c === 'forbidden') return AT('e-login') || T('e-generic');
     if (c === 'unknown_key') return T('e-unknown-key');
     if (c === 'month_unavailable') return T('e-month-unavailable');
     if (c === 'bad_email') return T('e-bad-email');
@@ -126,6 +133,10 @@
      (saveToAccount); der Server erfährt nichts von der Zuordnung. BACKWARD COMPATIBILITY: «ohne Konto» entspricht genau dem bisherigen Ablauf. */
   var ACC_SESS = 'tsu_acc_sess', ACC_MAX = 8 * 3600 * 1000, ACC_RET = 'tsu_order_ret', ACC_CHOICE = 'tsuOrdAcc';
   var accBox = $('pmAcc'), accBanner = $('pmAccBanner'), accMode = false;
+  /* Seit 2.137.0 – KONTO-PFLICHT (Entscheid des Inhabers 29.11.2026): Mit data-acc-req="1" gibt es kein «ohne Konto» mehr. Es wird immer ein Komfort-Konto angelegt
+     (E-Mail = Adresse der Bestellangaben, Passwort-Reset per Link) bzw. ein bestehendes Komfort-Konto verwendet; die Bestellung trägt den Kontonachweis («acc»), den der
+     Server prüft. BACKWARD COMPATIBILITY: ohne das Attribut (Option «Konto bei Bestellung» = Nein) läuft alles wie in 2.136.1. */
+  var accReq = root.getAttribute('data-acc-req') === '1';
   function accSess() {
     try {
       var x = JSON.parse(window.sessionStorage.getItem(ACC_SESS) || 'null');
@@ -133,6 +144,7 @@
       return x;
     } catch (e) { return null; }
   }
+  var aboAccBox = $('pmAboAcc'); if (aboAccBox) aboAccBox.hidden = !!accSess(); /* 2.137.0: Hinweis für Bestandskunden nur ohne angemeldetes Konto */
   function accChoice(v) { try { if (v) window.sessionStorage.setItem(ACC_CHOICE, v); else { window.sessionStorage.removeItem(ACC_CHOICE); window.sessionStorage.removeItem(ACC_RET); } } catch (e) { /* ohne Speicher */ } }
   /* Seit 2.82.0: Konto direkt hier anlegen bzw. anmelden (statt Weiterleitung):
      – «Konto anlegen»: Unter den Bestellangaben erscheinen Kontoart (mit/ohne E-Mail), der Schieberegler «Super-sicher ↔ Ultra-sicher» (nur wenn der Server Komfort-Konten
@@ -153,9 +165,13 @@
     form.hidden = st !== 'form';
   }
   function enterAcc(x) {
-    accMode = true; accNewMode = false;
     var isMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.u), em = form.elements.email;
-    if (isMail && em && !em.value) em.value = x.u; /* Konto mit E-Mail: Adresse übernehmen (änderbar) */
+    if (accReq && !isMail) { /* 2.137.0: Konto ohne E-Mail kann nicht per Link zurückgesetzt werden → nicht für Bestellungen */
+      accChoice(''); accMode = false; accNewMode = false; setStage('choose'); show($('pmAccErr'), T('e-acc-not-comfort')); return;
+    }
+    accMode = true; accNewMode = false; show($('pmAccErr'), '');
+    if (accReq && em) { em.value = x.u; em.readOnly = true; } /* 2.137.0: Konto-Adresse = Adresse der Bestellung (Reset-Link geht dorthin); echtes Feld, nur schreibgeschützt */
+    else if (isMail && em && !em.value) em.value = x.u; /* Konto mit E-Mail: Adresse übernehmen (änderbar) */
     var bt = $('pmAccBannerText'); if (bt && accBanner) bt.textContent = (accBanner.getAttribute('data-tpl') || '').replace('{u}', x.u);
     var mh = $('pmAccMail'); if (mh) mh.hidden = isMail; /* Konto ohne E-Mail: Hinweis, dass die Adresse für die Zahlung nötig ist */
     setStage('form');
@@ -172,7 +188,7 @@
 
   /* ---- Schieberegler «Super-sicher (Komfort, Wert 1) ↔ Ultra-sicher (Wert 0)», Aussehen/Animation wie auf der Konto-Seite ---- */
   var cbox = $('pmComfort'), cs = $('pmComfortSlider');
-  function comfortOn() { return !!(cbox && !cbox.hidden && cs && cs.value === '1'); }
+  function comfortOn() { return accReq || !!(cbox && !cbox.hidden && cs && cs.value === '1'); }
   function applyComfort(on) {
     if (!cbox) return;
     var mode = on ? 'comfort' : 'max', g = function (k) { return cbox.getAttribute('data-' + k + '-' + mode) || ''; };
@@ -198,11 +214,11 @@
     }
     applyComfort(true);
   }
-  function accType() { var r = form.querySelector('input[name=accType]:checked'); return r && r.value === 'zk' ? 'zk' : 'mail'; }
+  function accType() { if (accReq) return 'mail'; /* 2.137.0: Pflicht = Konto mit E-Mail */ var r = form.querySelector('input[name=accType]:checked'); return r && r.value === 'zk' ? 'zk' : 'mail'; }
   function accLinked() { return !!(accFeat && accFeat.mail && accFeat.comfort); } /* Slider und Kontoart sind nur gekoppelt, wenn der Server beides anbietet */
   function updateType() {
     var t = accType(), uw = $('pmUserWrap'); if (uw) uw.hidden = t !== 'zk';
-    if (cbox) cbox.hidden = !accLinked();
+    if (cbox) cbox.hidden = !accLinked() || accReq; /* 2.137.0: im Pflicht-Modus kein Schieberegler (immer «Super-sicher») */
   }
   function loadFeat() { /* Kontoarten, die der Server anbietet (GET acc_features: {mail, comfort}); bei Fehler: mit E-Mail anbieten, der Server entscheidet */
     if (accFeat) { updateType(); return; }
@@ -224,12 +240,13 @@
     if ((pre === 'new' || pre === 'login') && sess0) enterAcc(sess0);
     else { if (pre) accChoice(''); setStage('choose'); }
     $('pmAccNext').addEventListener('click', function () {
-      var r = accBox.querySelector('input[name=accMode]:checked'), v = r ? r.value : 'guest';
-      if (v === 'guest') { accChoice(''); accMode = false; accNewMode = false; setStage('form'); return; }
+      var r = accBox.querySelector('input[name=accMode]:checked'), v = r ? r.value : (accReq ? 'new' : 'guest');
+      if (v === 'guest' && !accReq) { accChoice(''); accMode = false; accNewMode = false; setStage('form'); return; }
+      show($('pmAccErr'), '');
       var x = accSess(); /* schon angemeldet: direkt mit diesem Konto bestellen */
       if (x) { accChoice(v); enterAcc(x); return; }
       if (!window.crypto || !window.crypto.subtle || !apiForm) { /* kein Web-Crypto: Konto-Seite verwenden */
-        if (!toLogin()) { accMode = false; setStage('form'); }
+        if (!toLogin()) { accMode = false; if (accReq) { show($('pmAccErr'), T('e-acc-required')); return; } setStage('form'); }
         return;
       }
       if (v === 'new') {
@@ -240,7 +257,7 @@
       }
       setStage('login'); try { $('pmLoginUser').focus(); } catch (e) { /* ignorieren */ }
     });
-    $('pmAccChange').addEventListener('click', function () { accChoice(''); accMode = false; accNewMode = false; setStage('choose'); });
+    $('pmAccChange').addEventListener('click', function () { accChoice(''); accMode = false; accNewMode = false; if (form.elements.email) form.elements.email.readOnly = false; setStage('choose'); });
     $('pmLoginBack').addEventListener('click', function () { show($('pmLoginErr'), ''); setStage('choose'); });
   }
 
@@ -335,6 +352,7 @@
     var type = accType(), err = $('pmErr'), btn = $('pmSubmit'), lbl = btn.textContent, pw = $('pmAccPw').value;
     var user = type === 'mail' ? (form.elements.email.value || '').trim().toLowerCase() : ($('pmAccUser').value || '').trim().toLowerCase();
     show(err, '');
+    if (accReq && accFeat && !accFeat.comfort) { show(err, T('e-acc-unavailable')); return; } /* 2.137.0: Server bietet keine Komfort-Konten an → keine Bestellung möglich */
     if (type === 'mail' && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(user)) { show(err, AT('e-mail')); return; }
     if (type === 'zk' && !/^[a-z0-9._-]{3,40}$/.test(user)) { show(err, AT('e-user')); try { $('pmAccUser').focus(); } catch (e) { /* ignorieren */ } return; }
     if (Array.from(pw).length < 10) { show(err, AT('e-pwshort')); try { $('pmAccPw').focus(); } catch (e) { /* ignorieren */ } return; }
@@ -429,6 +447,14 @@
     b.seats = (planSel.value === 'team' || planSel.value === 'org') ? parseInt(b.seats, 10) || 0 : 1;
     b.lang = siteLang;
     b.club = isClub(); // 2.50.0
+    if (accReq) { /* 2.137.0: Kontonachweis (Anmelde-Nachweis der Sitzung, nie das Passwort); der Server prüft Konto, Kontoart und Adresse erneut */
+      var xs = accSess();
+      if (!(accMode || accNewMode) || (accMode && !xs)) { show($('pmErr'), T('e-acc-required')); return; }
+      if (accMode && xs) {
+        if ((b.email || '').toLowerCase() !== String(xs.u).toLowerCase()) { show($('pmErr'), T('e-acc-mismatch')); return; }
+        b.acc = { user: xs.u, auth: xs.a }; if (typeof xs.m === 'string' && xs.m) b.acc.mfaTok = xs.m;
+      }
+    }
     show($('pmErr'), ''); flagTerms(form.elements.terms, 'pmErr', false);
     // Vorprüfung im Browser (spart Anfragen; der Server prüft alles erneut)
     var miss = ['name', 'street', 'city', 'zip', 'email'].some(function (k) { return !b[k]; });

@@ -1131,6 +1131,32 @@ final class FormApi
         return [200, ['ok' => true]];
     }
 
+    /**
+     * Seit 2.137.0 – KONTO-PFLICHT BEI DER BESTELLUNG (Entscheid des Inhabers 29.11.2026): Eine Premium-Bestellung verlangt einen Nachweis
+     * für ein Komfort-Konto, damit Kundinnen und Kunden ihr Passwort selbst per Reset-Link zurücksetzen können (weniger Supportanfragen).
+     * $in = ['user' => E-Mail des Kontos, 'auth' => Anmelde-Nachweis (wie acc_login), 'mfaTok' => optional]. Passwort und Schlüssel bleiben im Browser;
+     * der Server prüft nur den bestehenden Anmelde-Nachweis (gleiche Sperre/Verzögerung/2FA wie acc_login) und die Kontoart.
+     * Die Konto-Adresse muss der Rechnungsadresse der Bestellung entsprechen: Der Reset-Link geht an diese Adresse (Schutz vor Tippfehlern/fremden Adressen).
+     * Rückgabe: null = in Ordnung, sonst ApiException (account_required, account_email_mismatch, forbidden, locked, mfa_required, account_not_comfort, comfort_unavailable).
+     * BACKWARD COMPATIBILITY: nur lesend (ausser den bekannten Fehlversuch-Zählern); keine neuen Felder, bestehende Konten unverändert.
+     */
+    public function requireComfortAccount(array $in, string $orderEmail): void
+    {
+        $user = strtolower(trim(Support::str($in, 'user')));
+        $auth = Support::str($in, 'auth');
+        if ($user === '' || $auth === '') throw new ApiException('account_required', 403);
+        if (!self::validEmail($user)) throw new ApiException('account_not_comfort', 403); // Konten ohne E-Mail können nie zurückgesetzt werden
+        if (!hash_equals(strtolower(trim($orderEmail)), $user)) throw new ApiException('account_email_mismatch', 403);
+        if (!$this->comfortEnabled()) throw new ApiException('comfort_unavailable', 503);
+        $this->body = $in + ['user' => $user]; // für die 2FA-Prüfung (mfaTok) und die Adressauflösung
+        $authB64 = self::b64field(['auth' => $auth], 'auth', 40, 50);
+        $this->accountOp($user, function (array &$acc) use ($authB64) {
+            if ($e = $this->verifyAuth($acc, 'pwHash', $authB64)) return $e;
+            if (($acc['type'] ?? 'zk') !== 'comfort' || !\is_string($acc['escrow'] ?? null)) return 'account_not_comfort';
+            return ['ok' => true];
+        });
+    }
+
     private function accKeyMail(): array
     {
         $b = $this->post('mail', self::RATE_MAIL);

@@ -166,6 +166,9 @@ class ApiController extends BaseController
             [$mailer, $base] = self::mailer((string) $params->get('mail_source', 'auto'));
             // Seit 2.60.0: Rückkehradresse nach der Zahlung bei Payrexx = Preise-Seite der Sprache der Bestellung (je Sprache eigene Domain)
             $opts = LicenseConfig::options($params, $base);
+            // Seit 2.137.0: Optionen für die Konto-Prüfung bei der Bestellung (gleiche Quellen wie in form())
+            $opts += ['allowMail' => (bool) $params->get('allow_mail', 1), 'allowComfort' => (bool) $params->get('allow_comfort', 1),
+                      'escrowSecret' => (string) Factory::getApplication()->get('secret', ''), 'legacyAccDir' => Legacy::accDir($params)];
             $opts['returnUrls'] = [];
             foreach (Lang::LANGS as $lg) $opts['returnUrls'][$lg] = Lang::abs($base, 'preise', $lg);
             $api = new LicenseApi(

@@ -57,6 +57,8 @@ class HtmlView extends BaseHtmlView
     public string $apiFormUrl = '';
     /** Seit 2.135.6: Adresse der AGB-Seite in der aktuellen Sprache (Häkchen im Bestellformular); de/ch = deutsche Seite, fr/it/en = Übersetzung, sonst deutsche Seite (siehe Lang::SLUGS 'agb') */
     public string $termsUrl = '';
+    /** Seit 2.137.0: Konto-Pflicht bei der Bestellung (Option acc_required, Standard Ja; nur wenn bestellbar) */
+    public bool $accReq = false;
 
     /** Preise (Text, damit «ab 290» möglich ist) */
     public array $prices = [];
@@ -93,6 +95,7 @@ class HtmlView extends BaseHtmlView
         $opts = LicenseConfig::options($p, '');
         $this->orderReady = LicenseConfig::orderReady($opts);
         $this->online = $this->orderReady && ($opts['provider'] ?? 'invoice') === 'payrexx'; // seit 2.60.0
+        $this->accReq = $this->orderReady && ($opts['accRequired'] ?? true) !== false; // seit 2.137.0
         $this->ot = PremiumOrderTexts::T[$this->current] ?? PremiumOrderTexts::T['de'];
         $this->apiUrl = rtrim(Uri::root(), '/') . '/index.php?option=com_terminsuche&task=api.license&format=raw';
         $this->apiFormUrl = rtrim(Uri::root(), '/') . '/index.php?option=com_terminsuche&task=api.form&format=raw';
@@ -132,6 +135,8 @@ class HtmlView extends BaseHtmlView
             'termin'   => $links['termin'],
             'pricing'  => $links['premium'],
             'pricingClub' => $links['premiumClub'],
+            // Seit 2.137.0: Adresse der Konto-Seite (Hinweis in «Mein Abo»; bisher fehlte der Eintrag, die Weiterleitung für Konten mit 2FA hatte deshalb kein Ziel)
+            'account'  => (string) ($links['account'] ?? ''),
         ];
 
         $params = $app->getParams();

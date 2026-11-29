@@ -71,7 +71,7 @@ $ic = fn(string $n): string => \FreiLine\Component\Terminsuche\Site\Service\Prem
 $btx = fn(string $k, array $r = []): string => $h(str_replace(array_map(fn($x) => '{' . $x . '}', array_keys($r)), array_values($r), (string) ($bt[$k] ?? '')));
 $contact = (string) ($this->urls['contact'] ?? '');
 ?>
-<div class="tsu-premium" id="tsuPremium" data-bill="year" data-club="0" data-clubpage="<?php echo $this->clubPage ? '1' : '0'; ?>" data-lang="<?php echo $h($cur); ?>"<?php if ($this->orderReady) : ?> data-api="<?php echo $h($this->apiUrl); ?>" data-site="<?php echo $h($cur); ?>" data-api-form="<?php echo $h($this->apiFormUrl); ?>" data-account="<?php echo $h((string) ($this->urls['account'] ?? '')); ?>"<?php if ($this->online) : ?> data-online="1"<?php endif; ?><?php endif; ?>>
+<div class="tsu-premium" id="tsuPremium" data-bill="year" data-club="0" data-clubpage="<?php echo $this->clubPage ? '1' : '0'; ?>" data-lang="<?php echo $h($cur); ?>"<?php if ($this->orderReady) : ?> data-api="<?php echo $h($this->apiUrl); ?>" data-site="<?php echo $h($cur); ?>" data-api-form="<?php echo $h($this->apiFormUrl); ?>" data-account="<?php echo $h((string) ($this->urls['account'] ?? '')); ?>"<?php if ($this->online) : ?> data-online="1"<?php endif; ?><?php if ($this->accReq) : ?> data-acc-req="1"<?php endif; ?><?php endif; ?>>
 
   <header class="pm-hero">
     <div class="pm-top">
@@ -182,10 +182,17 @@ $contact = (string) ($this->urls['contact'] ?? '');
     <!-- Seit 2.81.0: Kontowahl vor der Bestellung. Anmelden/Registrieren läuft über die Konto-Seite (inkl. 2FA, mit oder ohne E-Mail) und führt automatisch hierher zurück. -->
     <div class="pm-acc" id="pmAcc" data-e-user="<?php echo $o('accErrUser'); ?>" data-e-mail="<?php echo $o('accErrMail'); ?>" data-e-pwshort="<?php echo $o('accErrPwShort'); ?>" data-e-pwmatch="<?php echo $o('accErrPwMatch'); ?>" data-e-taken="<?php echo $o('accErrTaken'); ?>" data-e-login="<?php echo $o('accErrLogin'); ?>" data-e-rate="<?php echo $o('accErrRate'); ?>" data-e-net="<?php echo $o('accErrNet'); ?>" data-creating="<?php echo $o('accCreating'); ?>">
       <fieldset class="pm-accset"><legend><?php echo $o('accChoiceT'); ?></legend>
+<?php if ($this->accReq) : /* Seit 2.137.0: Konto-Pflicht – kein «ohne Konto», Standard = Konto anlegen (BACKWARD COMPATIBILITY: Option acc_required = Nein zeigt wieder die bisherige Auswahl) */ ?>
+        <p class="pm-note pm-accreq"><?php echo $o('accReqLead'); ?></p>
+        <label class="pm-accopt"><input type="radio" name="accMode" value="new" checked><span><strong><?php echo $o('accNew'); ?></strong><small><?php echo $o('accNewReqD'); ?></small></span></label>
+        <label class="pm-accopt"><input type="radio" name="accMode" value="login"><span><strong><?php echo $o('accLogin'); ?></strong><small><?php echo $o('accLoginReqD'); ?></small></span></label>
+<?php else : ?>
         <label class="pm-accopt"><input type="radio" name="accMode" value="guest" checked><span><strong><?php echo $o('accGuest'); ?></strong><small><?php echo $o('accGuestD'); ?></small></span></label>
         <label class="pm-accopt"><input type="radio" name="accMode" value="new"><span><strong><?php echo $o('accNew'); ?></strong><small><?php echo $o('accNewD'); ?></small></span></label>
         <label class="pm-accopt"><input type="radio" name="accMode" value="login"><span><strong><?php echo $o('accLogin'); ?></strong><small><?php echo $o('accLoginD'); ?></small></span></label>
+<?php endif; ?>
       </fieldset>
+      <p class="pm-err" id="pmAccErr" role="alert" hidden></p>
       <button type="button" class="pm-btn pm-btn--main" id="pmAccNext"><?php echo $o('accNext'); ?></button>
     </div>
     <!-- Seit 2.82.0: bestehendes Konto – Anmeldung direkt hier (Zwei-Faktor-Konten werden zur Konto-Seite weitergeleitet) -->
@@ -246,7 +253,10 @@ $contact = (string) ($this->urls['contact'] ?? '');
       <!-- Seit 2.82.0: Konto anlegen direkt bei der Bestellung (Konto wird vor der Zahlung erstellt) -->
       <fieldset class="pm-accnew" id="pmAccNew" hidden>
         <legend><?php echo $o('accNewH'); ?></legend>
-        <div class="pm-acctype" id="pmAccType">
+<?php if ($this->accReq) : ?>
+        <p class="pm-note pm-accreq-note" id="pmAccReqNote"><?php echo $o('accReqNote'); ?></p>
+<?php endif; ?>
+        <div class="pm-acctype" id="pmAccType"<?php if ($this->accReq) : ?> hidden<?php endif; ?>>
           <label class="pm-accopt"><input type="radio" name="accType" value="mail" checked><span><strong><?php echo $o('accTypeMail'); ?></strong><small><?php echo $o('accTypeMailD'); ?></small></span></label>
           <label class="pm-accopt"><input type="radio" name="accType" value="zk"><span><strong><?php echo $o('accTypeZk'); ?></strong><small><?php echo $o('accTypeZkD'); ?></small></span></label>
         </div>
@@ -321,6 +331,13 @@ $contact = (string) ($this->urls['contact'] ?? '');
   <section class="pm-my" id="mein-abo" aria-labelledby="pmMyT">
     <h2 id="pmMyT"><?php echo $o('myTitle'); ?></h2>
     <p class="pm-lead"><?php echo $o('myLead'); ?></p>
+<?php if ($this->accReq) : /* Seit 2.137.0: Hinweis für Bestandskunden – ohne Konto kein Passwort-Reset; erscheint nur, wenn in diesem Tab kein Konto angemeldet ist (premium.js) */ ?>
+    <div class="pm-acchint" id="pmAboAcc" hidden>
+      <strong><?php echo $o('aboAccH'); ?></strong>
+      <p><?php echo $o('aboAccText'); ?></p>
+      <a class="pm-btn" id="pmAboAccBtn" href="<?php echo $h((string) ($this->urls['account'] ?? '')); ?>"><?php echo $o('aboAccBtn'); ?></a>
+    </div>
+<?php endif; ?>
     <form id="pmMyForm" novalidate>
       <label class="pm-f"><span><?php echo $o('keyField'); ?></span><input name="key" id="pmMyKey" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label>
       <?php /* Seit 2.128.0: Verwaltungscode – optional zum Anzeigen, Pflicht zum Kündigen und Erweitern (prüft der Server) */ ?>
@@ -450,7 +467,7 @@ $contact = (string) ($this->urls['contact'] ?? '');
     </div>
   </section>
   <div id="pmErrs" hidden
-<?php foreach (['e_generic','e_bad_email','e_bad_zip','e_accept_required','e_terms_required','e_rate_limited','e_orders_disabled','e_unknown_key','e_bad_field','e_month_unavailable','e_bad_seats','e_seats_unavailable','e_bad_clubname','e_bad_clubproof','e_club_unavailable','e_admin_required','e_admin_invalid','e_admin_is_key','e_admin_missing','e_mail_unavailable','e_update_required','e_no_email','priceClub','priceYear','priceMonth','priceMonthNote','priceFlat'] as $k) echo ' data-' . str_replace('_', '-', $k) . '="' . $o($k) . '"'; ?>></div>
+<?php foreach (['e_generic','e_bad_email','e_bad_zip','e_accept_required','e_terms_required','e_rate_limited','e_orders_disabled','e_unknown_key','e_bad_field','e_month_unavailable','e_bad_seats','e_seats_unavailable','e_bad_clubname','e_bad_clubproof','e_club_unavailable','e_admin_required','e_admin_invalid','e_admin_is_key','e_admin_missing','e_mail_unavailable','e_update_required','e_no_email','e_acc_required','e_acc_not_comfort','e_acc_mismatch','e_acc_unavailable','e_acc_mfa','priceClub','priceYear','priceMonth','priceMonthNote','priceFlat'] as $k) echo ' data-' . str_replace('_', '-', $k) . '="' . $o($k) . '"'; ?>></div>
 <?php endif; ?>
 
   <section class="pm-why">

@@ -57,6 +57,8 @@ final class LicenseConfig
             'withdrawMail' => trim((string) $p->get('withdraw_mail', '')),
             // Seit 2.136.1: Aufbewahrung des Widerrufs-Registers in Jahren (Standard 10; die Datenschutzerklärung nennt 10 Jahre)
             'withdrawKeepYears' => max(1, min(30, (int) $p->get('withdraw_keep_years', 10))),
+            // Seit 2.137.0: Konto-Pflicht bei der Premium-Bestellung (Komfort-Konto mit Reset-Link per E-Mail). Standard Ja; Nein = Notausschalter (Verhalten wie bis 2.136.1).
+            'accRequired' => (int) $p->get('acc_required', 1) === 1,
             'provider' => $provider ?? ($online ? 'payrexx' : 'invoice'),
             'payrexx'  => $px,
         ];

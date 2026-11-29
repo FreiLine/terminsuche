@@ -42,6 +42,16 @@ final class LicenseApi
 
     public function service(): LicenseService { return $this->svc; }
 
+    /** Seit 2.137.0: Konto-Prüfung für Bestellungen (nur lesend; gleiche Datenbank, Optionen kommen aus ApiController::license()). */
+    private function formApi(): FormApi
+    {
+        return new FormApi($this->db, $this->req, [
+            'allowMail' => $this->options['allowMail'] ?? true, 'allowComfort' => $this->options['allowComfort'] ?? true,
+            'escrowSecret' => (string) ($this->options['escrowSecret'] ?? ''), 'legacyAccDir' => (string) ($this->options['legacyAccDir'] ?? ''),
+            'mailer' => $this->mailer, 'baseUrl' => (string) ($this->options['baseUrl'] ?? ''), 'licenses' => $this->svc,
+        ]);
+    }
+
     /** @return array{0:int,1:?array} */
     public function handle(): array
     {
@@ -155,7 +165,16 @@ final class LicenseApi
         $this->s->requireMethod('POST'); $this->s->validateOrigin();
         $this->s->rateLimit('lic_order', self::RATE_ORDER);
         $this->s->rateLimit('lic_order_day', self::RATE_ORDER_DAY, 86400); // seit 2.46.2
-        $in = $this->validateOrder($this->s->jsonBody(self::MAX_BODY));
+        $raw = $this->s->jsonBody(self::MAX_BODY);
+        $in = $this->validateOrder($raw);
+        // Seit 2.137.0 (Entscheid des Inhabers 29.11.2026): Bestellung nur mit Komfort-Konto (Reset-Link per E-Mail), serverseitig erzwungen.
+        // BACKWARD COMPATIBILITY: Option «Konto bei Bestellung» (acc_required, Standard Ja) = Notausschalter; «Nein» = Verhalten wie 2.136.1. Bestehende Lizenzen,
+        // Bestellungen und die Verwaltungsaktionen (Erweiterung, Verlängerung, Widerruf) sind nicht betroffen. Eine bereits geöffnete Bestellseite mit altem Skript
+        // sendet keinen Kontonachweis und erhält «account_required» – Seite neu laden genügt.
+        if (($this->options['accRequired'] ?? true) !== false) {
+            $acc = \is_array($raw['acc'] ?? null) ? $raw['acc'] : [];
+            $this->formApi()->requireComfortAccount($acc, (string) $in['billing']['email']);
+        }
         $res = $this->svc->createOrder($in);
         $o = $res['order'];
         $prov = Payments::provider((string) ($this->options['provider'] ?? 'invoice'), $this->options);
