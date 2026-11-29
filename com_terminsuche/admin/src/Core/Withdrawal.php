@@ -256,6 +256,66 @@ final class Withdrawal
         return $out;
     }
 
+    // ---------------------------------------------------------------- Aufbewahrung und Löschung (seit 2.136.1)
+    /** Aufbewahrungsfrist des Registers in Jahren (Option «withdraw_keep_years», Standard 10 = Aufbewahrungspflicht für Geschäftsunterlagen, Art. 958f OR) */
+    public function keepYears(): int { $y = (int) ($this->o['withdrawKeepYears'] ?? 10); return $y >= 1 && $y <= 30 ? $y : 10; }
+
+    /** Stichtag: Abgeschlossene Einträge, deren Entscheid (sonst Eingang) vor diesem Zeitpunkt liegt, sind abgelaufen */
+    public function cutoff(?int $now = null): int { return ($now ?? time()) - $this->keepYears() * 365 * 86400; }
+
+    /** Abgelaufen = Entscheid (sonst Eingang) vor dem Stichtag. Ohne CASE, damit der Vergleich mit Spaltenaffinität auf MySQL und SQLite gleich rechnet (zwei Parameter: Stichtag, Stichtag). */
+    private const EXPIRED_SQL = "status IN ('refunded', 'rejected') AND ((decided_at > 0 AND decided_at < ?) OR (decided_at = 0 AND created_at < ?))";
+
+    /** Anzahl abgelaufener, abgeschlossener Einträge (für die Anzeige im Backend) */
+    public function expiredCount(?int $now = null): int
+    {
+        try { return (int) ($this->db->one('SELECT COUNT(*) AS n FROM ' . $this->db->t('withdrawals') . ' WHERE ' . self::EXPIRED_SQL, [$this->cutoff($now), $this->cutoff($now)])['n'] ?? 0); }
+        catch (\Throwable) { return 0; }
+    }
+
+    /**
+     * Abgelaufene Einträge endgültig löschen (Hashes, Beträge, Zahlungsreferenz). NUR abgeschlossene Fälle (zurückerstattet/abgelehnt); Fälle in Prüfung,
+     * laufend oder «manuell» bleiben immer erhalten. Je gelöschtem Eintrag ein Journal-Eintrag «wd_purged» (nur Bestellnummer, keine Personendaten).
+     * Ohne $force läuft die Löschung höchstens einmal je 20 Stunden (Aufruf aus dem Abrechnungslauf). Bestellungen, Rechnungen, Lizenzen und das Journal
+     * bleiben unberührt. @return int Anzahl gelöschter Einträge
+     */
+    public function purgeExpired(?int $now = null, int $limit = 200, bool $force = false, string $actor = 'system'): int
+    {
+        $now ??= time(); $t = $this->db->t('withdrawals'); $m = $this->db->t('meta');
+        try {
+            if (!$force) {
+                $last = $this->db->one("SELECT v FROM $m WHERE k = ?", ['wd_purge_at']);
+                if ($last && (int) $last['v'] > $now - 20 * 3600) return 0;
+            }
+            $rows = $this->db->all("SELECT seq, license_seq, order_seq, order_number FROM $t WHERE " . self::EXPIRED_SQL . ' ORDER BY seq ASC LIMIT ' . max(1, min(1000, $limit)), [$this->cutoff($now), $this->cutoff($now)]);
+            $n = 0;
+            foreach ($rows as $r) {
+                $d = $this->db->exec("DELETE FROM $t WHERE seq = ? AND status IN ('refunded', 'rejected')", [(int) $r['seq']]);
+                if ($d > 0) { $n++; $this->svc->log((int) $r['license_seq'], (int) $r['order_seq'], 'wd_purged', $actor, ['number' => $r['order_number'], 'years' => $this->keepYears()]); }
+            }
+            if ($this->db->exec("UPDATE $m SET v = ? WHERE k = ?", [(string) $now, 'wd_purge_at']) < 1) { try { $this->db->exec("INSERT INTO $m (k, v) VALUES (?, ?)", ['wd_purge_at', (string) $now]); } catch (\Throwable) { /* gleichzeitig angelegt */ } }
+            return $n;
+        } catch (\Throwable $e) {
+            error_log('terminsuche withdrawal purge: ' . $e->getMessage());
+            return 0;
+        }
+    }
+
+    /**
+     * Einen abgeschlossenen Eintrag von Hand löschen (Backend; z. B. auf Wunsch der betroffenen Person). Offene Fälle (Prüfung, läuft, manuell) lassen sich
+     * nicht löschen. Folge: Die Einmaligkeit des Widerrufs für diese E-Mail-Adresse bzw. dieses Zahlungsmittel wird nicht mehr erkannt.
+     * @return array{ok:bool,code:string} code: ok | unknown | open
+     */
+    public function delete(int $seq, string $actor): array
+    {
+        $t = $this->db->t('withdrawals'); $r = $this->db->one("SELECT seq, license_seq, order_seq, order_number, status FROM $t WHERE seq = ?", [$seq]);
+        if (!$r) return ['ok' => false, 'code' => 'unknown'];
+        if (!in_array($r['status'], ['refunded', 'rejected'], true)) return ['ok' => false, 'code' => 'open'];
+        if ($this->db->exec("DELETE FROM $t WHERE seq = ? AND status IN ('refunded', 'rejected')", [$seq]) < 1) return ['ok' => false, 'code' => 'open'];
+        $this->svc->log((int) $r['license_seq'], (int) $r['order_seq'], 'wd_deleted', $actor, ['number' => $r['order_number'], 'status' => $r['status']]);
+        return ['ok' => true, 'code' => 'ok'];
+    }
+
     private function licRow(int $seq): ?array
     {
         $r = $this->db->one('SELECT * FROM ' . $this->db->t('licenses') . ' WHERE seq = ?', [$seq]);

@@ -173,6 +173,29 @@ class OrdersController extends BaseController
         $this->setRedirect(Route::_('index.php?option=com_terminsuche&view=orders&filter=withdrawals', false));
     }
 
+    /** Seit 2.136.1: abgeschlossenen Widerrufs-Eintrag von Hand löschen (Bestätigung per Häkchen nötig; offene Fälle lassen sich nicht löschen) */
+    public function wdDelete(): void
+    {
+        $this->checkToken();
+        $back = Route::_('index.php?option=com_terminsuche&view=orders&filter=withdrawals&wd=all', false);
+        if ($this->input->post->getInt('confirm', 0) !== 1) { $this->app->enqueueMessage(Text::_('COM_TERMINSUCHE_WD_DELETE_CONFIRM_MISSING'), 'error'); $this->setRedirect($back); return; }
+        $r = $this->withdrawal()->delete($this->input->post->getInt('id', 0), $this->actor());
+        $this->app->enqueueMessage(Text::_($r['ok'] ? 'COM_TERMINSUCHE_WD_DELETED' : 'COM_TERMINSUCHE_WD_ERR_' . strtoupper((string) $r['code'])), $r['ok'] ? 'message' : 'error');
+        $this->setRedirect($back);
+    }
+
+    /** Seit 2.136.1: alle abgelaufenen, abgeschlossenen Widerrufs-Einträge sofort löschen (sonst läuft es automatisch im Abrechnungslauf) */
+    public function wdPurge(): void
+    {
+        $this->checkToken();
+        $back = Route::_('index.php?option=com_terminsuche&view=orders&filter=withdrawals&wd=all', false);
+        if ($this->input->post->getInt('confirm', 0) !== 1) { $this->app->enqueueMessage(Text::_('COM_TERMINSUCHE_WD_DELETE_CONFIRM_MISSING'), 'error'); $this->setRedirect($back); return; }
+        $wd = $this->withdrawal(); $n = 0;
+        for ($i = 0; $i < 10; $i++) { $c = $wd->purgeExpired(null, 200, true, $this->actor()); $n += $c; if ($c < 200) break; }
+        $this->app->enqueueMessage(Text::plural('COM_TERMINSUCHE_N_WD_PURGED', $n));
+        $this->setRedirect($back);
+    }
+
     /** Seit 2.136.0: Rückerstattung wurde von Hand bei Payrexx ausgelöst → Fall abschliessen */
     public function wdRefunded(): void
     {

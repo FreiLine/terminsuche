@@ -3,6 +3,16 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.136.1
+
+- **Löschroutine für das Widerrufs-Register** (Entscheid des Inhabers 29.11.2026; Aufbewahrung 10 Jahre gemäss Datenschutzerklärung 3.10): Abgeschlossene Einträge (Status «zurückerstattet», «abgelehnt») werden nach Ablauf der Frist **automatisch gelöscht** – im Abrechnungslauf (Cron, Backend «Rechnungslauf» und nebenbei bei API-Aufrufen), höchstens einmal je 20 Stunden und höchstens 200 Einträge je Lauf. Massgebend ist das Datum des Entscheids (sonst des Eingangs). **Offene Fälle (Prüfung, läuft, manuell zu erstatten) werden nie automatisch gelöscht.** Je gelöschtem Eintrag entsteht ein Journal-Eintrag «wd_purged» (nur Bestellnummer und Frist, keine E-Mail-Adresse, keine Hashes).
+- **Manuelle Löschung im Backend** (Bestellungen › «Widerrufe»): Feld «Aufbewahrung» mit Frist, Anzahl abgelaufener Einträge und Knopf «Abgelaufene jetzt löschen» (mit Häkchen); je abgeschlossenem Eintrag «Eintrag löschen» (z. B. auf Wunsch der betroffenen Person; mit Erklärung der Folgen und Häkchen). Offene Fälle lassen sich nicht löschen. Journal-Eintrag «wd_deleted» mit Bearbeiter. **Folge:** Ein früherer Widerruf dieser E-Mail-Adresse bzw. dieses Zahlungsmittels wird danach nicht mehr erkannt; die Lizenz bleibt beendet, Bestellung, Rechnung und Journal bleiben erhalten.
+- Neue Option «Widerruf: Aufbewahrung des Registers (Jahre)» (Standard 10, 1–30; ungültige Werte gelten als 10). Bei einer Änderung muss der Text der Datenschutzerklärung (3.10 und Aufbewahrungsdauer) angepasst werden.
+- Hinweis zur Umsetzung: Die Abgelaufen-Bedingung kommt ohne `CASE` aus (gleicher Vergleich auf MySQL und SQLite).
+- BACKWARD COMPATIBILITY: **kein SQL-Update**, keine neuen Felder; fehlt die Tabelle, passiert nichts (Fehler werden still protokolliert). Bestellungen, Rechnungen, Lizenzen, Journal und Export unverändert.
+- BROWSER-KOMPATIBILITAET: nur Backend (Joomla-Oberfläche), keine Auswirkung auf Konto- und Preisseiten.
+- Dateien: `admin/src/Core/Withdrawal.php`, `LicenseService.php` (Aufruf im Abrechnungslauf), `LicenseConfig.php`, `admin/src/Controller/OrdersController.php`, `admin/src/View/Orders/HtmlView.php`, `admin/tmpl/orders/withdrawals.php`, `admin/config.xml`, Sprachdateien DE/EN, Manifeste, `joomla.asset.json`, `AppView.php` (Versionsnummer). Plugin unverändert (2.15.18).
+
 ## 2.136.0
 
 - **14-tägiges Widerrufsrecht** (Entscheide des Inhabers 29.11.2026; vertragliches Recht gemäss AGB Ziff. 6.3): Neuer Knopf «14-tägiges Widerrufsrecht nutzen» in **Mein Konto** (vor «Konto löschen») und auf **/preise unter «Mein Abo»** (für Käufe ohne Konto, mit Verwaltungscode). Der Bereich erscheint nur, wenn der Server «berechtigt» meldet: nur der **Erstkauf** (Bestellung Typ «new», bezahlt), **14 Tage nach Zahlungseingang**, alle Pläne, **keine Vereinsbestellungen**, keine manuell ausgestellten oder gesperrten Lizenzen, je Bestellung nur ein Widerruf.

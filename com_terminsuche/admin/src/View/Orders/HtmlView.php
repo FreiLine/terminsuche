@@ -37,6 +37,9 @@ class HtmlView extends BaseHtmlView
     /** Seit 2.136.0: Widerrufe (offene zuerst) und Anzahl offener Fälle (Prüfung, läuft, manuell zu erstatten) */
     public int $wdCount = 0;
     public array $withdrawals = [];
+    /** Seit 2.136.1: Aufbewahrungsfrist in Jahren und Anzahl abgelaufener Einträge (Löschung) */
+    public int $wdKeepYears = 10;
+    public int $wdExpired = 0;
 
     public function display($tpl = null): void
     {
@@ -51,6 +54,7 @@ class HtmlView extends BaseHtmlView
         // 2.136.0: offene Widerrufe sind dringend (Frist, Rückerstattung) – die Liste startet dort, sofern keine Vereinsbestellung wartet
         $f = $in->getCmd('filter', $this->reviewCount > 0 ? 'review' : ($this->wdCount > 0 ? 'withdrawals' : 'open')); // 2.88.0: warten Vereinsbestellungen, startet die Liste dort
         $this->filter = \in_array($f, ['all', 'open', 'paid', 'cancelled', 'review', 'rejected', 'withdrawals'], true) ? $f : 'open';
+        if ($this->filter === 'withdrawals') { $this->wdKeepYears = $wd->keepYears(); $this->wdExpired = $wd->expiredCount(); }
         if ($this->filter === 'withdrawals') $this->withdrawals = $wd->list($in->getCmd('wd', 'open') === 'all' ? 'all' : 'open');
         if ($this->filter === 'review') {
             $svc = new LicenseService($db, $opts);

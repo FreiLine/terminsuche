@@ -1059,6 +1059,7 @@ final class LicenseService
             $this->db->exec("DELETE FROM $tt WHERE NOT EXISTS (SELECT 1 FROM $l WHERE $l.seq = $tt.license_seq AND $l.valid_until >= ?)", [$now - 180 * 86400]);
         } catch (\Throwable $e) { error_log('terminsuche team cleanup: ' . $e->getMessage()); }
         try { (new OrgStore($this->db, $this))->cleanup(); } catch (\Throwable $e) { error_log('terminsuche org cleanup: ' . $e->getMessage()); } // seit 2.46.0
+        try { (new Withdrawal($this->db, $this, $this->o, $this->mailer))->purgeExpired($now); } catch (\Throwable $e) { error_log('terminsuche withdrawal purge: ' . $e->getMessage()); } // seit 2.136.1: abgelaufene Widerrufs-Einträge löschen (höchstens einmal je 20 Stunden)
         return ['created' => $created, 'expired' => $expired, 'charged' => $charged];
     }
 

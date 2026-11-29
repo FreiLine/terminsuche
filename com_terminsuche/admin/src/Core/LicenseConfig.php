@@ -55,6 +55,8 @@ final class LicenseConfig
             // und Empfängeradresse der Widerruf-Meldung (Standard kontakt@terminsuche.ch)
             'withdrawAuto' => (int) $p->get('withdraw_auto', 1) === 1,
             'withdrawMail' => trim((string) $p->get('withdraw_mail', '')),
+            // Seit 2.136.1: Aufbewahrung des Widerrufs-Registers in Jahren (Standard 10; die Datenschutzerklärung nennt 10 Jahre)
+            'withdrawKeepYears' => max(1, min(30, (int) $p->get('withdraw_keep_years', 10))),
             'provider' => $provider ?? ($online ? 'payrexx' : 'invoice'),
             'payrexx'  => $px,
         ];

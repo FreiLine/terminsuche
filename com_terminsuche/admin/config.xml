@@ -133,6 +133,7 @@
             <option value="1">JYES</option>
         </field>
         <field name="withdraw_mail" type="text" default="" filter="string" label="COM_TERMINSUCHE_WD_MAIL_LABEL" description="COM_TERMINSUCHE_WD_MAIL_DESC" hint="kontakt@terminsuche.ch" />
+        <field name="withdraw_keep_years" type="number" default="10" min="1" max="30" filter="integer" label="COM_TERMINSUCHE_WD_KEEP_LABEL" description="COM_TERMINSUCHE_WD_KEEP_DESC" />
         <field name="bill_footer" type="textarea" rows="3" default="" filter="string" label="COM_TERMINSUCHE_BILL_FOOTER_LABEL" />
         <field name="bill_pay_days" type="number" default="30" min="5" max="90" label="COM_TERMINSUCHE_BILL_PAYDAYS_LABEL" />
         <!-- Seit 2.119.0: Kulanzfrist je Rhythmus (ersetzt bill_grace_days; der alte Wert bleibt gespeichert, wird aber nicht mehr gelesen) -->
