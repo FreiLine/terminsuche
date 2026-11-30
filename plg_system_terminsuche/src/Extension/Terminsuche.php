@@ -169,10 +169,11 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
         if ($hl === 'ch') $x .= "  <!-- terminsuechi.ch ist noindex: keine Einträge -->\n";
         else {
-            $mk = static function (string $loc, callable $abs) use ($hl, $mod, $e): string {
+            $mk = static function (string $loc, callable $abs, ?array $only = null) use ($hl, $mod, $e): string {
                 $alt = '';
                 foreach (Lang::LANGS as $l) {
                     if ($l === 'ch') continue;
+                    if ($only !== null && !\in_array($l, $only, true)) continue; // seit 2.141.0
                     $alt .= '    <xhtml:link rel="alternate" hreflang="' . Lang::HREFLANG[$l] . '" href="' . $e($abs($l)) . '"/>' . "\n";
                 }
                 $alt .= '    <xhtml:link rel="alternate" hreflang="de-CH" href="' . $e($abs('de')) . '"/>' . "\n";
@@ -180,7 +181,12 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
                 return '  <url><loc>' . $e($loc) . '</loc><lastmod>' . $mod . '</lastmod>' . "\n" . $alt . "  </url>\n";
             };
             foreach ($keys as $k) $x .= $mk(Lang::abs('', $k, $hl), static fn (string $l): string => Lang::abs('', $k, $l));
-            foreach (array_keys(Lang::LANDING) as $k) $x .= $mk(Lang::absLanding('', $k, $hl), static fn (string $l): string => Lang::absLanding('', $k, $l));
+            // seit 2.141.0: nur Sprachen, in denen die Landingpage existiert (Anlass-Seiten vorerst nur Deutsch)
+            foreach (array_keys(Lang::LANDING) as $k) {
+                $ll = Lang::landingLangs($k);
+                if (!\in_array($hl, $ll, true)) continue;
+                $x .= $mk(Lang::absLanding('', $k, $hl), static fn (string $l): string => Lang::absLanding('', $k, $l), $ll);
+            }
         }
         $x .= "</urlset>\n";
 
@@ -227,14 +233,16 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
         }
         // seit 2.57.0: Landingpages (Doodle-/Nuudel-Alternative) mit demselben hreflang-Verbund; ch bleibt wie überall ohne Alternativen (noindex)
         foreach (array_keys(Lang::LANDING) as $k) {
+            $ll  = Lang::landingLangs($k); // seit 2.141.0: nur vorhandene Sprachen
             $alt = '';
             foreach (Lang::LANGS as $l) {
-                if ($l === 'ch') continue;
+                if ($l === 'ch' || !\in_array($l, $ll, true)) continue;
                 $alt .= '    <xhtml:link rel="alternate" hreflang="' . Lang::HREFLANG[$l] . '" href="' . htmlspecialchars($root . Lang::landingPath($k, $l, $l !== 'de'), ENT_XML1) . '"/>' . "\n";
             }
             $alt .= '    <xhtml:link rel="alternate" hreflang="de-CH" href="' . htmlspecialchars($root . Lang::landingPath($k, 'de'), ENT_XML1) . '"/>' . "\n";
             $alt .= '    <xhtml:link rel="alternate" hreflang="x-default" href="' . htmlspecialchars($root . Lang::landingPath($k, 'de'), ENT_XML1) . '"/>' . "\n";
             foreach (Lang::LANGS as $l) {
+                if (!\in_array($l, $ll, true)) continue; // seit 2.141.0
                 $x .= '  <url><loc>' . htmlspecialchars($root . Lang::landingPath($k, $l, $l !== 'de'), ENT_XML1) . '</loc><lastmod>' . $mod . '</lastmod>' . "\n" . ($l === 'ch' ? '' : $alt) . "  </url>\n";
             }
         }
@@ -471,6 +479,13 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
             $doc->setLanguage(Lang::HTML[$lang]);
             if ($key !== null && isset(Lang::PAGES[$key]) && ($t = Lang::title($lang, $key)) !== null) $doc->setTitle($t);
         }
+        // seit 2.141.0 (SEO): Titel ausgewählter deutscher Seiten; nur Deutsch (ch behält seine Titel und ist ohnehin noindex)
+        if ($lang === 'de' && $key !== null && isset(Lang::SEO_TITLE_DE[$key])) $doc->setTitle(Lang::SEO_TITLE_DE[$key]);
+        // seit 2.141.0: Titel und Beschreibung der Anlass-Seiten (Landingpages mit Eintrag in Lang::LANDING_SEO)
+        if ($key === null && Lang::landing() !== null && ($ls = Lang::landingSeo((string) Lang::landing(), $lang)) !== null) {
+            $doc->setTitle($ls[0]);
+            $doc->setDescription($ls[1]);
+        }
 
         // seit 2.52.7: Beschreibung in der Sprache der Seite (fehlt sie im Page Builder oder ist sie nur deutsch)
         if ($key !== null && ($d = Lang::desc($lang, $key)) !== null) $doc->setDescription($d);
@@ -517,6 +532,39 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
             $body
         );
         return $out ?? $body;
+    }
+
+    /**
+     * seit 2.141.0: Zusätzliche Linkzeile unter der Fusszeile des Page Builders (Anlass-Seiten und Doodle-Alternative, Lang::FOOTER_LANDING).
+     * Eigener Absatz mit derselben Klasse «ts-fl» wie die Fusszeile: gleiche Schrift, Farben, Abstände und Dunkelmodus, kein neues CSS.
+     * Nur auf Seiten, deren Fusszeile noch genau einen Sprachabsatz trägt (nach footerLanguage), und nur einmal.
+     * Die Werkzeugseiten (eigene Fusszeile, Sprache ohne Neuladen umschaltbar) bleiben unverändert.
+     */
+    private function footerLanding(string $body): string
+    {
+        if (!class_exists(Lang::class) || strpos($body, 'ts-fl-use') !== false) return $body;
+        $lang = Lang::current();
+        $base = Uri::base(true);
+        $e    = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $cur  = Lang::landing();
+        $a    = [];
+        foreach (Lang::FOOTER_LANDING as $k => $labels) {
+            $label = $labels[$lang] ?? null;
+            if ($label === null || !isset(Lang::LANDING[$k])) continue;
+            if (isset(Lang::LANDING[$k][$lang])) {
+                $href = Lang::multi() ? Lang::absLanding('', $k, $lang) : $base . Lang::landingPath($k, $lang, $lang !== 'de');
+            } elseif ($lang === 'ch' && isset(Lang::LANDING[$k]['de'])) {
+                // Schweizerdeutsch ohne eigene Seite: deutsche Seite (absolut im Mehrdomain-Modus, damit multiLinks sie nicht umschreibt)
+                $href = Lang::multi() ? Lang::absLanding('', $k, 'de') : $base . Lang::landingPath($k, 'de');
+            } else {
+                continue;
+            }
+            $a[] = '<a href="' . $e($href) . '"' . ($cur === $k && isset(Lang::LANDING[$k][$lang]) ? ' aria-current="page"' : '') . '>' . $e($label) . '</a>';
+        }
+        if (!$a) return $body;
+        $line = '<p class="ts-fl ts-fl-use">' . implode(' · ', $a) . '</p>';
+        $out = preg_replace_callback('~<p class="ts-fl ts-fl-(?:de|ch|fr|it|en)[^"]*">.*?</p>~s', static fn (array $m): string => $m[0] . "\n" . $line, $body, 1, $n);
+        return ($n === 1 && \is_string($out)) ? $out : $body;
     }
 
     /**
@@ -958,6 +1006,7 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
             $f0 = (string) $app->getBody();
             if ($f0 !== '' && strpos($f0, 'ts-fl ts-fl-') !== false) {
                 $f1 = $this->footerLanguage($f0);
+                $f1 = $this->footerLanding($f1); // seit 2.141.0
                 if ($f1 !== $f0) $app->setBody($f1);
             }
         }
@@ -1056,7 +1105,10 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
             if (stripos($head, 'rel="canonical"') === false) $tags .= '<link href="' . $e($url) . '" rel="canonical">' . "\n";
             if (stripos($head, 'hreflang=') === false) {
                 $de = Lang::absLanding($root, $lk, 'de');
-                foreach (['fr', 'it', 'en'] as $l) $tags .= '<link href="' . $e(Lang::absLanding($root, $lk, $l, true)) . '" rel="alternate" hreflang="' . $l . '">' . "\n";
+                foreach (['fr', 'it', 'en'] as $l) {
+                    if (!isset(Lang::LANDING[$lk][$l])) continue; // seit 2.141.0: Sprache ohne eigene Seite
+                    $tags .= '<link href="' . $e(Lang::absLanding($root, $lk, $l, true)) . '" rel="alternate" hreflang="' . $l . '">' . "\n";
+                }
                 foreach (['de', 'de-CH', 'x-default'] as $hl) $tags .= '<link href="' . $e($de) . '" rel="alternate" hreflang="' . $hl . '">' . "\n";
             }
         }
@@ -1167,6 +1219,12 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
         $iv   = '?v=2138';
         $e    = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
+        // seit 2.141.0: ungültige twitter:site-Angabe entfernen (Handle mit Punkt, z. B. «@Terminsuche.ch» aus den Seiteneinstellungen).
+        // Gültige Handles (Buchstaben, Ziffern, Unterstrich) bleiben unverändert.
+        $head = preg_replace_callback('~[ \t]*<meta\b[^>]*\bname="twitter:site"[^>]*>\s*~i', static function (array $m): string {
+            return preg_match('~\bcontent="@?[A-Za-z0-9_]{1,15}"~', $m[0]) ? $m[0] : '';
+        }, $head) ?? $head;
+
         // Standard-Symbole von Joomla entfernen
         $head = preg_replace('~<link\b[^>]*(?:joomla-favicon|/favicon\.ico|rel="mask-icon")[^>]*>\s*~i', '', $head) ?? $head;
 
@@ -1180,6 +1238,8 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
             $desc  = '';
             if (preg_match('~<title>(.*?)</title>~is', $head, $m)) $title = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8'));
             if (preg_match('~<meta\s+name="description"\s+content="([^"]*)"~i', $head, $m)) $desc = trim(html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'));
+            // seit 2.141.0: og:title ohne Markenzusatz (og:site_name nennt die Marke bereits)
+            $title = trim((string) preg_replace('~\s*\|\s*terminsuche\.ch$~iu', '', $title));
             if ($title === '') $title = 'terminsuche.ch';
             if ($desc === '') $desc = $fallback;
             $tags .= '<meta property="og:type" content="website">' . "\n"

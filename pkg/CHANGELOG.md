@@ -3,6 +3,20 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.141.0
+
+- **SEO: Werkzeugseiten aus der Suche, Titel und Beschreibungen, Anlass-Seiten, Fusszeile** (Auftrag des Inhabers 30.11.2026, Variante B: auf der Startseite ändert sich nichts Sichtbares).
+  - **Werkzeugseiten `noindex, follow`:** `terminsuche` und `umfragen` stehen neu in `Lang::NOINDEX` (alle Sprachen). Sie tragen keine hreflang-Links mehr und fehlen in der Sitemap. Die Startseite soll für «Terminsuche» ranken. robots.txt bleibt unverändert und darf die Werkzeuge nicht sperren.
+  - **Titel und Beschreibung (nur Deutsch):** Startseite «Terminsuche und Terminumfrage online | terminsuche.ch», `/fragebogen` «Umfrage online erstellen, kostenlos | terminsuche.ch», `/freitext-abstimmung` «Abstimmung online erstellen, kostenlos | terminsuche.ch» (`Lang::SEO_TITLE_DE`, Beschreibungen in `Lang::DESCS['de']`). Sie überschreiben die Angaben aus dem Page Builder. Schweizerdeutsch behält seine Titel.
+  - **Link-Vorschau:** `og:title` ohne den Zusatz « | terminsuche.ch» (`og:site_name` nennt die Marke). Ungültige `twitter:site`-Angaben (Handle mit Punkt, live «@Terminsuche.ch») werden entfernt, gültige bleiben.
+  - **Anlass-Seiten:** neue Landingpages `verein` (/verein-sitzung-gv), `klassentreffen` (/klassentreffen-planen) und `helfer` (/helferliste), vorerst nur Deutsch. Titel und Beschreibung setzt das Plugin (`Lang::LANDING_SEO`), canonical, hreflang (de, de-CH, x-default), FAQPage wie bei der Doodle-Seite. Die Seiten selbst werden im Page Builder angelegt (je ein versteckter Menüeintrag).
+  - **Teilweise übersetzte Landingpages:** Sitemap und hreflang nennen nur Sprachen mit eigener Seite (`Lang::landingLangs()`). `Lang::landingPath()` führt bei fehlender Sprache auf die Startseite dieser Sprache (Sprachmenü). Die Doodle-Seite hat alle Sprachen und bleibt unverändert.
+  - **Fusszeile:** zusätzliche Linkzeile unter der Fusszeile des Page Builders (`Plugin::footerLanding()`): DE und CH «Vereinssitzung und GV · Klassentreffen · Helferliste · Doodle-Alternative», FR/IT/EN nur die Doodle-Alternative. Eigener Absatz mit der bestehenden Klasse `ts-fl`, kein neues CSS (Hell/Dunkel wie die Fusszeile). Die Werkzeugseiten behalten ihre Fusszeile.
+  - Sitemap: 78 statt 85 Adressen (minus 10 Werkzeugadressen, plus 3 Anlass-Seiten).
+  - BACKWARD COMPATIBILITY: Adressen, Umfrage-Links, Verschlüsselung, API und Datenmodell unverändert. Kein SQL-Update. Rein additiv bis auf die Indexierung der Werkzeugseiten (gewollt).
+  - Plugin 2.15.20.
+  - Geprüft lokal (PHP 8.3, Joomla-Stubs): 43 Prüfungen ohne Fehler (Kopfangaben je Sprache, noindex, Titel, Sitemap einfach und Mehrdomain, og:title, twitter:site, Fusszeile je Sprache, JSON-LD). Nicht geprüft: Joomla live, Darstellung der Fusszeile, Firefox und Safari.
+
 ## 2.140.0
 
 - **Konto per E-Mail-Bestätigung löschen** (Auftrag des Inhabers 30.11.2026, Variante A). Für Personen, die Passwort, Ersatzschlüssel und eine allfällige 2FA verloren haben: Sie können das Konto samt Passkeys per Link in einer E-Mail löschen und danach mit derselben Adresse ein neues Konto erstellen.

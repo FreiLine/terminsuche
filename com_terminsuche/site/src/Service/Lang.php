@@ -34,6 +34,35 @@ final class Lang
      */
     public const LANDING = [
         'doodle' => ['de' => 'doodle-alternative', 'ch' => 'doodle-alternative-schwiiz', 'fr' => 'alternative-a-doodle-suisse', 'it' => 'alternativa-a-doodle-svizzera', 'en' => 'free-doodle-alternative'],
+        // seit 2.141.0: Anlass-Seiten (SEO). Vorerst nur Deutsch. Fehlende Sprachen erscheinen weder in Sitemap noch in hreflang;
+        // das Sprachmenü führt dort auf die Startseite der Sprache (landingPath). Übersetzung = Adressteil hier ergänzen.
+        'verein'         => ['de' => 'verein-sitzung-gv'],
+        'klassentreffen' => ['de' => 'klassentreffen-planen'],
+        'helfer'         => ['de' => 'helferliste'],
+    ];
+
+    /**
+     * seit 2.141.0: Titel und Beschreibung der Anlass-Seiten je Sprache (setzt das Plugin, damit die Angaben versioniert sind).
+     * Seiten ohne Eintrag (Doodle) behalten Titel und Beschreibung aus ihrem Menüeintrag. BACKWARD COMPATIBILITY: rein additiv.
+     */
+    public const LANDING_SEO = [
+        'verein' => ['de' => ['Termin für Vereinssitzung und GV finden | terminsuche.ch',
+            'Sitzungstermin für Vorstand oder GV finden, Anmeldungen sammeln, Helfende einteilen. Kostenlos, ohne Konto, verschlüsselt auf Schweizer Server.']],
+        'klassentreffen' => ['de' => ['Klassentreffen planen: Termin finden | terminsuche.ch',
+            'Klassentreffen, Geburtstag oder Familienfest planen: Datum finden, Ort abstimmen, Zusagen und Mitbringliste sammeln. Kostenlos und ohne Konto.']],
+        'helfer' => ['de' => ['Helferliste und Schichtplan online | terminsuche.ch',
+            'Helferliste online erstellen: Schichten anlegen, Plätze begrenzen, Helfende tragen sich selbst ein. Für Vereinsfest, Turnier und Kuchenbuffet. Kostenlos.']],
+    ];
+
+    /**
+     * seit 2.141.0: Zusätzliche Linkzeile der Fusszeile (Seiten des Page Builders): Schlüssel aus LANDING → Linktext je Sprache.
+     * Eine Sprache ohne eigene Seite verlinkt bei ch die deutsche Seite, bei fr/it/en entfällt der Link.
+     */
+    public const FOOTER_LANDING = [
+        'verein'         => ['de' => 'Vereinssitzung und GV', 'ch' => 'Vereinssitzung und GV'],
+        'klassentreffen' => ['de' => 'Klassentreffen', 'ch' => 'Klassentreffen'],
+        'helfer'         => ['de' => 'Helferliste', 'ch' => 'Helferliste'],
+        'doodle'         => ['de' => 'Doodle-Alternative', 'ch' => 'Doodle-Alternative', 'fr' => 'Alternative à Doodle', 'it' => 'Alternativa a Doodle', 'en' => 'Doodle alternative'],
     ];
 
     /**
@@ -157,8 +186,23 @@ final class Lang
     /** Pfad (mit führendem «/») einer Landingpage; Deutsch ohne Präfix, ausser $explicit. */
     public static function landingPath(string $k, string $lang, bool $explicit = false): string
     {
-        $slug = self::LANDING[$k][$lang] ?? self::LANDING[$k]['de'];
+        // seit 2.141.0: Sprache ohne eigene Seite → Startseite dieser Sprache (zuvor eine nicht vorhandene Adresse mit deutschem Adressteil).
+        // BACKWARD COMPATIBILITY: die Doodle-Seite hat alle Sprachen, ihr Ergebnis bleibt unverändert.
+        if (!isset(self::LANDING[$k][$lang])) return self::path('home', $lang, $explicit);
+        $slug = self::LANDING[$k][$lang];
         return ((self::$multi || ($lang === 'de' && !$explicit)) ? '' : '/' . $lang) . '/' . $slug;
+    }
+
+    /** seit 2.141.0: Sprachen, in denen die Landingpage existiert (Reihenfolge wie LANGS). */
+    public static function landingLangs(string $k): array
+    {
+        return array_values(array_filter(self::LANGS, static fn (string $l): bool => isset(self::LANDING[$k][$l])));
+    }
+
+    /** seit 2.141.0: Titel und Beschreibung einer Landingpage oder null. */
+    public static function landingSeo(string $k, string $lang): ?array
+    {
+        return self::LANDING_SEO[$k][$lang] ?? null;
     }
 
     /** Adressteil für Schlüssel und Sprache (de und ch teilen die deutschen Adressen). */
@@ -200,6 +244,10 @@ final class Lang
         'de' => [
             'terminsuche' => 'Terminumfrage in wenigen Klicks erstellen: Datum und Uhrzeiten vorschlagen, Link teilen, Antworten sammeln. Kostenlos, ohne Konto, verschlüsselt.',
             'umfragen' => 'Abstimmungen, Fragebögen und Eintragungslisten erstellen: Link teilen, Antworten sammeln und auswerten. Kostenlos, ohne Konto, verschlüsselt.',
+            // seit 2.141.0 (SEO): überschreiben die Beschreibung aus dem Page Builder (gilt auch für ch, dort noindex)
+            'home' => 'Terminumfrage und Terminabstimmung online: Termine vorschlagen, Link teilen, abstimmen lassen. Kostenlos, ohne Konto, verschlüsselt, Server in der Schweiz.',
+            'fragebogen' => 'Umfrage online erstellen und auswerten: Auswahl, Skala, Sterne, Freitext. Kostenlos, ohne Konto, Antworten im Browser verschlüsselt. Excel-Export.',
+            'freitext-abstimmung' => 'Abstimmung online erstellen: Orte, Essen oder Ideen zur Wahl stellen, Link teilen, Ergebnis sehen. Kostenlos, ohne Konto, Ende-zu-Ende verschlüsselt.',
         ],
         'fr' => [
             'home' => 'terminsuche.ch : trouver des dates, voter et tenir des listes. Gratuit, sans inscription ni suivi, chiffré de bout en bout. Serveur en Suisse.',
@@ -248,8 +296,23 @@ final class Lang
         ],
     ];
 
-    /** Schlüssel, die nicht in Suchmaschinen erscheinen sollen (noindex, nicht in der Sitemap). */
-    public const NOINDEX = ['impressum', 'datenschutz', 'agb']; // agb seit 2.135.5
+    /**
+     * Schlüssel, die nicht in Suchmaschinen erscheinen sollen (noindex, nicht in der Sitemap).
+     * seit 2.141.0 auch die Werkzeugseiten (Entscheid 30.11.2026): Die Startseite soll für «Terminsuche» ranken, nicht /terminsuche.
+     * «noindex, follow»: Links werden weiter verfolgt. robots.txt darf die Werkzeuge NICHT sperren, sonst sieht Google das noindex nicht.
+     * BACKWARD COMPATIBILITY: Adressen, Umfrage-Links und Funktion der Werkzeuge bleiben unverändert.
+     */
+    public const NOINDEX = ['impressum', 'datenschutz', 'agb', 'terminsuche', 'umfragen']; // agb seit 2.135.5, Werkzeuge seit 2.141.0
+
+    /**
+     * seit 2.141.0: Seitentitel der deutschen Seiten (SEO). Überschreibt den Titel aus dem Page Builder bzw. Menüeintrag nur für diese Schlüssel.
+     * Die Beschreibungen dazu stehen in DESCS['de'].
+     */
+    public const SEO_TITLE_DE = [
+        'home'                => 'Terminsuche und Terminumfrage online | terminsuche.ch',
+        'fragebogen'          => 'Umfrage online erstellen, kostenlos | terminsuche.ch',
+        'freitext-abstimmung' => 'Abstimmung online erstellen, kostenlos | terminsuche.ch',
+    ];
 
     public static function desc(string $lang, string $key): ?string
     {
