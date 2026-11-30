@@ -3,6 +3,17 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.143.0
+
+- **Beta-Hinweis auf den Werkzeugseiten nur noch auf Testserver und Entwicklungsadressen** (Auftrag des Inhabers 30.11.2026: Der Hinweis wird auf der Live-Seite entfernt und bleibt auf dem Testserver für immer).
+  - **Neue Hilfsfunktion `Lang::isLiveHost($host)`:** liefert true, wenn der Hostname eine der fünf Live-Domains ist (`Lang::DOMAINS`, auch mit «www.» und Port). Testserver (z. B. `tsetved.terminsuche.ch`), `localhost` und fremde Hostnamen liefern false.
+  - **Templates `termin` und `survey`:** Der Block `<aside class="beta-notice">` wird nur noch ausgegeben, wenn `isLiveHost` false liefert. Markup, IDs und Klassen des Hinweises sind unverändert.
+  - **Seiten des Page Builders:** Der Hinweis auf den Startseiten und der Satz «ist im Beta-Test» auf den Feedback-Seiten wurden am 30.11.2026 direkt auf Live entfernt. Das gehört nicht zum Paket. Der Testserver behält seine Inhalte.
+  - BACKWARD COMPATIBILITY: Keine Änderung an Daten, API, Verschlüsselung oder Datenbank. Kein SQL-Update. Die Texte `betaNotice` und `betaMailLabel` bleiben in den Wörterbüchern. `betaMailLabel` nutzt weiterhin auch der Missbrauchshinweis der Teilnehmeransicht. Die Skripte `termin.js` und `survey.js` prüfen das Element `betaMail` schon auf Vorhandensein.
+  - BROWSER-KOMPATIBILITAET: nur serverseitige Ausgabe, keine Änderung an Skripten oder Stilen.
+  - Basis ist 2.142.0 (robots.txt und llms.txt aus dem Plugin). Plugin unverändert (2.15.21).
+  - Geprüft lokal (PHP 8.3): Syntaxprüfung aller PHP-Dateien, 15 Prüfungen für `isLiveHost` und 10 Prüfungen der Ausgabe beider Templates, alle ohne Fehler. Nicht geprüft: Joomla live und auf dem Testserver, Darstellung der Seiten ohne den Hinweis (Abstand über dem Titel), Firefox und Safari.
+
 ## 2.142.0
 
 - **robots.txt, llms.txt und llms-full.txt versioniert aus dem Plugin** (Entscheid des Inhabers 30.11.2026, Variante A).

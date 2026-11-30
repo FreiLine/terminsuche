@@ -149,6 +149,17 @@ final class Lang
         return $l === false ? null : (string) $l;
     }
 
+    /**
+     * seit 2.142.0: true, wenn der Hostname eine unserer Live-Domains ist (Lang::DOMAINS, auch mit «www.»).
+     * Testserver (z. B. tsetved.terminsuche.ch) und Entwicklungsadressen liefern false. Die Werkzeugseiten zeigen
+     * den Beta-Hinweis nur dort, wo diese Funktion false liefert.
+     * BACKWARD COMPATIBILITY: reine Hilfsfunktion, ändert keine bestehende Funktion.
+     */
+    public static function isLiveHost(string $host): bool
+    {
+        return self::langOfHost($host) !== null;
+    }
+
     /** seit 2.58.0: Ursprung (https://domain) einer Sprache. */
     public static function origin(string $lang): string
     {

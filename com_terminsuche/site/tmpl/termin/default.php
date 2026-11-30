@@ -45,10 +45,13 @@ $createFirst = $hasPoll || $this->mode === 'create';
   <section id="viewHome"<?php echo $createFirst ? ' hidden' : ''; ?>>
 
 
-    <aside class="beta-notice" role="status" aria-live="polite">
+    <?php /* seit 2.142.0: Beta-Hinweis nur auf Testserver und Entwicklungsadressen, nicht auf den Live-Domains. BACKWARD COMPATIBILITY: Markup, IDs und Klassen des Hinweises unverändert. */
+if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\Uri\Uri::getInstance()->getHost())) : ?>
+<aside class="beta-notice" role="status" aria-live="polite">
       <span class="beta-icon tsi tsi-flask" aria-hidden="true"></span>
       <span><span data-i="betaNotice"></span> <a id="betaMail" href="<?php echo htmlspecialchars((string) ($links['feedback'] ?? '#'), ENT_QUOTES); ?>" data-i="betaMailLabel"></a></span>
     </aside>
+<?php endif; ?>
     <!-- Seit 2.132.9: fester Hinweis, wenn ein Link nicht geöffnet werden konnte (per JS: loadErrShow) -->
     <div class="closed-note load-err" id="loadErr" role="alert" hidden><span class="tsi tsi-warn" aria-hidden="true"></span><div class="closed-note-txt"><strong id="loadErrH"></strong><span id="loadErrT"></span></div></div>
 

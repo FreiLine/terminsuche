@@ -29,10 +29,13 @@ $config = $this->configJson;
   <!-- Start -->
   <section id="viewStart" hidden>
     <!-- Beta-Hinweis: seit 2.6.0 wie in der Terminsuche auf der Startansicht -->
-    <aside class="beta-notice" role="status">
+    <?php /* seit 2.142.0: Beta-Hinweis nur auf Testserver und Entwicklungsadressen, nicht auf den Live-Domains. BACKWARD COMPATIBILITY: Markup, IDs und Klassen des Hinweises unverändert. */
+if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\Uri\Uri::getInstance()->getHost())) : ?>
+<aside class="beta-notice" role="status">
       <span class="beta-icon tsi tsi-flask" aria-hidden="true"></span>
       <span><span data-i="betaNotice"></span> <a id="betaMail" href="<?php echo htmlspecialchars((string) ($links['feedback'] ?? '#'), ENT_QUOTES); ?>" data-i="betaMailLabel"></a></span>
     </aside>
+<?php endif; ?>
     <div class="hero">
       <span class="badge" data-i="startBadge"></span>
       <h1 data-i="startH1"></h1>
