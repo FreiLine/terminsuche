@@ -3454,7 +3454,7 @@ async function accLogin(user,pw){
   let j=await accApi('acc_login',{user,auth});
   if(j.mfa){ // Seit 2.54.0: zweiter Schritt (2FA) im Dialog aus mfa.js
     if(!window.TSU_MFA){const n=new Error('network');n.code='network';throw n;}
-    j=await TSU_MFA.challenge({lang:()=>lang,post:(a,b)=>accApi(a,b)},j,{user,auth},'pw');
+    j=await TSU_MFA.challenge({accountUrl:()=>location.origin+TSU.routes.account,lang:()=>lang,post:(a,b)=>accApi(a,b)},j,{user,auth},'pw');
     ACC.mfaTok=j.mfaTok||'';
   }
   const d=b64u.dec(j.wrapped);

@@ -172,6 +172,12 @@ errLocked:'Z vill Fählversüech – s Konto isch 15 Minute gsperrt.',errCodeFmt
 accReload:'Us Sicherheitsgründ bliibsch nur aagmäldet, bis du die Siite nöi ladsch oder schliessisch.'}
 };
 /* seit 2.99.0: Entwürfe */
+/* seit 2.139.3: Rückfrage beim Hinzufügen eines Admin-Links, wenn schon einer gespeichert ist */
+Object.assign(I18N.de,{"addReplaceQ": "Für «{title}» ist bereits ein Admin-Link in deinem Konto gespeichert. Durch den neuen Link ersetzen?", "addReplaceOk": "Ersetzen", "addKept": "Der gespeicherte Admin-Link bleibt unverändert."});
+Object.assign(I18N.ch,{"addReplaceQ": "Für «{title}» isch scho en Admin-Link i dim Konto gspeicheret. Dur de nöi Link ersetze?", "addReplaceOk": "Ersetze", "addKept": "De gspeicheret Admin-Link blibt glich."});
+/* Seit 2.140.0: Konto per E-Mail-Bestätigung löschen (de/ch stehen wie die übrigen Texte hier und in media/i18n/survey.<Sprache>.json) */
+Object.assign(I18N.de,{"delMailH": "Kein Zugriff mehr auf dein Konto?", "delMailText": "Hast du Passwort und Ersatzschlüssel verloren? Dann kannst du dein Konto per E-Mail-Bestätigung löschen und danach mit derselben Adresse ein neues Konto erstellen. Gelöscht werden das Konto, die Passkeys und die gespeicherten Admin-Links.", "delMailBtn": "Löschlink per E-Mail senden", "delMailSent": "Falls ein Konto mit dieser Adresse existiert, haben wir dir einen Link gesendet. Er ist eine Stunde gültig. Prüfe auch den Spam-Ordner. Nach der Registrierung und zwischen zwei Mails gilt eine Wartezeit von 60 Sekunden.", "delPill": "Konto löschen", "delH": "Konto endgültig löschen?", "delText": "Du löschst das Konto {user}. Dabei werden das Konto, alle Passkeys und die im Konto gespeicherten Admin-Links endgültig gelöscht. Das lässt sich nicht rückgängig machen.", "delText2": "Deine Umfragen und Terminsuchen bleiben bis zu ihrem Ablauf bestehen. Du kannst sie aber nicht mehr verwalten, weil die Admin-Links mit dem Konto verschwinden. Auch eine eingerichtete Zwei-Faktor-Anmeldung wird gelöscht.", "delOk": "Ich verstehe, dass die Löschung endgültig ist.", "delGo": "Konto und Passkeys endgültig löschen", "delCancel": "Abbrechen", "delWorking": "Wird gelöscht …", "delDoneH": "Konto gelöscht", "delDoneText": "Dein Konto und deine Passkeys sind gelöscht. Du kannst jetzt mit derselben E-Mail-Adresse ein neues Konto erstellen.", "delDoneBtn": "Neues Konto erstellen", "delBad": "Dieser Löschlink ist ungültig oder abgelaufen. Fordere unter «Passwort vergessen» einen neuen an.", "delOrgAdmin": "Dieses Konto ist Admin einer Organisation und kann deshalb nicht per E-Mail gelöscht werden. Bitte melde dich bei uns.", "delWait": "Bitte warte noch {s} Sekunden. Nach der Registrierung und zwischen zwei Mails gilt eine Wartezeit von 60 Sekunden."});
+Object.assign(I18N.ch,{"delMailH": "Kein Zuegriff meh uf dis Konto?", "delMailText": "Häsch s Passwort und de Ersatzschlüssel verlore? Denn chasch dis Konto per E-Mail-Bestätigung lösche und nachher mit dere glichlige Adrässe es neus Konto erstelle. Glöscht wärded s Konto, d Passkeys und d gspeichereti Admin-Links.", "delMailBtn": "Löschlink per E-Mail schicke", "delMailSent": "Falls es Konto mit dere Adrässe git, händ mir dir en Link gschickt. Er isch en Stund gültig. Lueg au im Spam-Ordner. Nach de Registrierig und zwüsche zwei Mails gilt e Wartizit vo 60 Sekunde.", "delPill": "Konto lösche", "delH": "Konto endgültig lösche?", "delText": "Du löschisch s Konto {user}. Debii wärded s Konto, alli Passkeys und d im Konto gspeichereti Admin-Links endgültig glöscht. Das cha nöd rückgängig gmacht wärde.", "delText2": "Dini Umfrage und Terminsuechi blibed bis zum Ablauf bestah. Du chasch si aber nüme verwalte, will d Admin-Links mit em Konto verschwinded. Au e iigrichtete Zwei-Faktor-Aamäldig wird glöscht.", "delOk": "Ich verstah, dass d Löschig endgültig isch.", "delGo": "Konto und Passkeys endgültig lösche", "delCancel": "Abbräche", "delWorking": "Wird glöscht …", "delDoneH": "Konto glöscht", "delDoneText": "Dis Konto und dini Passkeys sind glöscht. Du chasch jetzt mit dere glichlige E-Mail-Adrässe es neus Konto erstelle.", "delDoneBtn": "Neus Konto erstelle", "delBad": "Dä Löschlink isch ungültig oder abgloffe. Fordere under «Passwort vergässe» en neue aa.", "delOrgAdmin": "Das Konto isch Admin vo ere Organisation und cha drum nöd per E-Mail glöscht wärde. Bitte mäld dich bi eus.", "delWait": "Bitte wart na {s} Sekunde. Nach de Registrierig und zwüsche zwei Mails gilt e Wartizit vo 60 Sekunde."});
 Object.assign(I18N.de, {"drSave": "Als Entwurf speichern", "drSaving": "Speichert …", "drSavedAcc": "Entwurf im Konto gespeichert. Er steht auf allen Geräten bereit.", "drSavedLocal": "Entwurf in diesem Browser gespeichert. Mit einem Konto steht er auf allen Geräten bereit.", "drNoteImg": "Bildfragen sind nicht enthalten.", "drNeedContent": "Für einen Entwurf zuerst einen Titel oder Inhalt eingeben.", "drFull": "Es sind höchstens 20 Entwürfe möglich. Bitte zuerst einen alten Entwurf löschen.", "drBig": "Dieser Entwurf ist zu gross zum Speichern. Bitte den Inhalt kürzen.", "drFail": "Der Entwurf konnte nicht gespeichert werden. Bitte erneut versuchen.", "drH": "Entwürfe ({n})", "drEdit": "Weiterbearbeiten", "drDel": "Löschen", "drDelAsk": "Entwurf «{t}» löschen? Das kann nicht rückgängig gemacht werden.", "drDeleted": "Entwurf gelöscht.", "drUntitled": "Ohne Titel", "drSrcAcc": "Im Konto", "drSrcLocal": "Nur dieser Browser", "drKindT": "Terminsuche", "drKindS": "Umfrage", "drLoaded": "Entwurf geöffnet.", "drReplace": "Die aktuellen Eingaben werden durch den Entwurf ersetzt. Fortfahren?", "drEditing": "Bearbeitet wird der Entwurf «{t}» (im Konto gespeichert). Nach dem Erstellen wird er automatisch gelöscht.", "drDashH": "Entwürfe ({n})", "drHintT": "Weiterbearbeiten und danach wie gewohnt erstellen. Erst dann entstehen die Links.", "drHintS": "Weiterbearbeiten und danach wie gewohnt erstellen. Erst dann entstehen die Links.", "drEditingLocal": "Bearbeitet wird der Entwurf «{t}» (nur in diesem Browser gespeichert). Nach dem Erstellen wird er automatisch gelöscht."});
 Object.assign(I18N.ch, {"drSave": "Als Entwurf spichere", "drSaving": "Spichered …", "drSavedAcc": "Entwurf im Konto gspeicheret. Er staht uf allne Gärät parat.", "drSavedLocal": "Entwurf i dem Browser gspeicheret. Mit emene Konto staht er uf allne Gärät parat.", "drNoteImg": "Bildfrage sind nöd drbii.", "drNeedContent": "Für en Entwurf zersch en Titel oder Inhalt iigäh.", "drFull": "Es sind maximal 20 Entwürf möglich. Bitte zersch en alte Entwurf lösche.", "drBig": "De Entwurf isch z gross zum Spichere. Bitte de Inhalt chürze.", "drFail": "De Entwurf het nöd chönne gspeicheret wärde. Bitte nomal probiere.", "drH": "Entwürf ({n})", "drEdit": "Wiiterbearbeite", "drDel": "Lösche", "drDelAsk": "Entwurf «{t}» lösche? Das cha nöd rückgängig gmacht wärde.", "drDeleted": "Entwurf glöscht.", "drUntitled": "Ohni Titel", "drSrcAcc": "Im Konto", "drSrcLocal": "Nume dä Browser", "drKindT": "Terminsuechi", "drKindS": "Umfrag", "drLoaded": "Entwurf göffnet.", "drReplace": "D aktuelle Iigabe wärded dur de Entwurf ersetzt. Wiiter?", "drEditing": "Bearbeitet wird de Entwurf «{t}» (im Konto gspeicheret). Nach em Erstelle wird er automatisch glöscht.", "drDashH": "Entwürf ({n})", "drHintT": "Wiiterbearbeite und denn wie gwohnt erstelle. Erscht denn entstönd d Links.", "drHintS": "Wiiterbearbeite und denn wie gwohnt erstelle. Erscht denn entstönd d Links.", "drEditingLocal": "Bearbeitet wird de Entwurf «{t}» (nume i dem Browser gspeicheret). Nach em Erstelle wird er automatisch glöscht."});
 // JOOMLA-TEXTE (BACKWARD COMPATIBILITY): Texte aus Joomla ersetzen nur vorhandene, gleichartige Einträge;
@@ -1894,7 +1900,7 @@ function pvDonut(rows,total){
   rows.forEach((r,j)=>{if(r.count>0&&total){const frac=r.count/total,len=Math.max(frac*100-(used>1?1.4:0),.2);
     g.appendChild(pvSvg('circle',{cx:60,cy:60,r:42,fill:'none',stroke:CH_COLORS[j%CH_COLORS.length],'stroke-width':16,pathLength:100,'stroke-dasharray':len.toFixed(2)+' 100','stroke-dashoffset':(-off*100).toFixed(2)}));off+=frac;}});
   svg.appendChild(g);
-  const tx=pvSvg('text',{x:60,y:60,'text-anchor':'middle','dominant-baseline':'central','font-size':24,'font-weight':800,fill:'#4B34C9'});tx.textContent=String(total);svg.appendChild(tx);
+  const tx=pvSvg('text',{x:60,y:60,'text-anchor':'middle','dominant-baseline':'central','font-size':24,'font-weight':700,fill:'#4A33D1'});tx.textContent=String(total);svg.appendChild(tx); // seit 2.139.2: Design-System (nur Atkinson 400/700, Akzent dunkel #4A33D1)
   fig.appendChild(svg);box.appendChild(fig);
   const ul=pvEl('ul','ps3-leg');
   rows.forEach((r,j)=>{const li=pvEl('li'),sw=pvEl('i');sw.style.background=CH_COLORS[j%CH_COLORS.length];li.appendChild(sw);li.appendChild(pvEl('span',null,r.label));li.appendChild(pvEl('b',null,r.count+' · '+pctOf(r.count,total)+' %'));ul.appendChild(li);});
@@ -2245,7 +2251,7 @@ async function sealVault(vk,forms,pr){const o={v:1,forms};if(pr&&pr.brand)o.bran
 const adminUrl=e=>e.kind==='termin'?pollBase()+'?p='+e.id+'#'+e.k+'.'+e.tok:formUrl(e.id)+'#'+e.k+'.'+e.d+'.'+e.tok;
 
 /* Zweiter Anmelde-Schritt, falls der Server 2FA verlangt (Dialog aus mfa.js). Antwort mit «mfa:true» → endgültige Antwort inkl. Token. */
-const MFA_HOST={lang:()=>lang,post:(a,b)=>api(a,{body:b}),user:()=>state.acc?state.acc.user:'',auth:()=>state.acc?state.acc.auth:'',tok:()=>MFA.tok,
+const MFA_HOST={accountUrl:()=>location.origin+TSU.routes.account,lang:()=>lang,post:(a,b)=>api(a,{body:b}),user:()=>state.acc?state.acc.user:'',auth:()=>state.acc?state.acc.auth:'',tok:()=>MFA.tok,
   setTok:t=>{MFA.tok=t;if(state.acc)MFA.user=state.acc.user;sessSave();},toast:m=>toast(m),
   changed:()=>{if(window.TSU_ORG&&state.acc){state.orgMounted='';mountOrg();}}}; // Pflicht-2FA der Organisation: Ansicht neu laden
 async function mfaStep(j,creds,kind){
@@ -2370,13 +2376,25 @@ async function sessRestore(){
 async function accAddEntry(entry){
   await accUpdate(fs=>{const rest=fs.filter(e=>e.id!==entry.id);return [entry,...rest];});
 }
+/* Seit 2.139.3 (SICHERHEIT): Per Admin-Link (Feld «Hinzufügen», #add=, nach der Anmeldung) übernommene Einträge ersetzen einen bereits gespeicherten
+   Eintrag derselben Umfrage nie stillschweigend: gleicher Link → nichts ändern; anderer Link → Rückfrage im Design (Standard: behalten).
+   Liefert 'added' | 'same' | 'kept'. BACKWARD COMPATIBILITY: Einträge beim Erstellen (accAddEntry) unverändert. */
+async function accAddLinked(entry){
+  const ex=((state.acc&&state.acc.forms)||[]).find(e=>e&&e.id===entry.id);
+  if(ex){
+    if(String(ex.tok||'')===String(entry.tok||'')&&String(ex.k||'')===String(entry.k||'')&&String(ex.d||'')===String(entry.d||''))return 'same';
+    if(!await TSU_CONFIRM(t('addReplaceQ',{title:ex.title||entry.title||''}),{ok:t('addReplaceOk'),danger:false}))return 'kept';
+  }
+  await accAddEntry(entry);return 'added';
+}
 
 /* --- Oberfläche --- */
 function renderAccBtn(){if(state.acc)sessSave();if(window.TSU_DRAFTS&&state.view==='builder'){TSU_DRAFTS.paint(DR_HOST);if(!state.dirty)TSU_DRAFTS.resume(DR_HOST);} // seit 2.99.0: Entwürfe aus dem Konto nach Anmeldung/Wiederherstellung
   const b=$('accBtn');b.innerHTML=state.acc?'<span class="tsi tsi-user" aria-hidden="true"></span> '+esc(state.acc.user):esc(t('accBtn'));b.title=state.acc?t('myAccount'):t('accBtn');if(window.TSU_HDR_MENU_SYNC)TSU_HDR_MENU_SYNC();}
 function setAccTab(tab){
   state.accTab=tab;
-  [['login','accTabLogin','formLogin'],['reg','accTabReg','formReg'],['rec','accTabRec','formRec'],['rec','accTabRec','formResetMail']].forEach(([k,b,f])=>{$(b).setAttribute('aria-selected',String(k===tab));$(f).hidden=k!==tab;});
+  [['login','accTabLogin','formLogin'],['reg','accTabReg','formReg'],['rec','accTabRec','formRec'],['rec','accTabRec','formResetMail'],['rec','accTabRec','formDelMail']].forEach(([k,b,f])=>{$(b).setAttribute('aria-selected',String(k===tab));$(f).hidden=k!==tab;});
+  if(!(state.features&&state.features.mail))$('formDelMail').hidden=true; // seit 2.140.0
 }
 /* ===================== Organisation (seit 2.46.0) – Anbindung an org.js ===================== */
 const ORG_HOST={lang:()=>lang,mailOk:()=>!!(state.features&&state.features.mail),user:()=>state.acc?state.acc.user:'',auth:()=>state.acc?state.acc.auth:'',post:(a,b)=>api(a,{body:b}),
@@ -2480,8 +2498,15 @@ function renderAccount(){
   const kl=state.keyLink&&!a;
   $('keyPanel').hidden=!kl;
   $('accRecShow').hidden=!state.recCode;
-  $('accOut').hidden=!!a||!!state.recCode||kl;
-  $('accIn').hidden=!a||!!state.recCode;
+  // Seit 2.140.0: Löschlink aus der E-Mail (Bestätigung) bzw. Abschlussmeldung. Eine bestehende Sitzung bleibt unberührt, bis die Löschung bestätigt ist.
+  const dl=!!(state.delLink||state.delDone);
+  $('delPanel').hidden=!state.delLink;$('delDone').hidden=!state.delDone;
+  $('accOut').hidden=!!a||!!state.recCode||kl||dl;
+  $('accIn').hidden=!a||!!state.recCode||dl;
+  if(dl){
+    if(state.delLink){$('delText').textContent=t('delText',{user:state.delLink.user});}
+    return;
+  }
   if(kl){$('keyText').textContent=t('keyVerified',{user:state.keyLink.user});$('kUserHidden').value=state.keyLink.user;return;}
   if(state.recCode){$('recCode').textContent=fmtCode(state.recCode);return;}
   if(!a){
@@ -2489,6 +2514,7 @@ function renderAccount(){
       if(oc&&!state.ordTabDone&&!state.recCode&&!state.keyLink){state.ordTabDone=true;state.accTab=oc.m==='new'?'reg':'login';}} // 2.81.0
     setAccTab(state.accTab||'login');updateRegType();
     if(!state.features.comfort)$('formResetMail').hidden=true;
+    if(!state.features.mail)$('formDelMail').hidden=true; // seit 2.140.0: ohne E-Mail-Versand kein Löschlink
     $('accPendingNote').hidden=!state.pending;
     if(state.pending)$('accPendingNote').textContent=t('accPending',{title:state.pending.title});
     return;
@@ -3174,7 +3200,7 @@ function ordUrl(o){return o.r.split('#')[0]+'#bestellen';}
 async function afterLogin(){
   state.accTab='login';proAccAfter();
   if(state.pending){try{await accAddEntry(state.pending);toast(t('savedAcc'));}catch(e){toast(errMsg(e));}state.pending=null;}
-  if(state.pendingLink){const l=parseAdminLink(state.pendingLink);state.pendingLink=null;if(l){try{await accAddEntry(await entryFromLink(l));$('addLink').value='';toast(t('addedAcc'));}catch(e){toast(errMsg(e));}}}
+  if(state.pendingLink){const l=parseAdminLink(state.pendingLink);state.pendingLink=null;if(l){try{const r=await accAddLinked(await entryFromLink(l));$('addLink').value='';toast(t(r==='kept'?'addKept':'addedAcc'));}catch(e){toast(errMsg(e));}}} // seit 2.139.3: geprüft und ohne stilles Überschreiben
   {const oc=ordCtx();if(oc){sessSave();ordDrop(false);try{sessionStorage.setItem('tsuOrdAcc',oc.m);}catch(e){}location.assign(ordUrl(oc));return;}} // 2.81.0: zurück zur Premium-Bestellung
   if(state.returnTo){const r=state.returnTo;state.returnTo=null;history.replaceState(null,'',r);return route();}
   renderAccount();
@@ -3262,6 +3288,42 @@ async function switchMode(){
   }catch(err){toast(err.code==='comfort_unavailable'?t('errComfort'):errMsg(err));}
 }
 $('btnMode').addEventListener('click',switchMode);
+/* ---------- Konto per E-Mail-Bestätigung löschen (seit 2.140.0) ----------
+   Schritt 1 (Tab «Passwort vergessen»): Löschlink an die Adresse senden. Die Antwort ist immer gleich.
+   Schritt 2 (Link #del.<Adresse>.<Token>): Folgen anzeigen, Häkchen verlangen, dann acc_del_confirm.
+   BACKWARD COMPATIBILITY: nur neue Elemente und Aktionen. Meldet ein älterer Server unknown_action, erscheint die übliche Fehlermeldung. */
+/* Wartezeit von 60 s nach der Registrierung und zwischen zwei Mails (Server: FormApi::MAIL_GAP). Der Server antwortet bewusst immer gleich, damit nichts über
+   bestehende Konten verraten wird. Die klare Meldung kommt darum aus dem Browser: Er merkt sich (nur in dieser Tab-Sitzung), wann er selbst eine Mail
+   ausgelöst hat. Eine andere Person kann daraus nichts über fremde Adressen lernen. */
+const MAIL_GAP_MS=60000;
+function mailStamp(user){try{sessionStorage.setItem('tsu_mail_at',JSON.stringify({u:user,t:Date.now()}));}catch(e){}}
+function mailWait(user){try{const o=JSON.parse(sessionStorage.getItem('tsu_mail_at')||'null');if(o&&o.u===user){const left=Math.ceil((o.t+MAIL_GAP_MS-Date.now())/1000);return left>0?Math.min(left,60):0;}}catch(e){}return 0;}
+$('formDelMail').addEventListener('submit',e=>{e.preventDefault();busy($('formDelMail'),async()=>{
+  const user=normUser($('dmUser').value);
+  if(!validEmail(user))return toast(t('errMail'));
+  const w=mailWait(user);if(w>0)return toast(t('delWait',{s:w}));
+  try{await api('acc_del_mail',{body:{user,lang}});mailStamp(user);toast(t('delMailSent'));}catch(err){toast(errMsg(err));}
+});});
+$('delOk').addEventListener('change',()=>{$('btnDelGo').disabled=!$('delOk').checked;});
+$('btnDelCancel').addEventListener('click',()=>{state.delLink=null;$('delOk').checked=false;$('btnDelGo').disabled=true;renderAccount();});
+$('formDel').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d=state.delLink;if(!d||!$('delOk').checked)return;
+  const btn=$('btnDelGo'),label=btn.textContent;btn.disabled=true;btn.textContent=t('delWorking');
+  try{
+    await api('acc_del_confirm',{body:{user:d.user,code:d.code}});
+    if(state.acc&&state.acc.user===d.user){sessClear();state.acc=null;}
+    state.delLink=null;state.delDone=d.user;$('delOk').checked=false;
+    renderAccount();const h=$('delDoneH');if(h)h.focus();
+  }catch(err){
+    toast(err.code==='forbidden'?t('delBad'):err.code==='org_admin'?t('delOrgAdmin'):errMsg(err));
+    btn.disabled=!$('delOk').checked;
+  }finally{btn.textContent=label;}
+});
+$('btnDelReg').addEventListener('click',()=>{
+  const u=state.delDone;state.delDone=false;state.accTab='reg';renderAccount();
+  if(typeof u==='string'&&u){state.regTypeTouched=false;updateRegType();$('rUser').value=u;}
+});
 $('formResetMail').addEventListener('submit',e=>{e.preventDefault();busy($('formResetMail'),async()=>{
   const user=normUser($('rmUser').value);
   if(!validEmail(user))return toast(t('errMail'));
@@ -3293,7 +3355,7 @@ $('formReg').addEventListener('submit',e=>{e.preventDefault();busy($('formReg'),
   if([...pw].length<10)return toast(t('errPwShort'));
   if(pw!==$('rPw2').value)return toast(t('errPwMatch'));
   if(withMail){
-    try{await accRegister(user,pw,'mail',comfortOn());$('rPw').value=$('rPw2').value='';toast(t('verifySent'));await afterLogin();}
+    try{await accRegister(user,pw,'mail',comfortOn());mailStamp(user);$('rPw').value=$('rPw2').value='';toast(t('verifySent'));await afterLogin();}
     catch(err){toast(err.code==='user_taken'?t('errMailTaken'):errMsg(err));}
     return;
   }
@@ -3316,6 +3378,12 @@ async function handleAccHash(){
   // Seit 2.89.1: #mfa (z. B. aus dem Pflicht-2FA-Hinweis der Organisation) öffnet den Tab «Einstellungen» und springt zur Zwei-Faktor-Verwaltung.
   if(location.hash==='#mfa'){
     if(state.acc){state.accDash='set';applyDash();const go=()=>{const m=$('mfa');if(m)m.scrollIntoView({block:'start'});};requestAnimationFrame(go);document.addEventListener('tsu-mfa-ready',()=>setTimeout(go,50),{once:true});}
+    return;
+  }
+  // Seit 2.140.0: #delmail (aus dem 2FA-Dialog «Gerät verloren») öffnet «Passwort vergessen» mit dem Formular zum Löschen per E-Mail
+  if(location.hash==='#delmail'){
+    history.replaceState(null,'',location.pathname+location.search);
+    if(!state.acc){state.delLink=null;state.delDone=false;state.accTab='rec';renderAccount();const f=$('dmUser');if(f&&!$('formDelMail').hidden){$('formDelMail').scrollIntoView({block:'center'});f.focus();}}
     return;
   }
   // Seit 2.6.0: /umfragen?mode=account#registrieren öffnet direkt «Konto erstellen» (Startseite)
@@ -3345,6 +3413,17 @@ async function handleAccHash(){
       await api('acc_email_confirm',{body:{key:cm[1],newUser:nu,code:cm[3].toUpperCase()}});
       sessClear();state.acc=null;state.emlPending='';state.keyLink=null;state.accTab='login';renderAccount();$('lUser').value=nu;toast(t('emlDone'));
     }catch(err){toast(err.code==='forbidden'?t('emlBad'):(window.__emlCtx=true,errMsg(err)));window.__emlCtx=false;}
+    return;
+  }
+  // Seit 2.140.0: Löschlink aus der E-Mail: #del.<Adresse b64u>.<Token>. Das Fragment geht nie an den Server und wird sofort aus der Adresszeile entfernt.
+  const dm=location.hash.match(/^#del\.([A-Za-z0-9_-]+)\.([A-Za-z2-7]{32})$/);
+  if(dm){
+    history.replaceState(null,'',location.pathname);
+    let du='';try{du=normUser(dec.decode(b64u.dec(dm[1])));}catch(e){}
+    if(!validEmail(du))return toast(t('delBad'));
+    state.keyLink=null;state.delDone=false;state.delLink={user:du,code:dm[2].toUpperCase()};
+    renderAccount();
+    const h=$('delH');if(h)h.focus();
     return;
   }
   const m=location.hash.match(/^#key\.([A-Za-z0-9_-]+)\.([A-Za-z2-7]{32})$/);
@@ -3557,12 +3636,17 @@ async function entryFromLink(l){
   const d=b64u.dec(j.blob);
   const p=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))));
   const title=typeof p.title==='string'?p.title:(typeof p.name==='string'?p.name:'');
+  /* Seit 2.139.3 (SICHERHEIT): Admin-Token der Terminsuche serverseitig prüfen (Aktion «check», ohne Nebenwirkung) – wie bei Umfragen über «results».
+     Ein präparierter Link mit gefälschtem Token wird so nicht mehr ins Konto übernommen.
+     BACKWARD COMPATIBILITY: Antwortet ein älterer Server mit «unknown_action», gilt das bisherige Verhalten (keine Prüfung). */
+  let cr;try{cr=await fetch(TSU.apiTermin+'&action=check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:l.id,token:l.tok}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});}catch(e){throw new ApiError('network',0);}
+  if(!cr.ok){let ec='';try{ec=(await cr.json()).error||'';}catch(e){}if(!(cr.status===404&&ec==='unknown_action'))throw new ApiError(ec||(cr.status===403?'forbidden':'http_'+cr.status),cr.status);}
   return {kind:'termin',id:l.id,title,k:l.k,d:'',tok:l.tok,created:Date.now(),exp:+j.expiresAt||0,added:1};
 }
 $('formAddLink').addEventListener('submit',e=>{e.preventDefault();busy($('formAddLink'),async()=>{
   const l=parseAdminLink($('addLink').value);
   if(!l)return toast(t('errLinkFormat'));
-  try{const entry=await entryFromLink(l);await accAddEntry(entry);$('addLink').value='';toast(t('addedAcc'));renderAccount();}
+  try{const entry=await entryFromLink(l);const r=await accAddLinked(entry);$('addLink').value='';toast(t(r==='kept'?'addKept':'addedAcc'));renderAccount();} // seit 2.139.3: ohne stilles Überschreiben
   catch(err){toast(errMsg(err));}
 });});
 /* Nach dem Erstellen: automatisch speichern (angemeldet) oder Angebot zeigen */

@@ -411,3 +411,49 @@ html[data-theme="dark"] .tsu-wdr-check input[aria-invalid="true"]{outline-color:
 
 /* ---------- 15. Druck bleibt hell und schlicht ---------- */
 @media print{.btn{border:1px solid #999;background:#fff;color:#000}}
+
+/* ---------- 21. Druck und PDF im Design-System (seit 2.139.2) ----------
+   Druckblätter der Terminsuche und der Umfragen (#printSheet, Druckvorschau .ps2 inkl. Fragenkarten .ps3) übernehmen Schrift, Farben, Linien
+   und Radien des Design-Systems 2.132: Atkinson Hyperlegible 400/700, Tinte #1A1730, gedämpft #5A5672 (6.9:1 auf Weiss), Linien #E3E0EE/#CFCAE0,
+   Tönung #EEEBFD, Grund #F7F6FB, Akzent #5B43E8, Radien 6/10 px, Ebenen über Linien statt Schatten, Wortmarke wie Kopfzeile/Footer-Banner.
+   Das Blatt bleibt in jedem Farbmodus hell: feste Werte statt Variablen, die im Dunkelmodus wechseln.
+   BACKWARD COMPATIBILITY: nur Darstellung; Aufbau, Inhalte und Klassen unverändert. Premium-Branding (--ps-accent, --ps-on, --ps-title per Inline-Stil,
+   #printSheet.ps-branded) hat weiterhin Vorrang. Bedeutung hängt nie an der Farbe allein (Symbole/Texte bleiben).
+   BROWSER-KOMPATIBILITAET: keine neuen Eigenschaften; print-color-adjust wie bisher, damit Tönungen auch in Firefox/Safari gedruckt werden. */
+@media print{
+  body.print-sheet #printSheet{color:#1A1730;font:400 10.5pt/1.45 'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif}
+  #printSheet h1{margin:0 0 3pt;font:700 18pt/1.2 'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif;letter-spacing:-.01em;color:#1A1730}
+  #printSheet .ps-sub{margin:0 0 10pt;color:#5A5672;font-size:9pt}
+  #printSheet table{border:.75pt solid #CFCAE0}
+  #printSheet th,#printSheet td{padding:4pt 6pt;border:.6pt solid #CFCAE0;font-size:9pt}
+  #printSheet th{background:#EEEBFD;color:#1A1730;font-weight:700}
+  #printSheet .ps-foot{margin-top:10pt;padding-top:5pt;border-top:.6pt solid #E3E0EE;color:#5A5672;font-size:8pt}
+}
+.ps2{--ps-title:#1A1730;color:#1A1730;font:400 10pt/1.4 'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif}
+.ps2-prev,.ps2-prev.ps2-multi .ps2-page{box-shadow:none;border:1px solid #CFCAE0}
+.ps2-prev.ps2-multi{border:0}
+.ps2-title{font-family:'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif;letter-spacing:-.01em}
+.ps2-meta,.ps2-foot-l,.ps2-qr-cap{color:#5A5672}
+.ps2-desc{color:#1A1730}
+.ps2-rule{height:1.5pt;border-radius:0}
+.ps2-wm{font-family:'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif;letter-spacing:-.02em;color:#1A1730}
+.ps2-wm em{color:#5B43E8}.ps2-wm small{color:#5A5672}
+.ps2 th,.ps2 td{border-color:#CFCAE0}
+.ps2 th{background:#EEEBFD;color:#1A1730}
+.ps2 tr.ps2-sum td{background:#F7F6FB}
+.ps2-legend{color:#1A1730}
+.ps2-pg{border-radius:6px;font-family:'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif}
+.ps2-foot{border-top:.6pt solid #E3E0EE}
+/* Umfragen: Fragenkarten, Kennzahlen, Diagramme */
+.ps3-q{border-color:#E3E0EE;border-radius:10px}
+.ps3-q.ps3-cut-b{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.ps3-q.ps3-cut-t{border-top-left-radius:0;border-top-right-radius:0}
+.ps3 h2.ps3-qt,.ps3-stats b{font-family:'Atkinson Hyperlegible','Gill Sans',Seravek,Verdana,sans-serif;color:#1A1730}
+.ps3-qm,.ps3-qc,.ps3-note,.ps3-empty,.ps3-stats span,.ps3-cl-col span{color:#5A5672}
+.ps3-stats div{border:.6pt solid #E3E0EE;border-radius:6px;background:#F7F6FB}
+.ps3-leg li,.ps3-hb-row,.ps3-cl-col b,.ps3-tx{color:#1A1730}
+.ps3-hb-track{background:#EEEBFD}
+.ps3-cl-bar{border-bottom-color:#CFCAE0}
+.ps3-cl-bar i{border-radius:6px 6px 2px 2px;background:#5B43E8}
+.ps3-cl-col.top .ps3-cl-bar i{background:#2F7D4A}
+.ps3-tx{border-radius:6px;background:#F7F6FB}

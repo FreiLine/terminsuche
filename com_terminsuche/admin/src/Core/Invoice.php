@@ -32,13 +32,20 @@ final class Invoice
         $t = static fn (string $k): string => LicenseTexts::inv($lang, $k);
         $b = (array) $o['billing'];
         $pdf = new PdfWriter();
-        $ink = [0.1, 0.1, 0.14]; $soft = [0.38, 0.4, 0.46];
+        // Seit 2.139.2: Farben des Design-Systems 2.132 (wie Mails 2.139.0): Tinte #1A1730, gedämpft #5A5672 (6.9:1 auf Weiss),
+        // Tönung #EEEBFD, Linien #E3E0EE/#CFCAE0, Akzent #5B43E8; Schrift Atkinson Hyperlegible (PdfWriter). Der QR-Zahlteil bleibt normgerecht.
+        $ink = [0.102, 0.09, 0.188]; $soft = [0.353, 0.337, 0.447];
+        $tint = [0.933, 0.922, 0.992]; $line = [0.89, 0.878, 0.933]; $lineS = [0.812, 0.792, 0.878]; $acc = [0.357, 0.263, 0.91];
+        $pdf->ink = $ink;
 
-        // Seit 2.89.18: Kopfzeile wie in den Mails (violettes Band mit Logo und Schriftzug); alles darunter ist um die Bandhöhe nach unten gerückt
-        $pdf->rect(0, 0, 210, 24, PdfLogo::BG);
-        $pdf->image(PdfLogo::data(), PdfLogo::PX, 20, 6, 12);
-        $pdf->text(35, 16.2, 'termin', 19, true, 'l', [1, 1, 1]);
-        $pdf->text(35 + PdfWriter::width('termin', 19, true), 16.2, 'suche', 19, true, 'l', [0.851, 0.831, 1.0]);
+        // Seit 2.89.18: Kopfzeile wie in den Mails; seit 2.139.2 wie die Mails 2.139.0: weiss mit Linie unten, Logo mit runden Ecken
+        // und Wortmarke «termin|suche|.ch» (Tinte/Akzent/gedämpft). Höhe 24 mm unverändert, damit alles darunter an seinem Platz bleibt.
+        $pdf->image(PdfLogo::dataWhite(), PdfLogo::PX, 20, 6, 12);
+        $wx = 35.0;
+        $pdf->text($wx, 15.6, 'termin', 19, true, 'l', $ink); $wx += PdfWriter::width('termin', 19, true);
+        $pdf->text($wx, 15.6, 'suche', 19, true, 'l', $acc); $wx += PdfWriter::width('suche', 19, true);
+        $pdf->text($wx, 15.6, '.ch', 19, true, 'l', $soft);
+        $pdf->line(0, 24, 210, 24, 0.3, $line);
 
         // Absender
         $y = 36.0;
@@ -75,7 +82,7 @@ final class Invoice
 
         // Tabelle
         $hy = $ty + ($rc ? 21.0 : 17.0);
-        $pdf->rect(20, $hy - 4.6, 170, 6.6, [0.93, 0.92, 0.99]);
+        $pdf->roundRect(20, $hy - 4.6, 170, 6.6, 1.6, $tint); // seit 2.139.2: getönt mit Radius 6 px (Design-System)
         $pdf->text(22, $hy, $t('desc'), 9, true);
         $pdf->text(132, $hy, $t('qty'), 9, true, 'r');
         $pdf->text(158, $hy, $t('price'), 9, true, 'r');
@@ -99,7 +106,7 @@ final class Invoice
         $amt = (int) $o['amount'];
         $pdf->text(158, $ry, Pricing::fmt($amt), 10, false, 'r');
         $pdf->text(188, $ry, Pricing::fmt($amt), 10, false, 'r');
-        $pdf->line(20, $ry + 9.0 + $ex, 190, $ry + 9.0 + $ex, 0.2, [0.75, 0.75, 0.8]);
+        $pdf->line(20, $ry + 9.0 + $ex, 190, $ry + 9.0 + $ex, 0.25, $lineS);
         $pdf->text(158, $ry + 16.0 + $ex, $t('total'), 10.5, true, 'r');
         $pdf->text(188, $ry + 16.0 + $ex, Pricing::fmt($amt), 10.5, true, 'r');
         $y2 = $ry + 22.0 + $ex;
@@ -131,7 +138,7 @@ final class Invoice
         if (!$rc && ($c['qr'] ?? true) !== false) QrBill::draw($pdf, $lang, (string) $c['iban'], $cdtr, $amt, $dbtr, (string) $o['ref_type'], (string) $o['reference'], str_replace('{n}', (string) $o['number'], $t('msg')));
         // Seit 2.89.18: feste Fusszeile; mit QR-Zahlteil oberhalb der Trennlinie des Zahlteils, sonst am Seitenende
         $fy = (!$rc && ($c['qr'] ?? true) !== false) ? 186.0 : 284.0;
-        $pdf->line(20, $fy - 4.2, 190, $fy - 4.2, 0.2, [0.85, 0.84, 0.92]);
+        $pdf->line(20, $fy - 4.2, 190, $fy - 4.2, 0.25, $line);
         $pdf->text(105, $fy, self::FOOTER, 8.5, false, 'c', $soft);
         return $pdf->output();
     }

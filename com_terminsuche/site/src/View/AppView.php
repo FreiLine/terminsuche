@@ -84,7 +84,7 @@ abstract class AppView extends BaseHtmlView
             'slugs'        => ['terminsuche' => Lang::SLUGS['terminsuche'], 'umfragen' => Lang::SLUGS['umfragen']],
             // Seit 2.27.0: Pro-Funktionen (Logo/Farbe). gate = nur mit aktiver Lizenz; Standard: für alle offen (Testphase)
             'pro'          => ['gate' => (int) AppConfig::params()->get('pro_gate', 1) === 1, 'api' => Uri::root(true) . '/index.php?option=com_terminsuche&task=api.license&format=raw'],
-            'i18n'         => ['base' => Uri::root(true) . '/media/com_terminsuche/i18n/', 'v' => '2.139.1'],
+            'i18n'         => ['base' => Uri::root(true) . '/media/com_terminsuche/i18n/', 'v' => '2.140.0'],
         ];
         // Wörterbuch der aktuellen Sprache gleich mitliefern (FR/IT/EN); andere Sprachen lädt die Oberfläche bei Bedarf nach
         if (\in_array($lang, ['fr', 'it', 'en'], true)) {

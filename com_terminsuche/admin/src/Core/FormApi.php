@@ -58,6 +58,8 @@ final class FormApi
     public const CREATE_BUDGET_PRO_DAY  = 500_000_000;
     public const RATE_RESET_MAIL_DAY = 10; // seit 2.100.0: Reset-Mails je Client und Tag
     public const RESET_MAIL_ACC_DAY  = 5;  // seit 2.100.0: Reset-Mails je Konto und Tag
+    public const DEL_MAIL_TTL        = 3600; // seit 2.140.0: Gültigkeit des Löschlinks (Sekunden)
+    public const DEL_MAIL_ACC_DAY    = 3;  // seit 2.140.0: Lösch-Mails je Konto und Tag
 
     public array $headers = [];
     private Support $s;
@@ -95,6 +97,7 @@ final class FormApi
                 'acc_mfa_totp_add' => $this->accMfaTotpAdd(), 'acc_mfa_wa_begin' => $this->accMfaWaBegin(), 'acc_mfa_wa_add' => $this->accMfaWaAdd(),
                 'acc_mfa_remove' => $this->accMfaRemove(), 'acc_mfa_backup' => $this->accMfaBackup(), // seit 2.54.0 (additiv): 2FA
                 'acc_reset_mail' => $this->accResetMail(), // seit 2.13.0 (additiv): Komfort-Konto – Reset-Link per E-Mail
+                'acc_del_mail' => $this->accDelMail(), 'acc_del_confirm' => $this->accDelConfirm(), // seit 2.140.0 (additiv): Konto per E-Mail-Bestätigung löschen
                 // seit 2.133.0 (additiv): Anmeldung mit Passkey ohne Passwort (PRF), Verwaltung der Passkeys
                 'acc_pk_options' => $this->accPkOptions(), 'acc_pk_login' => $this->accPkLogin(),
                 'acc_pk_begin' => $this->accPkBegin(), 'acc_pk_add' => $this->accPkAdd(), 'acc_pk_list' => $this->accPkList(),
@@ -1019,7 +1022,7 @@ final class FormApi
         return [200, $this->accountOp($this->userFromBody($b), function (array &$acc) use ($auth, $new, $b) {
             if ($e = $this->verifyAuth($acc, 'pwHash', $auth)) return $e;
             $acc['salt'] = $new['salt']; $acc['pwHash'] = password_hash($new['auth'], PASSWORD_DEFAULT); $acc['wrappedPw'] = $new['wrapped'];
-            unset($acc['pend']); // seit 2.100.0 (SICHERHEIT): offene E-Mail-Änderung verfällt mit dem Passwortwechsel
+            unset($acc['pend'], $acc['del']); // seit 2.100.0 (SICHERHEIT): offene E-Mail-Änderung verfällt mit dem Passwortwechsel (seit 2.140.0 auch ein offener Löschlink)
             self::pkAfterPassword($acc, $b); // seit 2.133.0: Block «a» der Passkeys erneuern (oder verwerfen)
             return ['ok' => true];
         })];
@@ -1043,7 +1046,7 @@ final class FormApi
         return [200, $this->accountOp($this->userFromBody($b), function (array &$acc) use ($authRec, $new, $b) {
             if ($e = $this->verifyAuth($acc, 'recHash', $authRec)) return $e;
             $acc['salt'] = $new['salt']; $acc['pwHash'] = password_hash($new['auth'], PASSWORD_DEFAULT); $acc['wrappedPw'] = $new['wrapped'];
-            unset($acc['pend']); // seit 2.100.0 (SICHERHEIT): offene E-Mail-Änderung verfällt mit dem Zurücksetzen
+            unset($acc['pend'], $acc['del']); // seit 2.100.0 (SICHERHEIT): offene E-Mail-Änderung verfällt mit dem Zurücksetzen (seit 2.140.0 auch ein offener Löschlink)
             self::pkAfterPassword($acc, $b); // seit 2.133.0
             return ['ok' => true];
         })];
@@ -1060,6 +1063,8 @@ final class FormApi
             catch (ApiException $e2) { return $e2->errorCode; }
             catch (\Throwable) { /* Tabellen fehlen (vor dem Update): ignorieren */ }
             $this->pkIndexDrop(Passkey::ids($acc)); // seit 2.133.0: Zuordnung Passkey → Konto entfernen
+            // Seit 2.140.0: Verweise «al:» auf dieses Konto (frühere E-Mail-Wechsel) entfernen, damit keine Adresse auf ein später neu erstelltes Konto zeigt.
+            try { $this->db->exec('DELETE FROM ' . $this->t('meta') . " WHERE k LIKE 'al:%' AND v = ?", [$this->accKey($this->userFromBody($this->body()))]); } catch (\Throwable) {}
             $acc = null;
             return ['ok' => true];
         })];
@@ -1131,6 +1136,98 @@ final class FormApi
         return [200, ['ok' => true]];
     }
 
+    /** Base32 (RFC 4648, ohne Füllzeichen) für Einmal-Token. 20 Byte ergeben 32 Zeichen [A-Z2-7] wie die übrigen Codes. */
+    private static function b32(string $bin): string
+    {
+        $abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; $bits = ''; $out = '';
+        foreach (str_split($bin) as $c) $bits .= str_pad(decbin(\ord($c)), 8, '0', STR_PAD_LEFT);
+        foreach (str_split($bits, 5) as $g) $out .= $abc[bindec(str_pad($g, 5, '0', STR_PAD_RIGHT))];
+        return $out;
+    }
+
+    /** Mail «Konto löschen bestätigen» (seit 2.140.0): [Betreff, Text]. Der Link trägt Adresse und Token im Fragment (#del.), nie im Pfad. */
+    public function deleteMailText(string $lang, string $user, string $token): array
+    {
+        $pre = \in_array($lang, ['fr', 'it', 'en'], true) ? '/' . $lang : '';
+        $link = $this->baseUrl() . $pre . '/konto#del.' . Support::b64u($user) . '.' . $token;
+        if ($pre !== '' && ($x = MailTexts::delete($lang)) !== null) return [$x[0], str_replace('{link}', $link, $x[1])];
+        $T = [
+            'de' => ['Konto löschen bestätigen · terminsuche.ch',
+                "Hallo\n\nFür das Konto mit dieser E-Mail-Adresse auf terminsuche.ch wurde die Löschung beantragt. Wenn du das warst, öffne diesen Link und bestätige die Löschung:\n\n{link}\n\nMit der Bestätigung werden dein Konto und alle Passkeys endgültig gelöscht. Danach kannst du mit derselben Adresse ein neues Konto erstellen. Deine Umfragen und Terminsuchen bleiben bis zu ihrem Ablauf bestehen. Du kannst sie aber nicht mehr verwalten, weil die gespeicherten Admin-Links mit dem Konto verschwinden.\n\nDer Link ist eine Stunde gültig und funktioniert nur einmal.\n\nDu hast das nicht beantragt? Dann ignoriere diese Nachricht. Dein Konto bleibt unverändert. Leite diese E-Mail nicht weiter. Wer sie hat, kann dein Konto löschen.\n\nterminsuche.ch"],
+            'ch' => ['Konto lösche bestätige · terminsuche.ch',
+                "Hoi\n\nFür s Konto mit dere E-Mail-Adrässe uf terminsuche.ch isch d Löschig beantragt worde. Wenn du das gsi bisch, mach de Link uf und bestätig d Löschig:\n\n{link}\n\nMit de Bestätigung wärded dis Konto und alli Passkeys endgültig glöscht. Danach chasch mit dere glichlige Adrässe es neus Konto erstelle. Dini Umfrage und Terminsuechi blibed bis zum Ablauf bestah. Du chasch si aber nüme verwalte, will die gspeicherete Admin-Links mit em Konto verschwinded.\n\nDe Link isch en Stund gültig und funktioniert nur einisch.\n\nDu häsch das nöd beantragt? Denn ignorier die Nachricht. Dis Konto blibt, wie s isch. Leit die E-Mail nöd wiiter. Wer si het, cha dis Konto lösche.\n\nterminsuche.ch"],
+        ];
+        [$subj, $text] = $T[$lang] ?? $T['de'];
+        return [$subj, str_replace('{link}', $link, $text)];
+    }
+
+    /**
+     * Seit 2.140.0 (additiv): «Konto per E-Mail-Bestätigung löschen» für Personen, die Passwort UND Ersatzschlüssel verloren haben.
+     * Schritt 1 (nicht angemeldet): sendet einen Löschlink an die Adresse. Antwortet IMMER gleich (keine Auskunft, ob ein Konto existiert).
+     * Gesendet wird nur an Konten mit E-Mail-Adresse (Typ mail/comfort). Das Token liegt nur als SHA-256 im Konto (additives Feld «del» = [h, e]),
+     * gilt DEL_MAIL_TTL Sekunden und einmal. ZERO-KNOWLEDGE: Es wird kein Schlüssel und nichts Entschlüsseltes gebraucht, nur der Datensatz entfällt.
+     * BACKWARD COMPATIBILITY: neue Aktionen und optionale Felder «del», «dlDay», bestehende Konten und Antworten unverändert.
+     */
+    private function accDelMail(): array
+    {
+        $b = $this->post('mail', self::RATE_MAIL);
+        try { $this->s->rateLimit('del_mail_day', self::RATE_RESET_MAIL_DAY, 86400); $dayOk = true; } catch (ApiException) { $dayOk = false; }
+        $user = strtolower(trim(Support::str($b, 'user')));
+        $send = null;
+        if ($dayOk && self::validEmail($user) && $this->mailEnabled()) {
+            try {
+                $this->accountOp($user, function (array &$acc) use (&$send) {
+                    if (!\in_array($acc['type'] ?? '', ['mail', 'comfort'], true)) return 'forbidden';
+                    if ((int) ($acc['lastMail'] ?? 0) > time() - self::MAIL_GAP) return 'mail_wait';
+                    $day = gmdate('Ymd'); $dd = \is_array($acc['dlDay'] ?? null) ? $acc['dlDay'] : [];
+                    $cnt = ($dd[0] ?? '') === $day ? (int) ($dd[1] ?? 0) : 0;
+                    if ($cnt >= self::DEL_MAIL_ACC_DAY) return 'mail_wait';
+                    $tok = self::b32(random_bytes(20));
+                    $acc['del'] = ['h' => hash('sha256', $tok), 'e' => time() + self::DEL_MAIL_TTL];
+                    $acc['lastMail'] = time(); $acc['dlDay'] = [$day, $cnt + 1];
+                    $send = $tok;
+                    return ['ok' => true];
+                });
+            } catch (ApiException) { $send = null; }
+        }
+        if ($send !== null) {
+            [$subj, $text] = $this->deleteMailText(self::lang($b), $user, $send);
+            if (!MailHtml::send($this->mailer(), $user, $subj, $text, self::lang($b), 'account_delete')) {
+                // Versand fehlgeschlagen: Token wieder verwerfen. Die Antwort bleibt gleich, damit nichts über das Konto verraten wird.
+                try { $this->accountOp($user, function (array &$acc) { unset($acc['del']); $acc['lastMail'] = 0; return ['ok' => true]; }); } catch (ApiException) {}
+            }
+        }
+        usleep(random_int(100000, 250000));
+        return [200, ['ok' => true]];
+    }
+
+    /**
+     * Seit 2.140.0 (additiv), Schritt 2 (Link aus der Mail, nicht angemeldet): Konto endgültig löschen. Body: user (Adresse), code (Token).
+     * Löscht den Konto-Datensatz (Tresor, Passkeys, 2FA, Komfort-Hinterlegung), die Passkey-Zuordnung und die Mitgliedschaften in Organisationen.
+     * Admins einer Organisation werden abgewiesen (org_admin), wie bei acc_delete. Umfragen und Terminsuchen bleiben bis zum Ablauf bestehen.
+     * Verweise «al:» auf dieses Konto (frühere E-Mail-Wechsel) werden mit entfernt, damit keine Adresse auf ein später neu erstelltes Konto zeigt.
+     * Bewusst ohne 2FA-Nachweis: Der Weg ist für Personen gedacht, die Passwort, Ersatzschlüssel und 2FA nicht mehr haben (Entscheid Variante A, 30.11.2026).
+     */
+    private function accDelConfirm(): array
+    {
+        $b = $this->post('acc', self::RATE_ACC);
+        $user = strtolower(trim(Support::str($b, 'user')));
+        if (!self::validEmail($user)) throw new ApiException('forbidden', 403);
+        $h = hash('sha256', self::codeField($b));
+        return [200, $this->accountOp($user, function (array &$acc) use ($h, $user) {
+            $d = \is_array($acc['del'] ?? null) ? $acc['del'] : null;
+            if (!\in_array($acc['type'] ?? '', ['mail', 'comfort'], true) || !$d || (int) ($d['e'] ?? 0) < time() || !hash_equals((string) ($d['h'] ?? ''), $h)) return 'forbidden';
+            $key = $this->accKey($user);
+            try { if (($this->options['licenses'] ?? null) instanceof LicenseService) $this->orgStore()->dropAccount($key); }
+            catch (ApiException $e2) { return $e2->errorCode; }
+            catch (\Throwable) { /* Tabellen fehlen (vor dem Update): ignorieren */ }
+            $this->pkIndexDrop(Passkey::ids($acc));
+            try { $this->db->exec('DELETE FROM ' . $this->t('meta') . " WHERE k LIKE 'al:%' AND v = ?", [$key]); } catch (\Throwable) {}
+            $acc = null;
+            return ['ok' => true];
+        })];
+    }
+
     /**
      * Seit 2.137.0 – KONTO-PFLICHT BEI DER BESTELLUNG (Entscheid des Inhabers 29.11.2026): Eine Premium-Bestellung verlangt einen Nachweis
      * für ein Komfort-Konto, damit Kundinnen und Kunden ihr Passwort selbst per Reset-Link zurücksetzen können (weniger Supportanfragen).
@@ -1178,7 +1275,7 @@ final class FormApi
             // LEGACY NORMALIZATION: Reste früher Testkonten (verifyHash/resetHash) werden entfernt.
             unset($acc['escrow'], $acc['verifyHash'], $acc['verifyExp'], $acc['resetHash'], $acc['resetExp']);
             $acc['type'] = $comfortNow ? 'comfort' : 'mail'; $acc['recHash'] = $rec['hash']; $acc['wrappedRec'] = $rec['wrapped']; $acc['lastMail'] = time();
-            unset($acc['pend']); // seit 2.100.0 (SICHERHEIT): neuer Ersatzschlüssel – offene E-Mail-Änderung verfällt
+            unset($acc['pend'], $acc['del']); // seit 2.100.0 (SICHERHEIT): neuer Ersatzschlüssel, offene E-Mail-Änderung verfällt (seit 2.140.0 auch ein offener Löschlink)
             if ($comfortNow) $acc['escrow'] = $this->escrowSeal($accKey, $code);
             return ['ok' => true];
         });

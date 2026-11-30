@@ -325,6 +325,13 @@ $config = $this->configJson;
         <div class="field"><label for="rmUser" data-i="accMail"></label><input type="email" id="rmUser" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"></div>
         <button class="btn btn-accent" type="submit" data-i="forgotMailBtn"></button>
       </form>
+      <!-- Seit 2.140.0: Konto per E-Mail-Bestätigung löschen (für Personen ohne Passwort und Ersatzschlüssel) -->
+      <form class="panel" id="formDelMail" novalidate hidden>
+        <h3 style="margin:0 0 6px" data-i="delMailH"></h3>
+        <p class="hint" style="margin-top:0" data-i="delMailText"></p>
+        <div class="field"><label for="dmUser" data-i="accMail"></label><input type="email" id="dmUser" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"></div>
+        <button class="btn btn-ghost" type="submit" data-i="delMailBtn"></button>
+      </form>
     </div>
     <div id="keyPanel" class="panel" hidden>
       <span class="pill" data-i="keyPill"></span>
@@ -343,6 +350,22 @@ $config = $this->configJson;
           <div class="row"><button class="btn btn-accent" type="submit" data-i="keySave"></button></div>
         </form>
       </details>
+    </div>
+    <!-- Seit 2.140.0: Bestätigungsseite für den Löschlink aus der E-Mail (#del.<Adresse>.<Token>) -->
+    <div id="delPanel" class="panel" hidden>
+      <span class="pill" data-i="delPill"></span>
+      <h2 id="delH" tabindex="-1" data-i="delH" style="margin:12px 0 8px;outline:0"></h2>
+      <p id="delText"></p>
+      <p data-i="delText2" style="margin-top:10px"></p>
+      <form id="formDel" novalidate>
+        <label class="check" style="margin:16px 0 14px"><input type="checkbox" id="delOk"><span data-i="delOk"></span></label>
+        <div class="row"><button class="btn btn-danger" type="submit" id="btnDelGo" data-i="delGo" disabled></button><button class="btn btn-ghost" type="button" id="btnDelCancel" data-i="delCancel"></button></div>
+      </form>
+    </div>
+    <div id="delDone" class="panel" hidden>
+      <h2 id="delDoneH" tabindex="-1" data-i="delDoneH" style="margin:0 0 8px;outline:0"></h2>
+      <p data-i="delDoneText"></p>
+      <div class="row" style="margin-top:16px"><button class="btn btn-accent" type="button" id="btnDelReg" data-i="delDoneBtn"></button></div>
     </div>
     <div id="accRecShow" class="panel" hidden>
       <h2 data-i="recH"></h2>

@@ -50,6 +50,8 @@ final class TerminApi
     /** Seit 2.126.0: 20'000 statt 200 – bei «Maximale Eintragungen pro Termin» (1–999) belegt jede Ja-Eintragung eine eigene Kennung (Platz),
      *  eine Umfrage braucht also bis zu (Optionen × Höchstzahl) Kennungen. Weiterhin begrenzt (Speicher), ca. 110 Byte je Kennung. */
     public const SLOT_MAX_POLL = 20000;
+    /** Seit 2.139.2 (SICHERHEIT): Anrechnung je Platz-Kennung auf das Datenbudget (Zeile inkl. Index, vgl. Kommentar zu SLOT_MAX_POLL). */
+    public const SLOT_BYTES = 110;
 
     private Support $s;
 
@@ -82,6 +84,7 @@ final class TerminApi
                 'attachment'  => $this->attachment(),
                 'detach'      => $this->detach(),
                 'delete'      => $this->delete(),
+                'check'       => $this->checkAdmin(), // seit 2.139.3 (additiv): Admin-Link prüfen, ohne etwas zu ändern
                 default       => throw new ApiException('unknown_action', 404),
             };
         } catch (ApiException $e) {
@@ -212,7 +215,8 @@ final class TerminApi
         $max = (int) ($this->options['maxBytes'] ?? 0);
         if ($max <= 0 || (!$always && random_int(1, 20) !== 1)) return;
         try {
-            $r = $this->db->one('SELECT COALESCE(SUM(data_length + index_length), 0) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (?, ?)', [$this->polls(), $this->votes()]);
+            // Seit 2.139.2: auch die Platz-Kennungen (poll_slots) zählen; fehlt die Tabelle (vor 2.125.0), wird sie hier einfach nicht gefunden.
+            $r = $this->db->one('SELECT COALESCE(SUM(data_length + index_length), 0) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (?, ?, ?)', [$this->polls(), $this->votes(), $this->db->t('poll_slots')]);
         } catch (\Throwable $e) { return; }
         if ($r && (int) $r['n'] >= $max) throw new ApiException('storage_full', 507);
     }
@@ -250,7 +254,8 @@ final class TerminApi
         }
         $this->legacy($id);
         $this->storageGuard(false);
-        $this->s->budget('bytes_day', \strlen($blob), self::BUDGET_DAY);
+        // Seit 2.139.2 (SICHERHEIT): Platz-Kennungen zählen zum Datenbudget (bisher nur der Stimm-Block).
+        $this->s->budget('bytes_day', \strlen($blob) + self::slotBytes($slots), self::BUDGET_DAY);
         $this->db->transaction(function () use ($id, $blob, $voteId, $ts, $slots) {
             $p = $this->poll($id, true);
             if (!empty($p['closed'])) throw new ApiException('closed', 409);
@@ -292,7 +297,14 @@ final class TerminApi
         $b = $this->adminBody(true);
         if (!Support::validId($b['voteId'])) throw new ApiException('not_found', 404);
         // Seit 2.70.0: Datenbudget auch für Änderungen ohne Admin-Token (eigene Transaktion, deshalb vor der Haupttransaktion)
-        if ($b['token'] === '' && $b['editToken'] !== '') $this->s->budget('bytes_day', \strlen($b['blob']), self::BUDGET_DAY);
+        // Seit 2.139.2 (SICHERHEIT): auch Änderungen MIT Admin-Token belasten das Budget – angerechnet wird nur das Wachstum gegenüber
+        // dem bisherigen Block (wie FormApi::update), dazu die Platz-Kennungen. Vorher konnte ein Client Stimmen eigener Umfragen ohne
+        // Budget auf 64 KB aufblähen und so die globale Speichergrenze (storageGuard) für alle füllen.
+        // BACKWARD COMPATIBILITY: API, Felder und Antworten unverändert; normale Änderungen liegen weit unter BUDGET_DAY (50 MB je Client und Tag).
+        $own = $b['token'] === '' && $b['editToken'] !== '';
+        $grow = $own ? \strlen($b['blob']) : $this->growth($this->votes(), 'poll_id = ? AND vote_id = ?', [$b['id'], $b['voteId']], \strlen($b['blob']));
+        $grow += self::slotBytes($b['slots']);
+        if ($grow > 0) $this->s->budget('bytes_day', $grow, self::BUDGET_DAY);
         $this->db->transaction(function () use ($b) {
             $p = $this->poll($b['id'], true);
             // Seit 2.70.0 (additiv): Mit Admin-Token wie bisher. Ohne Admin-Token darf der Absender seine EIGENE Stimme innerhalb VOTE_EDIT_SECONDS
@@ -333,6 +345,9 @@ final class TerminApi
     private function updatePoll(): array
     {
         $b = $this->adminBody(true);
+        // Seit 2.139.2 (SICHERHEIT): Wachstum des Umfrage-Blocks belastet das Datenbudget (wie FormApi::update). Eigene Transaktion, deshalb davor.
+        $grow = $this->growth($this->polls(), 'id = ?', [$b['id']], \strlen($b['blob']));
+        if ($grow > 0) $this->s->budget('bytes_day', $grow, self::BUDGET_DAY);
         $this->db->transaction(function () use ($b) {
             $p = $this->poll($b['id'], true); $this->checkToken($p, $b['token']);
             $this->db->exec('UPDATE ' . $this->polls() . ' SET data = ? WHERE id = ?', [$b['blob'], $b['id']]);
@@ -355,6 +370,19 @@ final class TerminApi
         $b = $this->adminBody();
         $p = $this->poll($b['id']); $this->checkToken($p, $b['token']);
         $this->db->transaction(fn () => $this->deletePoll($b['id']));
+        return [200, ['ok' => true]];
+    }
+
+    /**
+     * Seit 2.139.3 (SICHERHEIT, additiv): prüft nur, ob der Admin-Token zur Umfrage passt (200 / 403 / 404) – ohne Nebenwirkung.
+     * Damit übernimmt das Konto einen per Link hinzugefügten Admin-Link einer Terminsuche nur, wenn er echt ist (wie bei Umfragen über «results»).
+     * Gleiche Grenzen wie die übrigen Admin-Aktionen (POST, Origin, Rate-Limit «admin»). Ein Token mit 24 Zufallszeichen ist nicht erratbar.
+     * BACKWARD COMPATIBILITY: bestehende Aktionen und Antworten unverändert; ältere Clients rufen «check» nicht auf.
+     */
+    private function checkAdmin(): array
+    {
+        $b = $this->adminBody();
+        $p = $this->poll($b['id']); $this->checkToken($p, $b['token']);
         return [200, ['ok' => true]];
     }
 
@@ -402,6 +430,22 @@ final class TerminApi
             $this->db->exec('DELETE FROM ' . $this->db->t('attachments') . ' WHERE poll_id = ?', [$b['id']]);
         });
         return [200, ['ok' => true]];
+    }
+
+    /** Seit 2.139.2: Anrechnung der Platz-Kennungen auf das Datenbudget (null/leer = 0). */
+    private static function slotBytes(?array $slots): int
+    {
+        return $slots ? \count($slots) * self::SLOT_BYTES : 0;
+    }
+
+    /**
+     * Seit 2.139.2: Wachstum eines bestehenden Blocks in Bytes (neue Länge minus bisherige, nie negativ). Fehlt die Zeile,
+     * zählt die volle neue Länge (die Anfrage scheitert danach ohnehin mit 404 – belastet wird nur das Budget des Absenders).
+     */
+    private function growth(string $table, string $where, array $args, int $newLen): int
+    {
+        $r = $this->db->one("SELECT LENGTH(data) AS n FROM $table WHERE $where", $args);
+        return max(0, $newLen - ($r ? (int) $r['n'] : 0));
     }
 
     // ---------------------------------------------------------------- Platz-Kennungen (seit 2.125.0)

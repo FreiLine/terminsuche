@@ -126,6 +126,9 @@ final class QrBill
     public static function draw(PdfWriter $pdf, string $lang, string $iban, array $cdtr, int $amountCents, ?array $dbtr, string $refType, string $ref, string $message): void
     {
         $L = self::LABELS[$lang] ?? self::LABELS['de'];
+        // Seit 2.139.2: Der Zahlteil bleibt normgerecht in Helvetica und schwarz, auch wenn der Beleg in Atkinson gesetzt ist
+        // (Swiss Implementation Guidelines QR-bill: Arial, Frutiger, Helvetica oder Liberation Sans). BACKWARD COMPATIBILITY: Zahlteil unverändert.
+        $prevMode = $pdf->qrMode(true);
         $top = 297.0 - 105.0;
         $cdtrLines = [$cdtr['name'], trim($cdtr['street'] . ' ' . $cdtr['nr']), trim($cdtr['zip'] . ' ' . $cdtr['city'])];
         $dbtrLines = $dbtr ? [$dbtr['name'], trim($dbtr['street'] . ' ' . $dbtr['nr']), trim($dbtr['zip'] . ' ' . $dbtr['city'])] : [];
@@ -171,8 +174,9 @@ final class QrBill
         $rx = 118.0; $ry = $top + 10.0;
         $ry = self::block($pdf, $rx, $ry, $L['account'], array_merge([self::formatIban($iban)], $cdtrLines), 8, 10, 4.2);
         if ($refShown !== '') $ry = self::block($pdf, $rx, $ry, $L['ref'], [$refShown], 8, 10, 4.2);
-        if ($message !== '') $ry = self::block($pdf, $rx, $ry, $L['info'], PdfWriter::wrap($message, 82, 10), 8, 10, 4.2);
+        if ($message !== '') $ry = self::block($pdf, $rx, $ry, $L['info'], PdfWriter::wrap($message, 82, 10, false, true), 8, 10, 4.2);
         self::block($pdf, $rx, $ry, $L['payer'], $dbtrLines ?: [''], 8, 10, 4.2);
+        $pdf->qrMode($prevMode);
     }
 
     /** Überschrift + Zeilen; liefert die nächste y-Position */

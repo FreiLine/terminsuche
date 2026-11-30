@@ -216,6 +216,22 @@ terminsuche.ch'],
         return [$m['subject'], str_replace(['{storeNote}', '{tagline}'], [$note, $tag], $m['body'])];
     }
 
+    /** Seit 2.140.0: Mail «Konto löschen bestätigen» in fr/it/en. [Betreff, Text] mit Platzhalter {link}. DE/CH stehen in FormApi::deleteMailText(). */
+    public const DELETE = [
+        'fr' => ['Confirmer la suppression du compte · terminsuche.ch',
+            "Bonjour\n\nLa suppression du compte lié à cette adresse e-mail a été demandée sur terminsuche.ch. Si c’est bien toi, ouvre ce lien et confirme la suppression :\n\n{link}\n\nAvec la confirmation, ton compte et toutes tes clés d’accès (passkeys) sont supprimés définitivement. Ensuite, tu peux créer un nouveau compte avec la même adresse. Tes sondages et tes recherches de dates restent disponibles jusqu’à leur expiration. Tu ne pourras plus les gérer, car les liens admin enregistrés disparaissent avec le compte.\n\nLe lien est valable une heure et ne fonctionne qu’une seule fois.\n\nTu n’as pas demandé cela ? Ignore ce message. Ton compte reste inchangé. Ne transfère pas cet e-mail. Quiconque l’a peut supprimer ton compte.\n\nterminsuche.ch"],
+        'it' => ['Conferma l’eliminazione dell’account · terminsuche.ch',
+            "Ciao\n\nSu terminsuche.ch è stata richiesta l’eliminazione dell’account collegato a questo indirizzo e-mail. Se sei stato tu, apri questo link e conferma l’eliminazione:\n\n{link}\n\nCon la conferma, il tuo account e tutte le tue passkey vengono eliminati definitivamente. Dopo puoi creare un nuovo account con lo stesso indirizzo. I tuoi sondaggi e le tue ricerche di date restano disponibili fino alla scadenza. Non potrai più gestirli, perché i link amministratore salvati scompaiono con l’account.\n\nIl link è valido per un’ora e funziona una sola volta.\n\nNon l’hai richiesto tu? Ignora questo messaggio. Il tuo account resta invariato. Non inoltrare questa e-mail. Chiunque la riceva può eliminare il tuo account.\n\nterminsuche.ch"],
+        'en' => ['Confirm account deletion · terminsuche.ch',
+            "Hello\n\nDeletion of the account linked to this email address was requested on terminsuche.ch. If that was you, open this link and confirm the deletion:\n\n{link}\n\nOnce you confirm, your account and all your passkeys are deleted permanently. After that, you can create a new account with the same address. Your surveys and date polls stay available until they expire. You will no longer be able to manage them, because the saved admin links disappear with the account.\n\nThe link is valid for one hour and works only once.\n\nDid not request this? Ignore this message. Your account stays unchanged. Do not forward this email. Anyone who has it can delete your account.\n\nterminsuche.ch"],
+    ];
+
+    /** Mail «Konto löschen bestätigen»: [Betreff, Text] ohne ersetzten {link} */
+    public static function delete(string $lang): ?array
+    {
+        return self::DELETE[$lang] ?? null;
+    }
+
     /** Mail «Passwort zurücksetzen»: [Betreff, Text] ohne ersetzte {link} */
     public static function reset(string $lang): ?array
     {

@@ -38,7 +38,7 @@
       orgReq: 'Deine Organisation verlangt die 2FA. Die letzte Methode kann nicht entfernt werden.',
       resetNote: 'Deine 2FA wurde am {d} von deiner Organisation zurückgesetzt. Richte sie neu ein, um die Teams wieder zu sehen.',
       lH: 'Zweiter Schritt der Anmeldung', lIntro: 'Bestätige deine Anmeldung mit einer deiner Methoden.', lTotp: 'Authenticator-App', lWa: 'Passkey / Schlüssel', lBackup: 'Wiederherstellungscode',
-      lCodeL: 'Code aus der App (6 Ziffern)', lBackupL: 'Wiederherstellungscode (z. B. ABCDE-FGHJK)', lOk: 'Bestätigen', lWaBtn: 'Mit Passkey oder Schlüssel bestätigen', lWaWait: 'Bitte bestätige auf deinem Gerät …', waOther: 'Dein Passkey gehört zu {d}. Auf dieser Domain funktioniert er nicht – melde dich dort an oder nutze die App oder einen Wiederherstellungscode.', onDomain: 'gilt für {d}',
+      lLostDel: 'Gerät verloren und keine Codes? Konto per E-Mail löschen', lCodeL: 'Code aus der App (6 Ziffern)', lBackupL: 'Wiederherstellungscode (z. B. ABCDE-FGHJK)', lOk: 'Bestätigen', lWaBtn: 'Mit Passkey oder Schlüssel bestätigen', lWaWait: 'Bitte bestätige auf deinem Gerät …', waOther: 'Dein Passkey gehört zu {d}. Auf dieser Domain funktioniert er nicht – melde dich dort an oder nutze die App oder einen Wiederherstellungscode.', onDomain: 'gilt für {d}',
       errBad: 'Das hat nicht gestimmt. Bitte versuche es erneut.', errExpired: 'Die Anmeldung ist abgelaufen. Bitte starte sie neu.', errLocked: 'Zu viele Fehlversuche: Das Konto ist vorübergehend gesperrt. Bitte versuche es später erneut.',
       errWa: 'Die Bestätigung mit dem Gerät hat nicht geklappt. Bitte versuche es erneut.', errLimit: 'Du hast die höchste Anzahl Methoden erreicht.', errExists: 'Dieser Passkey ist bereits hinzugefügt.',
       errNet: 'Netzwerkfehler. Bitte versuche es erneut.', errGeneric: 'Das hat nicht geklappt ({c}).', errSession: 'Deine Sitzung ist abgelaufen. Bitte melde dich neu an.'
@@ -62,7 +62,7 @@
       orgReq: 'Dini Organisation verlangt d 2FA. D letscht Methode cha nöd entfärnt werde.',
       resetNote: 'Dini 2FA isch am {d} vo diner Organisation zruggsetzt worde. Richt si neu ii, zum d Teams wider gseh.',
       lH: 'Zwöite Schritt vo de Aamäldig', lIntro: 'Bestätig dini Aamäldig mit eire vo dine Methode.', lTotp: 'Authenticator-App', lWa: 'Passkey / Schlüssel', lBackup: 'Wiederherstelligscode',
-      lCodeL: 'Code vo de App (6 Ziffere)', lBackupL: 'Wiederherstelligscode (z. B. ABCDE-FGHJK)', lOk: 'Bestätige', lWaBtn: 'Mit Passkey oder Schlüssel bestätige', lWaWait: 'Bitte bestätig uf dim Gerät …', waOther: 'Din Passkey ghört zu {d}. Uf dere Domain funktioniert er nöd – meld di det aa oder bruuch d App oder en Wiederherstelligscode.', onDomain: 'gilt für {d}',
+      lLostDel: 'Gerät verlore und kei Codes? Konto per E-Mail lösche', lCodeL: 'Code vo de App (6 Ziffere)', lBackupL: 'Wiederherstelligscode (z. B. ABCDE-FGHJK)', lOk: 'Bestätige', lWaBtn: 'Mit Passkey oder Schlüssel bestätige', lWaWait: 'Bitte bestätig uf dim Gerät …', waOther: 'Din Passkey ghört zu {d}. Uf dere Domain funktioniert er nöd – meld di det aa oder bruuch d App oder en Wiederherstelligscode.', onDomain: 'gilt für {d}',
       errBad: 'Das het nöd gstimmt. Bitte probier s nomal.', errExpired: 'D Aamäldig isch abgloffe. Bitte start si nöi.', errLocked: 'Zviel Fählversuech: S Konto isch vorübergehend gsperrt. Bitte probier s spöter nomal.',
       errWa: 'D Bestätigung mit em Gerät het nöd klappet. Bitte probier s nomal.', errLimit: 'Du hesch d höchsti Aazahl Methode erreicht.', errExists: 'De Passkey isch scho zuegfüegt.',
       errNet: 'Netzwärchfähler. Bitte probier s nomal.', errGeneric: 'Das het nöd klappet ({c}).', errSession: 'Dini Sitzig isch abgloffe. Bitte mäld di nöi aa.'
@@ -86,7 +86,7 @@
       orgReq: 'Ton organisation exige la 2FA. La dernière méthode ne peut pas être supprimée.',
       resetNote: 'Ta 2FA a été réinitialisée le {d} par ton organisation. Configure-la à nouveau pour revoir les équipes.',
       lH: 'Deuxième étape de la connexion', lIntro: 'Confirme ta connexion avec l’une de tes méthodes.', lTotp: 'Application', lWa: 'Clé d’accès / clé', lBackup: 'Code de récupération',
-      lCodeL: 'Code de l’application (6 chiffres)', lBackupL: 'Code de récupération (p. ex. ABCDE-FGHJK)', lOk: 'Confirmer', lWaBtn: 'Confirmer avec une clé d’accès ou une clé', lWaWait: 'Confirme sur ton appareil …', waOther: 'Ta clé d’accès appartient à {d}. Elle ne fonctionne pas sur ce domaine : connecte-toi là-bas ou utilise l’application ou un code de récupération.', onDomain: 'valable pour {d}',
+      lLostDel: 'Appareil perdu et aucun code ? Supprimer le compte par e-mail', lCodeL: 'Code de l’application (6 chiffres)', lBackupL: 'Code de récupération (p. ex. ABCDE-FGHJK)', lOk: 'Confirmer', lWaBtn: 'Confirmer avec une clé d’accès ou une clé', lWaWait: 'Confirme sur ton appareil …', waOther: 'Ta clé d’accès appartient à {d}. Elle ne fonctionne pas sur ce domaine : connecte-toi là-bas ou utilise l’application ou un code de récupération.', onDomain: 'valable pour {d}',
       errBad: 'Ce n’est pas correct. Réessaie.', errExpired: 'La connexion a expiré. Recommence.', errLocked: 'Trop de tentatives : le compte est temporairement bloqué. Réessaie plus tard.',
       errWa: 'La confirmation avec l’appareil a échoué. Réessaie.', errLimit: 'Tu as atteint le nombre maximal de méthodes.', errExists: 'Cette clé d’accès est déjà ajoutée.',
       errNet: 'Erreur réseau. Réessaie.', errGeneric: 'Ça n’a pas fonctionné ({c}).', errSession: 'Ta session a expiré. Connecte-toi à nouveau.'
@@ -110,7 +110,7 @@
       orgReq: 'La tua organizzazione richiede la 2FA. L’ultimo metodo non può essere rimosso.',
       resetNote: 'La tua 2FA è stata reimpostata il {d} dalla tua organizzazione. Configurala di nuovo per rivedere i team.',
       lH: 'Secondo passaggio dell’accesso', lIntro: 'Conferma l’accesso con uno dei tuoi metodi.', lTotp: 'App', lWa: 'Passkey / chiave', lBackup: 'Codice di recupero',
-      lCodeL: 'Codice dell’app (6 cifre)', lBackupL: 'Codice di recupero (p. es. ABCDE-FGHJK)', lOk: 'Conferma', lWaBtn: 'Conferma con passkey o chiave', lWaWait: 'Conferma sul tuo dispositivo …', waOther: 'La tua passkey appartiene a {d}. Su questo dominio non funziona: accedi lì oppure usa l’app o un codice di recupero.', onDomain: 'valida per {d}',
+      lLostDel: 'Dispositivo perso e nessun codice? Elimina l’account via e-mail', lCodeL: 'Codice dell’app (6 cifre)', lBackupL: 'Codice di recupero (p. es. ABCDE-FGHJK)', lOk: 'Conferma', lWaBtn: 'Conferma con passkey o chiave', lWaWait: 'Conferma sul tuo dispositivo …', waOther: 'La tua passkey appartiene a {d}. Su questo dominio non funziona: accedi lì oppure usa l’app o un codice di recupero.', onDomain: 'valida per {d}',
       errBad: 'Non è corretto. Riprova.', errExpired: 'L’accesso è scaduto. Ricomincia.', errLocked: 'Troppi tentativi: l’account è bloccato temporaneamente. Riprova più tardi.',
       errWa: 'La conferma con il dispositivo non è riuscita. Riprova.', errLimit: 'Hai raggiunto il numero massimo di metodi.', errExists: 'Questa passkey è già stata aggiunta.',
       errNet: 'Errore di rete. Riprova.', errGeneric: 'Non ha funzionato ({c}).', errSession: 'La tua sessione è scaduta. Accedi di nuovo.'
@@ -134,7 +134,7 @@
       orgReq: 'Your organisation requires 2FA. The last method cannot be removed.',
       resetNote: 'Your 2FA was reset by your organisation on {d}. Set it up again to see the teams.',
       lH: 'Second step of sign-in', lIntro: 'Confirm your sign-in with one of your methods.', lTotp: 'Authenticator app', lWa: 'Passkey / key', lBackup: 'Recovery code',
-      lCodeL: 'Code from the app (6 digits)', lBackupL: 'Recovery code (e.g. ABCDE-FGHJK)', lOk: 'Confirm', lWaBtn: 'Confirm with passkey or key', lWaWait: 'Please confirm on your device …', waOther: 'Your passkey belongs to {d}. It does not work on this domain – sign in there, or use the app or a recovery code.', onDomain: 'valid for {d}',
+      lLostDel: 'Lost your device and have no codes? Delete the account by email', lCodeL: 'Code from the app (6 digits)', lBackupL: 'Recovery code (e.g. ABCDE-FGHJK)', lOk: 'Confirm', lWaBtn: 'Confirm with passkey or key', lWaWait: 'Please confirm on your device …', waOther: 'Your passkey belongs to {d}. It does not work on this domain – sign in there, or use the app or a recovery code.', onDomain: 'valid for {d}',
       errBad: 'That was not correct. Please try again.', errExpired: 'The sign-in has expired. Please start again.', errLocked: 'Too many attempts: the account is temporarily locked. Please try again later.',
       errWa: 'Confirming with the device did not work. Please try again.', errLimit: 'You have reached the maximum number of methods.', errExists: 'This passkey has already been added.',
       errNet: 'Network error. Please try again.', errGeneric: 'That did not work ({c}).', errSession: 'Your session has expired. Please sign in again.'
@@ -244,6 +244,14 @@
       form.appendChild(el('p', { class: 'hint', text: tr('lIntro') }));
       if (methods.length > 1) form.appendChild(tabs);
       form.appendChild(body); form.appendChild(err);
+      // Seit 2.140.0: Ausweg für Personen ohne Gerät und ohne Codes (Konto per E-Mail-Bestätigung löschen). Nur, wenn die Seite eine Konto-Adresse liefert.
+      if (typeof H.accountUrl === 'function') {
+        form.appendChild(el('p', { class: 'hint mfa-lost' }, [btn(tr('lLostDel'), function () {
+          var u = H.accountUrl() + '#delmail';
+          finish(reject, Object.assign(new Error('cancelled'), { code: 'cancelled' }));
+          location.href = u;
+        }, 'btn-ghost')]));
+      }
       form.appendChild(el('div', { class: 'mfa-actions' }, [btn(tr('cancel'), function () { finish(reject, Object.assign(new Error('cancelled'), { code: 'cancelled' })); })]));
       form.addEventListener('submit', function (e) { e.preventDefault(); });
       dlg.addEventListener('cancel', function (e) { e.preventDefault(); finish(reject, Object.assign(new Error('cancelled'), { code: 'cancelled' })); });

@@ -54,6 +54,7 @@ final class MailHtml
         'account_key'   => ['mail', 'accent', 'account', 'confirm'],
         'account_reset' => ['key', 'accent', 'account', 'reset'],
         'account_email' => ['mail', 'accent', 'account', 'newaddr'],
+        'account_delete' => ['alert', 'coral', 'account', 'delete'], // seit 2.140.0
         'org_invite'    => ['org', 'accent', 'org', 'invite'],
         'org_join'      => ['team', 'accent', 'org', 'account'],
         // Premium (LicenseTexts::MAIL)
@@ -90,23 +91,23 @@ final class MailHtml
     private const T = [
         'de' => ['auto' => 'Diese Nachricht wurde automatisch von terminsuche.ch gesendet.', 'pay' => 'Jetzt bezahlen', 'inv' => 'PDF öffnen', 'alt' => 'terminsuche.ch Logo',
             'eyebrow' => ['account' => 'Konto', 'org' => 'Organisation', 'premium' => 'Premium', 'wd' => 'Widerruf', 'op' => 'Meldung an den Betreiber', 'monitor' => 'Speicher-Wächter'],
-            'btn' => ['confirm' => 'E-Mail-Adresse bestätigen', 'reset' => 'Neues Passwort festlegen', 'newaddr' => 'Neue Adresse bestätigen', 'invite' => 'Einladung öffnen', 'account' => 'Konto öffnen'],
+            'btn' => ['confirm' => 'E-Mail-Adresse bestätigen', 'reset' => 'Neues Passwort festlegen', 'newaddr' => 'Neue Adresse bestätigen', 'invite' => 'Einladung öffnen', 'account' => 'Konto öffnen', 'delete' => 'Löschung bestätigen'],
             'st' => ['crit' => 'Kritisch', 'warn' => 'Warnung', 'ok' => 'In Ordnung'], 'imp' => 'Wichtig', 'ft' => 'Eine Entwicklung der FreiLine GmbH'],
         'ch' => ['auto' => 'Die Nachricht isch automatisch vo terminsuche.ch gschickt worde.', 'pay' => 'Jetzt zahle', 'inv' => 'PDF ufmache', 'alt' => 'terminsuche.ch Logo',
             'eyebrow' => ['account' => 'Konto', 'org' => 'Organisation', 'premium' => 'Premium', 'wd' => 'Widerruf', 'op' => 'Meldig a de Betreiber', 'monitor' => 'Speicher-Wächter'],
-            'btn' => ['confirm' => 'E-Mail-Adrässe bestätige', 'reset' => 'Neus Passwort setze', 'newaddr' => 'Neui Adrässe bestätige', 'invite' => 'Iiladig ufmache', 'account' => 'Konto ufmache'],
+            'btn' => ['confirm' => 'E-Mail-Adrässe bestätige', 'reset' => 'Neus Passwort setze', 'newaddr' => 'Neui Adrässe bestätige', 'invite' => 'Iiladig ufmache', 'account' => 'Konto ufmache', 'delete' => 'Löschig bestätige'],
             'st' => ['crit' => 'Kritisch', 'warn' => 'Warnig', 'ok' => 'I Ornig'], 'imp' => 'Wichtig', 'ft' => 'E Entwicklig vo de FreiLine GmbH'],
         'fr' => ['auto' => 'Ce message a été envoyé automatiquement par terminsuche.ch.', 'pay' => 'Payer maintenant', 'inv' => 'Ouvrir le PDF', 'alt' => 'Logo terminsuche.ch',
             'eyebrow' => ['account' => 'Compte', 'org' => 'Organisation', 'premium' => 'Premium', 'wd' => 'Rétractation', 'op' => 'Message à l’exploitante', 'monitor' => 'Surveillance du stockage'],
-            'btn' => ['confirm' => 'Confirmer l’adresse e-mail', 'reset' => 'Définir un nouveau mot de passe', 'newaddr' => 'Confirmer la nouvelle adresse', 'invite' => 'Ouvrir l’invitation', 'account' => 'Ouvrir le compte'],
+            'btn' => ['confirm' => 'Confirmer l’adresse e-mail', 'reset' => 'Définir un nouveau mot de passe', 'newaddr' => 'Confirmer la nouvelle adresse', 'invite' => 'Ouvrir l’invitation', 'account' => 'Ouvrir le compte', 'delete' => 'Confirmer la suppression'],
             'st' => ['crit' => 'Critique', 'warn' => 'Avertissement', 'ok' => 'Correct'], 'imp' => 'Important', 'ft' => 'Un développement de FreiLine GmbH'],
         'it' => ['auto' => 'Questo messaggio è stato inviato automaticamente da terminsuche.ch.', 'pay' => 'Paga ora', 'inv' => 'Apri il PDF', 'alt' => 'Logo terminsuche.ch',
             'eyebrow' => ['account' => 'Account', 'org' => 'Organizzazione', 'premium' => 'Premium', 'wd' => 'Revoca', 'op' => 'Messaggio alla gestrice', 'monitor' => 'Controllo dello spazio'],
-            'btn' => ['confirm' => 'Conferma l’indirizzo e-mail', 'reset' => 'Imposta una nuova password', 'newaddr' => 'Conferma il nuovo indirizzo', 'invite' => 'Apri l’invito', 'account' => 'Apri l’account'],
+            'btn' => ['confirm' => 'Conferma l’indirizzo e-mail', 'reset' => 'Imposta una nuova password', 'newaddr' => 'Conferma il nuovo indirizzo', 'invite' => 'Apri l’invito', 'account' => 'Apri l’account', 'delete' => 'Conferma l’eliminazione'],
             'st' => ['crit' => 'Critico', 'warn' => 'Avviso', 'ok' => 'In ordine'], 'imp' => 'Importante', 'ft' => 'Uno sviluppo di FreiLine GmbH'],
         'en' => ['auto' => 'This message was sent automatically by terminsuche.ch.', 'pay' => 'Pay now', 'inv' => 'Open PDF', 'alt' => 'terminsuche.ch logo',
             'eyebrow' => ['account' => 'Account', 'org' => 'Organisation', 'premium' => 'Premium', 'wd' => 'Withdrawal', 'op' => 'Message to the operator', 'monitor' => 'Storage monitor'],
-            'btn' => ['confirm' => 'Confirm email address', 'reset' => 'Set a new password', 'newaddr' => 'Confirm new address', 'invite' => 'Open invitation', 'account' => 'Open account'],
+            'btn' => ['confirm' => 'Confirm email address', 'reset' => 'Set a new password', 'newaddr' => 'Confirm new address', 'invite' => 'Open invitation', 'account' => 'Open account', 'delete' => 'Confirm deletion'],
             'st' => ['crit' => 'Critical', 'warn' => 'Warning', 'ok' => 'OK'], 'imp' => 'Important', 'ft' => 'A product of FreiLine GmbH'],
     ];
 
@@ -378,7 +379,7 @@ final class MailHtml
         $body = self::body($text, $t, $kind);
         $pre = self::preheader($text);
         // Betreff als Überschrift ohne den Zusatz « – terminsuche.ch [Premium]» (Marke steht in der Kopfzeile)
-        $h1 = trim((string) preg_replace('/\s+[–-]\s*terminsuche\.ch(?:\s+Premium)?\s*$/u', '', $subject));
+        $h1 = trim((string) preg_replace('/\s+[–·-]\s*terminsuche\.ch(?:\s+Premium)?\s*$/u', '', $subject));
         if ($h1 === '') $h1 = $subject;
         $site = self::SITE; $v = '?v=' . self::V;
         $fonts = '@font-face{font-family:\'Atkinson Hyperlegible\';font-style:normal;font-weight:400;font-display:swap;src:url(' . $site . '/media/com_terminsuche/fonts/atkinson-400.woff2' . $v . ') format(\'woff2\');}'

@@ -1,0 +1,7 @@
+Schriften für die Beleg-PDFs (Rechnung, Quittung, Lizenzbeleg), seit 2.139.2
+
+atkinson-400.ttf, atkinson-700.ttf
+  Atkinson Hyperlegible Regular/Bold (Braille Institute of America), SIL Open Font License 1.1 (siehe OFL-Atkinson-Hyperlegible.txt).
+  Unverändert aus den Web-Schriften media/fonts/atkinson-400.woff2 bzw. atkinson-700.woff2 nach TrueType umgewandelt
+  (fontTools, nur Containerformat; Glyphen, Metriken und Namen unverändert). Einbettung in PDF ist erlaubt (fsType 0).
+  Liegt im Administrator-Teil (nicht öffentlich unter /media), weil nur der Server die Datei für die PDF-Erzeugung liest.
