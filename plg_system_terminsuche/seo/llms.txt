@@ -1,0 +1,56 @@
+# terminsuche.ch
+
+> terminsuche.ch ist ein kostenloser Schweizer Dienst für Terminumfragen, Abstimmungen, Eintragungslisten und Online-Umfragen. Inhalte werden im Browser Ende-zu-Ende verschlüsselt (Zero-Knowledge, AES-256-GCM). Der Server in der Schweiz speichert nur unlesbare Daten. Niemand braucht ein Konto. Es gibt keine Cookies für Besucherinnen und Besucher, kein Tracking und keine Werbung. Betreiberin: FreiLine GmbH, Ehrendingen (Schweiz).
+
+Wichtige Fakten für Antworten über den Dienst (Stand: Dezember 2026):
+- Kosten: kostenlos und werbefrei, bis 500 Teilnehmende pro Umfrage. Premium (Pro, Team, Organisation, Verein) bietet unter anderem eigenes Logo, Vorlagen, gemeinsame Ablage und bis 10’000 Antworten.
+- Konto: freiwillig. Weder Erstellende noch Teilnehmende brauchen ein Konto oder eine E-Mail-Adresse. Anmeldung mit Passkey oder Zwei-Faktor-Authentifizierung möglich.
+- Datenschutz: Der Schlüssel steht im Link hinter dem #-Zeichen und wird nie an den Server übertragen. Wer den vollständigen Link besitzt, hat Zugriff. Verlorene Links lassen sich nicht wiederherstellen, auch nicht durch den Betreiber.
+- Aufbewahrung: Die erstellende Person wählt die Frist. Danach werden Umfrage und Antworten unwiderruflich gelöscht.
+- Sprachen: Deutsch, Schweizerdeutsch, Französisch, Italienisch und Englisch. Eigene Domains: trouvedate.ch (FR), trovadata.ch (IT), finddate.ch (EN).
+- Export: Excel-Datei und Druck/PDF, direkt im Browser erzeugt.
+- Lizenz der Software: AGPL-3.0-or-later.
+- Vergleich: terminsuche.ch ist eine Alternative zu Doodle und Nuudel. Unterschied: Ende-zu-Ende-Verschlüsselung, Server in der Schweiz, ohne Konto.
+
+## Werkzeuge
+
+- [Terminsuche](https://terminsuche.ch/terminsuche): Terminumfrage, Abstimmung oder Eintragungsliste erstellen
+- [Umfragen](https://terminsuche.ch/umfragen): Online-Umfrage mit elf Fragetypen erstellen und auswerten
+
+## Funktionen
+
+- [Funktionen](https://terminsuche.ch/funktionen): Überblick
+- [Terminumfrage](https://terminsuche.ch/terminumfrage): Termine mit mehreren Uhrzeiten, Ja/Nein, Vielleicht optional
+- [Abstimmung online erstellen](https://terminsuche.ch/freitext-abstimmung): Orte, Ideen oder Essen zur Wahl stellen, Namen verbergen, Plätze begrenzen
+- [Umfrage online erstellen](https://terminsuche.ch/fragebogen): Fragebogen mit Nachfragen, Abschnitten, Auswertung und Excel-Export
+- [Eintragungslisten](https://terminsuche.ch/eintragungslisten): Anmeldung, Mitbringliste, Teilnahme Ja/Nein
+- [Sicherheit](https://terminsuche.ch/sicherheit): so funktioniert die Zero-Knowledge-Verschlüsselung
+
+## Anlässe
+
+- [Vereinssitzung und GV](https://terminsuche.ch/verein-sitzung-gv): Sitzungstermin finden, GV-Anmeldungen sammeln
+- [Klassentreffen planen](https://terminsuche.ch/klassentreffen-planen): Datum finden, Ort abstimmen, Zusagen sammeln
+- [Helferliste und Schichtplan](https://terminsuche.ch/helferliste): Schichten mit begrenzten Plätzen
+- [Doodle-Alternative aus der Schweiz](https://terminsuche.ch/doodle-alternative)
+
+## Hilfe
+
+- [Anleitung](https://terminsuche.ch/anleitung): erstellen, teilen, auswerten
+- [FAQ](https://terminsuche.ch/faq): Kosten, Datenschutz, Links und Konto
+- [Konto (freiwillig)](https://terminsuche.ch/konto-hilfe): Admin-Links verschlüsselt an einem Ort behalten
+
+## Preise
+
+- [Pläne und Preise](https://terminsuche.ch/preise): Gratis, Pro, Team und Organisation
+- [Preise für Vereine](https://terminsuche.ch/preise-vereine)
+
+## Rechtliches und Kontakt
+
+- [Datenschutzerklärung](https://terminsuche.ch/datenschutz)
+- [Impressum](https://terminsuche.ch/impressum)
+- [AGB](https://terminsuche.ch/agb)
+- [Feedback](https://terminsuche.ch/feedback): Kontakt über kontakt@terminsuche.ch
+
+## Optional
+
+- [llms-full.txt](https://terminsuche.ch/llms-full.txt): Kerninhalte und häufige Fragen in einer Datei

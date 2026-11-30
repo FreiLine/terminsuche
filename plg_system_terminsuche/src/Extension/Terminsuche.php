@@ -127,31 +127,65 @@ final class Terminsuche extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * seit 2.58.0: robots.txt je Domain. Grundlage ist /robots-base.txt (die bisherige robots.txt, umbenannt); die Zeilen «Sitemap:» werden durch die
-     * der aufgerufenen Domain ersetzt. Erreicht das Plugin über «RewriteRule ^robots\.txt$ index.php [L]» – nur im Mehrdomain-Modus aktiv.
+     * seit 2.58.0: robots.txt je Domain, seit 2.142.0 auch ohne Mehrdomain-Modus und versioniert.
+     * Inhalt: plugins/system/terminsuche/seo/robots.txt (im Paket). Fehlt die Datei, gilt wie bisher /robots-base.txt im Webroot.
+     * Die Zeilen «Sitemap:» werden durch die der aufgerufenen Domain ersetzt.
+     * Erreicht das Plugin nur über «RewriteRule ^(robots|llms|llms-full)\.txt$ index.php [L]» in der .htaccess,
+     * sonst liefert Apache eine physische Datei aus. BACKWARD COMPATIBILITY: ohne diese Regel ändert sich nichts.
      */
     private function robots(): void
     {
-        if (!Lang::multi()) return;
         $uri  = Uri::getInstance();
         $base = Uri::base(true);
-        if (substr($uri->getPath(), \strlen($base)) !== '/robots.txt') return;
+        $rel  = substr($uri->getPath(), \strlen($base));
+        if ($rel === '/llms.txt' || $rel === '/llms-full.txt') { $this->llms(substr($rel, 1)); return; } // seit 2.142.0
+        if ($rel !== '/robots.txt') return;
         $m = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         if ($m !== 'GET' && $m !== 'HEAD') return;
 
-        $txt = '';
-        $f = (\defined('JPATH_ROOT') ? JPATH_ROOT : '') . '/robots-base.txt';
-        if (is_file($f) && is_readable($f)) $txt = (string) @file_get_contents($f, false, null, 0, 20000);
+        $txt = $this->seoFile('robots.txt');
+        if ($txt === '') {
+            $f = (\defined('JPATH_ROOT') ? JPATH_ROOT : '') . '/robots-base.txt';
+            if (is_file($f) && is_readable($f)) $txt = (string) @file_get_contents($f, false, null, 0, 20000);
+        }
         if (trim($txt) === '') $txt = "User-agent: *\nAllow: /\n";
         $txt = preg_replace('~^[ \t]*Sitemap:.*(?:\r?\n|$)~im', '', $txt) ?? $txt;
-        $host = Lang::DOMAINS[$this->hostLang() ?? 'de'];
-        $txt = rtrim($txt) . "\n\nSitemap: https://" . $host . "/sitemap.xml\n";
+        $root = Lang::multi() ? 'https://' . Lang::DOMAINS[$this->hostLang() ?? 'de'] . '/' : rtrim(Uri::root(), '/') . '/';
+        $txt = rtrim($txt) . "\n\nSitemap: " . $root . "sitemap.xml\n";
+        $this->sendText($txt, $m === 'HEAD', false);
+    }
 
+    /**
+     * seit 2.142.0: llms.txt und llms-full.txt aus dem Paket (seo/), mit Zeichensatz UTF-8 (die statische Datei kam ohne Zeichensatz,
+     * Umlaute erschienen verstümmelt). Gleicher Inhalt auf allen Domains. «X-Robots-Tag: noindex»: KI-Systeme lesen die Datei,
+     * in der Websuche soll sie nicht als eigene Seite erscheinen. Fehlt die Datei im Paket, läuft die Anfrage normal weiter.
+     */
+    private function llms(string $name): void
+    {
+        $m = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if ($m !== 'GET' && $m !== 'HEAD') return;
+        $txt = $this->seoFile($name);
+        if ($txt === '') return;
+        $this->sendText($txt, $m === 'HEAD', true);
+    }
+
+    /** seit 2.142.0: Textdatei aus seo/ im Pluginordner (nur feste Namen, kein Pfad aus der Anfrage). */
+    private function seoFile(string $name): string
+    {
+        if (!\in_array($name, ['robots.txt', 'llms.txt', 'llms-full.txt'], true)) return '';
+        $f = \dirname(__DIR__, 2) . '/seo/' . $name;
+        return (is_file($f) && is_readable($f)) ? (string) @file_get_contents($f, false, null, 0, 200000) : '';
+    }
+
+    /** seit 2.142.0: Text mit UTF-8 ausliefern und die Anfrage beenden. */
+    private function sendText(string $txt, bool $head, bool $noindex): void
+    {
         http_response_code(200);
         header('Content-Type: text/plain; charset=utf-8');
         header('Cache-Control: public, max-age=3600');
         header('X-Content-Type-Options: nosniff');
-        if ($m !== 'HEAD') echo $txt;
+        if ($noindex) header('X-Robots-Tag: noindex');
+        if (!$head) echo $txt;
         $this->getApplication()->close();
     }
 

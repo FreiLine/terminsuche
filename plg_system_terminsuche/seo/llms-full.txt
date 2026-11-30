@@ -1,0 +1,62 @@
+# terminsuche.ch: Kerninhalte in einer Datei
+
+Stand: Dezember 2026 · Sprache: Deutsch (Schweizer Schreibweise) · Quelle: https://terminsuche.ch
+
+## Was ist terminsuche.ch?
+
+terminsuche.ch ist ein Dienst, um Termine zu finden, abzustimmen, Eintragungslisten zu führen und Online-Umfragen durchzuführen. Betreiberin ist die FreiLine GmbH in Ehrendingen (Schweiz). Die Grundfunktionen sind kostenlos. Es braucht weder Registrierung noch Konto. Der Dienst setzt keine Cookies für Besucherinnen und Besucher und verwendet kein Tracking, keine Werbung und keine externen Skripte.
+
+## Funktionen
+
+- Terminumfrage: Termine im Schweizer Datumsformat vorschlagen, auch mit mehreren Uhrzeiten am selben Tag und mit Dauer. Teilnehmende antworten mit Ja oder Nein, «Vielleicht» ist zuschaltbar. Der beste Termin wird hervorgehoben und lässt sich festlegen.
+- Abstimmung: Orte, Ideen oder Essen zur Wahl stellen. Ja/Nein oder eigene Antworten, auch nur Zahlen. Namen lassen sich für Teilnehmende verbergen. Pro Option lassen sich Plätze begrenzen.
+- Eintragungslisten: Datum + Text, Text + Datum, nur Text und Teilnahme Ja/Nein. Einsätze: Helferliste, Kuchenbuffet, Anmeldung zu einem Anlass.
+- Online-Umfrage (Fragebogen) mit elf Fragetypen: Einfach- und Mehrfachauswahl, Dropdown, Bildauswahl, kurze und lange Antwort, Skala, Sterne, Datum, Zahl, E-Mail-Adresse. Dazu Nachfragen, Abschnitte mit Fortschrittsbalken und ein Header-Bild. Auswertung mit Balken und Durchschnitt, einzelne Antworten, Excel-Export und Druck/PDF.
+- Admin-Link: Stimmen bearbeiten oder löschen, Umfrage beenden, Termin festlegen, Umfrage löschen.
+- Teilen per Messenger, E-Mail oder QR-Code. Oberfläche für Handy und Desktop, mit Hell- und Dunkelmodus.
+- Sprachen: Deutsch, Schweizerdeutsch, Französisch, Italienisch und Englisch.
+
+## Preise
+
+- Gratis: alle Grundfunktionen, bis 500 Teilnehmende pro Umfrage.
+- Premium (Pro, Team, Organisation): unter anderem eigenes Logo und eigene Farbe, Vorlagen, Zusatzfragen, Kalenderdatei, gemeinsame Ablage und bis 10’000 Antworten. Vereine erhalten Rabatt.
+- Aktuelle Preise: https://terminsuche.ch/preise
+
+## Datenschutz und Sicherheit
+
+- Zero-Knowledge-Verschlüsselung: Beim Erstellen entsteht im Browser ein zufälliger Schlüssel (AES-256-GCM, Web-Crypto-API).
+- Der Schlüssel steht im Link hinter dem #-Zeichen. Dieser Teil wird vom Browser nie an einen Server übertragen.
+- Der Server speichert nur verschlüsselte Daten auf einem Server in der Schweiz (Hosting bei Infomaniak).
+- Antworten auf Online-Umfragen sind zusätzlich mit einem öffentlichen Schlüssel der erstellenden Person verschlüsselt. Nur sie kann sie lesen.
+- Wer den vollständigen Link besitzt, kann die Inhalte lesen. Den Admin-Link teilt man nur mit Personen, die mitverwalten sollen.
+- Verlorene Links können nicht wiederhergestellt werden, weil auch der Betreiber den Schlüssel nie sieht.
+- Freiwilliges Konto mit Passkey oder Zwei-Faktor-Authentifizierung. Es speichert Admin-Links verschlüsselt.
+- Lizenz der Software: AGPL-3.0-or-later.
+
+## Anlässe
+
+- Vereinssitzung und GV: Sitzungstermin im Vorstand finden, GV-Anmeldungen mit der Liste «Teilnahme Ja/Nein» sammeln.
+- Klassentreffen und Feste: Datum finden, Ort per Abstimmung wählen, Zusagen und Mitbringliste sammeln.
+- Helferliste und Schichtplan: Schichten als Termine mit Dauer anlegen, Plätze pro Schicht begrenzen.
+
+## Häufige Fragen
+
+**Was kostet terminsuche.ch?** Die Grundfunktionen sind kostenlos und werbefrei, bis 500 Teilnehmende pro Umfrage. Premium ist kostenpflichtig.
+
+**Brauche ich ein Konto?** Nein. Weder die erstellende Person noch die Teilnehmenden brauchen ein Konto oder eine E-Mail-Adresse.
+
+**Kann der Betreiber meine Daten lesen?** Nein. Inhalte und Antworten werden im Browser verschlüsselt. Der Schlüssel wird nie an den Server übertragen.
+
+**Wo werden die Daten gespeichert?** Verschlüsselt auf einem Server in der Schweiz.
+
+**Wie lange werden die Daten gespeichert?** Die Aufbewahrungsdauer wählt man beim Erstellen. Danach werden Umfrage und alle Antworten unwiderruflich gelöscht.
+
+**Ist terminsuche.ch eine Alternative zu Doodle?** Ja. Der Ablauf ist ähnlich: Termine vorschlagen, Link teilen, abstimmen lassen. Unterschiede: kein Konto nötig, Ende-zu-Ende-Verschlüsselung, Server in der Schweiz, keine Werbung.
+
+**Ist eine Abstimmung anonym?** Teilnehmende geben einen Namen ein. Die erstellende Person kann die Namen für andere Teilnehmende verbergen. Eine Identitätsprüfung gibt es nicht.
+
+**Was ist der Unterschied zwischen Teilnehmer-Link und Admin-Link?** Mit dem Teilnehmer-Link stimmen Personen ab und sehen die Ergebnisse. Der Admin-Link ist vertraulich. Wer ihn hat, kann Stimmen bearbeiten oder löschen und die Umfrage beenden oder löschen.
+
+**Ich habe meinen Link verloren. Was nun?** Links können nicht wiederhergestellt werden. Hilfreich ist die Suche in Nachrichten und E-Mails. Ein freiwilliges Konto speichert Admin-Links künftig an einem Ort.
+
+**Wie melde ich Missbrauch?** Per E-Mail an kontakt@terminsuche.ch, ohne Admin-Links weiterzugeben.

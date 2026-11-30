@@ -3,6 +3,18 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.142.0
+
+- **robots.txt, llms.txt und llms-full.txt versioniert aus dem Plugin** (Entscheid des Inhabers 30.11.2026, Variante A).
+  - Live lieferte der Server eine fast leere robots.txt («User-agent: *», «Crawl-delay: 10», keine Sitemap) und eine llms.txt ohne Zeichensatz (Umlaute verstümmelt, Inhalt veraltet). llms-full.txt fehlte (404).
+  - Neu im Plugin unter `seo/`: `robots.txt` (Regeln wie im SEO-Konzept, kein Crawl-delay, KI-Crawler erlaubt, Umfrage-Links gesperrt), `llms.txt` und `llms-full.txt` (Stand Dezember 2026: fünf Sprachen, Premium, Passkey, Anlass-Seiten, AGPL-3.0-or-later).
+  - `robots()` arbeitet jetzt auch ohne Mehrdomain-Modus und ergänzt die Sitemap-Zeile der aufgerufenen Domain. Fehlt `seo/robots.txt`, gilt wie bisher `/robots-base.txt`.
+  - Neu `llms()`: liefert beide Dateien mit `Content-Type: text/plain; charset=utf-8`, `X-Robots-Tag: noindex` und einer Stunde Cache. Nur GET und HEAD, nur feste Dateinamen.
+  - **Voraussetzung:** In der .htaccess muss die Regel `RewriteRule ^(robots|llms|llms-full)\.txt$ index.php [L]` vor den Joomla-Regeln stehen. Ohne sie liefert Apache weiter die physischen Dateien aus.
+  - BACKWARD COMPATIBILITY: ohne die .htaccess-Regel keine Änderung. Kein SQL-Update.
+  - Plugin 2.15.21.
+  - Geprüft lokal (PHP 8.3, Stubs): 10 neue und 43 bisherige Prüfungen ohne Fehler.
+
 ## 2.141.0
 
 - **SEO: Werkzeugseiten aus der Suche, Titel und Beschreibungen, Anlass-Seiten, Fusszeile** (Auftrag des Inhabers 30.11.2026, Variante B: auf der Startseite ändert sich nichts Sichtbares).
