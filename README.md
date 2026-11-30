@@ -76,4 +76,4 @@ Sicherheitslücken bitte vertraulich melden, siehe [`SECURITY.md`](SECURITY.md).
 
 ## Beiträge
 
-Beiträge sind derzeit nur nach vorheriger Absprache möglich (kontakt@terminsuche.ch).
+Beiträge sind derzeit nur nach vorheriger Absprache möglich (https://terminsuche.ch/feedback).
