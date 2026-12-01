@@ -279,38 +279,43 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         </div>
         <p class="hint" id="mailOff" data-i="mailOff" hidden></p>
         <p class="note" data-i="typeBoth" style="margin-top:0"></p>
-        <!-- Seit 2.13.0: Komfort-Konto – Schieberegler «Maximale Sicherheit ↔ Komfort» (Standard: Sicherheit) -->
-        <div class="comfort-box" id="comfortBox" hidden>
-          <p class="comfort-h" id="comfortH" data-i="comfortH"></p>
-          <!-- Seit 2.14.0: grafischer Schieberegler «Super-sicher ↔ Ultra-sicher». Wert 0 = Maximaler Datenschutz, 1 = Komfort (Standard seit 2.14.1). -->
-          <div class="cs-hero" aria-hidden="true">
-            <div class="cs-shield-wrap">
-              <span class="cs-ring r1"></span><span class="cs-ring r2"></span><span class="cs-ring r3"></span><span class="cs-shock"></span>
-              <span class="cs-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <svg class="cs-shield" viewBox="0 0 64 72" width="96" height="108" focusable="false">
-                <defs><linearGradient id="csg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cs-a)"/><stop offset="1" stop-color="var(--cs-b)"/></linearGradient></defs>
-                <path class="cs-sh-body" d="M32 3 57 12v21c0 17-10.5 29.5-25 36C17.500 62.500 7 50 7 33V12z" fill="url(#csg)"/>
-                <path class="cs-sh-shine" d="M32 3 57 12v10C46 20 38 14 32 3z" fill="#fff" opacity=".18"/>
-                <g class="cs-ic cs-ic-lock" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="32" width="22" height="16" rx="4" fill="#fff" fill-opacity=".18"/><path d="M25.500 32v-5a6.500 6.500 0 0 1 13 0v5"/><circle cx="32" cy="40" r="1.800" fill="#fff"/></g>
-                <g class="cs-ic cs-ic-mail" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="29" width="26" height="19" rx="4" fill="#fff" fill-opacity=".18"/><path d="m21 33 11 8 11-8"/></g>
-              </svg>
-            </div>
-            <div class="cs-state"><strong id="comfortState"></strong><span id="comfortStateSub"></span><em id="comfortStateNote" class="cs-note"></em></div>
-          </div>
-          <div class="cs-control">
-            <span class="cs-end cs-end-l" data-i="sliderComfort"></span>
-            <div class="cs-track-wrap">
-              <div class="cs-track" aria-hidden="true"><span class="cs-fill"></span><span class="cs-thumb"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.500 20 5.500v6c0 5-3.400 8.800-8 10.500-4.600-1.700-8-5.500-8-10.500v-6z" fill="currentColor"/></svg></span></div>
-              <input type="range" id="comfortSlider" min="0" max="1" step="1" value="1" aria-labelledby="comfortH" aria-describedby="comfortDesc">
-            </div>
-            <span class="cs-end cs-end-r" data-i="sliderMax"></span>
-          </div>
-          <p class="comfort-desc" id="comfortDesc" aria-live="polite"></p>
-        </div>
         <div class="field"><label for="rUser" id="rUserLbl"></label><input type="text" id="rUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254"><p class="hint" id="rUserHint"></p></div>
         <div class="field"><label for="rPw" data-i="accPw"></label><input type="password" id="rPw" autocomplete="new-password" maxlength="200"><p class="hint" id="rPwHint"></p></div>
         <div class="field"><label for="rPw2" data-i="accPw2"></label><input type="password" id="rPw2" autocomplete="new-password" maxlength="200"></div>
+        <!-- Seit 2.145.0: Hinweis zur Standardstufe (einzeilig) über dem Button, Schieberegler nur noch als Option am Formularende. -->
+        <p class="hint cs-hint" id="comfortHint" aria-live="polite" hidden></p>
         <button class="btn btn-accent" type="submit" data-i="accRegister"></button>
+        <details class="cs-nerd" id="comfortNerd" hidden>
+          <summary data-i="nerdTitle"></summary>
+          <!-- Seit 2.13.0: Komfort-Konto – Schieberegler «Maximale Sicherheit ↔ Komfort» (Standard: Sicherheit) -->
+          <div class="comfort-box" id="comfortBox" hidden>
+            <p class="comfort-h" id="comfortH" data-i="comfortH"></p>
+            <!-- Seit 2.14.0: grafischer Schieberegler «Super-sicher ↔ Ultra-sicher». Wert 0 = Maximaler Datenschutz, 1 = Komfort (Standard seit 2.14.1). -->
+            <div class="cs-hero" aria-hidden="true">
+              <div class="cs-shield-wrap">
+                <span class="cs-ring r1"></span><span class="cs-ring r2"></span><span class="cs-ring r3"></span><span class="cs-shock"></span>
+                <span class="cs-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <svg class="cs-shield" viewBox="0 0 64 72" width="96" height="108" focusable="false">
+                  <defs><linearGradient id="csg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cs-a)"/><stop offset="1" stop-color="var(--cs-b)"/></linearGradient></defs>
+                  <path class="cs-sh-body" d="M32 3 57 12v21c0 17-10.5 29.5-25 36C17.500 62.500 7 50 7 33V12z" fill="url(#csg)"/>
+                  <path class="cs-sh-shine" d="M32 3 57 12v10C46 20 38 14 32 3z" fill="#fff" opacity=".18"/>
+                  <g class="cs-ic cs-ic-lock" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="32" width="22" height="16" rx="4" fill="#fff" fill-opacity=".18"/><path d="M25.500 32v-5a6.500 6.500 0 0 1 13 0v5"/><circle cx="32" cy="40" r="1.800" fill="#fff"/></g>
+                  <g class="cs-ic cs-ic-mail" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="29" width="26" height="19" rx="4" fill="#fff" fill-opacity=".18"/><path d="m21 33 11 8 11-8"/></g>
+                </svg>
+              </div>
+              <div class="cs-state"><strong id="comfortState"></strong><span id="comfortStateSub"></span><em id="comfortStateNote" class="cs-note"></em></div>
+            </div>
+            <div class="cs-control">
+              <span class="cs-end cs-end-l" data-i="sliderComfort"></span>
+              <div class="cs-track-wrap">
+                <div class="cs-track" aria-hidden="true"><span class="cs-fill"></span><span class="cs-thumb"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.500 20 5.500v6c0 5-3.400 8.800-8 10.500-4.600-1.700-8-5.500-8-10.500v-6z" fill="currentColor"/></svg></span></div>
+                <input type="range" id="comfortSlider" min="0" max="1" step="1" value="1" aria-labelledby="comfortH" aria-describedby="comfortDesc">
+              </div>
+              <span class="cs-end cs-end-r" data-i="sliderMax"></span>
+            </div>
+            <p class="comfort-desc" id="comfortDesc" aria-live="polite"></p>
+          </div>
+        </details>
       </form>
       <form class="panel" id="formRec" novalidate hidden>
         <div class="field"><label for="cUser" data-i="accUserOrMail"></label><input type="text" id="cUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254"><p class="hint" id="cUserHint" data-i="recModeHint"></p></div>

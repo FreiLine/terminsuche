@@ -260,35 +260,6 @@ $contact = (string) ($this->urls['contact'] ?? '');
           <label class="pm-accopt"><input type="radio" name="accType" value="mail" checked><span><strong><?php echo $o('accTypeMail'); ?></strong><small><?php echo $o('accTypeMailD'); ?></small></span></label>
           <label class="pm-accopt"><input type="radio" name="accType" value="zk"><span><strong><?php echo $o('accTypeZk'); ?></strong><small><?php echo $o('accTypeZkD'); ?></small></span></label>
         </div>
-        <div class="comfort-box" id="pmComfort" hidden
-            data-t-comfort="<?php echo $o('sliderComfort'); ?>" data-s-comfort="<?php echo $o('sliderComfortSub'); ?>" data-n-comfort="<?php echo $o('sliderComfortNote'); ?>" data-d-comfort="<?php echo $o('comfortDescComfort'); ?>"
-            data-t-max="<?php echo $o('sliderMax'); ?>" data-s-max="<?php echo $o('sliderMaxSub'); ?>" data-d-max="<?php echo $o('comfortDescMax'); ?>">
-          <p class="comfort-h" id="pmComfortH"><?php echo $o('comfortH'); ?></p>
-          <!-- Seit 2.14.0: grafischer Schieberegler «Super-sicher ↔ Ultra-sicher». Wert 0 = Maximaler Datenschutz, 1 = Komfort (Standard seit 2.14.1). -->
-          <div class="cs-hero" aria-hidden="true">
-            <div class="cs-shield-wrap">
-              <span class="cs-ring r1"></span><span class="cs-ring r2"></span><span class="cs-ring r3"></span><span class="cs-shock"></span>
-              <span class="cs-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <svg class="cs-shield" viewBox="0 0 64 72" width="96" height="108" focusable="false">
-                <defs><linearGradient id="pmcsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cs-a)"/><stop offset="1" stop-color="var(--cs-b)"/></linearGradient></defs>
-                <path class="cs-sh-body" d="M32 3 57 12v21c0 17-10.5 29.5-25 36C17.500 62.500 7 50 7 33V12z" fill="url(#pmcsg)"/>
-                <path class="cs-sh-shine" d="M32 3 57 12v10C46 20 38 14 32 3z" fill="#fff" opacity=".18"/>
-                <g class="cs-ic cs-ic-lock" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="32" width="22" height="16" rx="4" fill="#fff" fill-opacity=".18"/><path d="M25.500 32v-5a6.500 6.500 0 0 1 13 0v5"/><circle cx="32" cy="40" r="1.800" fill="#fff"/></g>
-                <g class="cs-ic cs-ic-mail" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="29" width="26" height="19" rx="4" fill="#fff" fill-opacity=".18"/><path d="m21 33 11 8 11-8"/></g>
-              </svg>
-            </div>
-            <div class="cs-state"><strong id="pmComfortState"></strong><span id="pmComfortStateSub"></span><em id="pmComfortStateNote" class="cs-note"></em></div>
-          </div>
-          <div class="cs-control">
-            <span class="cs-end cs-end-l" ><?php echo $o('sliderComfort'); ?></span>
-            <div class="cs-track-wrap">
-              <div class="cs-track" aria-hidden="true"><span class="cs-fill"></span><span class="cs-thumb"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.500 20 5.500v6c0 5-3.400 8.800-8 10.500-4.600-1.700-8-5.500-8-10.500v-6z" fill="currentColor"/></svg></span></div>
-              <input type="range" id="pmComfortSlider" min="0" max="1" step="1" value="1" aria-labelledby="pmComfortH" aria-describedby="pmComfortDesc">
-            </div>
-            <span class="cs-end cs-end-r" ><?php echo $o('sliderMax'); ?></span>
-          </div>
-          <p class="comfort-desc" id="pmComfortDesc" aria-live="polite"></p>
-        </div>
         <label class="pm-f" id="pmUserWrap" hidden><span><?php echo $o('accUser'); ?></span><input type="text" id="pmAccUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"></label>
         <div class="pm-grid">
           <label class="pm-f"><span><?php echo $o('accPw'); ?></span><input type="password" id="pmAccPw" autocomplete="new-password" maxlength="200"></label>
@@ -300,8 +271,42 @@ $contact = (string) ($this->urls['contact'] ?? '');
       <?php /* Seit 2.135.6: AGB-Häkchen (nicht vorangekreuzt; der Server verlangt «terms»). Der Link öffnet in neuem Tab, damit die Eingaben erhalten bleiben. */ ?>
       <label class="pm-check"><input type="checkbox" name="terms" required aria-required="true"> <span><?php echo $termsLabel; ?></span></label>
       <p class="pm-note"><?php echo $o('vatNote'); ?></p>
+      <?php /* Seit 2.145.0: Hinweis zur Standardstufe über dem Button, Schieberegler nur noch als Option am Formularende (für Profis). */ ?>
+      <p class="pm-note pm-cshint" id="pmComfortHint" aria-live="polite" hidden data-on="<?php echo $o('comfortHintOn'); ?>" data-max="<?php echo $o('comfortHintMax'); ?>"></p>
       <p class="pm-err" id="pmErr" role="alert" hidden></p>
       <button type="submit" class="pm-btn pm-btn--main" id="pmSubmit" data-sending="<?php echo $o('sending'); ?>"><?php echo $o('submit'); ?></button>
+      <details class="cs-nerd pm-nerd" id="pmNerd" hidden>
+        <summary><?php echo $o('nerdTitle'); ?></summary>
+          <div class="comfort-box" id="pmComfort" hidden
+              data-t-comfort="<?php echo $o('sliderComfort'); ?>" data-s-comfort="<?php echo $o('sliderComfortSub'); ?>" data-n-comfort="<?php echo $o('sliderComfortNote'); ?>" data-d-comfort="<?php echo $o('comfortDescComfort'); ?>"
+              data-t-max="<?php echo $o('sliderMax'); ?>" data-s-max="<?php echo $o('sliderMaxSub'); ?>" data-d-max="<?php echo $o('comfortDescMax'); ?>">
+            <p class="comfort-h" id="pmComfortH"><?php echo $o('comfortH'); ?></p>
+            <!-- Seit 2.14.0: grafischer Schieberegler «Super-sicher ↔ Ultra-sicher». Wert 0 = Maximaler Datenschutz, 1 = Komfort (Standard seit 2.14.1). -->
+            <div class="cs-hero" aria-hidden="true">
+              <div class="cs-shield-wrap">
+                <span class="cs-ring r1"></span><span class="cs-ring r2"></span><span class="cs-ring r3"></span><span class="cs-shock"></span>
+                <span class="cs-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <svg class="cs-shield" viewBox="0 0 64 72" width="96" height="108" focusable="false">
+                  <defs><linearGradient id="pmcsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cs-a)"/><stop offset="1" stop-color="var(--cs-b)"/></linearGradient></defs>
+                  <path class="cs-sh-body" d="M32 3 57 12v21c0 17-10.5 29.5-25 36C17.500 62.500 7 50 7 33V12z" fill="url(#pmcsg)"/>
+                  <path class="cs-sh-shine" d="M32 3 57 12v10C46 20 38 14 32 3z" fill="#fff" opacity=".18"/>
+                  <g class="cs-ic cs-ic-lock" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="32" width="22" height="16" rx="4" fill="#fff" fill-opacity=".18"/><path d="M25.500 32v-5a6.500 6.500 0 0 1 13 0v5"/><circle cx="32" cy="40" r="1.800" fill="#fff"/></g>
+                  <g class="cs-ic cs-ic-mail" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="29" width="26" height="19" rx="4" fill="#fff" fill-opacity=".18"/><path d="m21 33 11 8 11-8"/></g>
+                </svg>
+              </div>
+              <div class="cs-state"><strong id="pmComfortState"></strong><span id="pmComfortStateSub"></span><em id="pmComfortStateNote" class="cs-note"></em></div>
+            </div>
+            <div class="cs-control">
+              <span class="cs-end cs-end-l" ><?php echo $o('sliderComfort'); ?></span>
+              <div class="cs-track-wrap">
+                <div class="cs-track" aria-hidden="true"><span class="cs-fill"></span><span class="cs-thumb"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.500 20 5.500v6c0 5-3.400 8.800-8 10.500-4.600-1.700-8-5.500-8-10.500v-6z" fill="currentColor"/></svg></span></div>
+                <input type="range" id="pmComfortSlider" min="0" max="1" step="1" value="1" aria-labelledby="pmComfortH" aria-describedby="pmComfortDesc">
+              </div>
+              <span class="cs-end cs-end-r" ><?php echo $o('sliderMax'); ?></span>
+            </div>
+            <p class="comfort-desc" id="pmComfortDesc" aria-live="polite"></p>
+          </div>
+      </details>
     </form>
     <div class="pm-done" id="pmDone" hidden tabindex="-1"<?php if ($this->online) : ?> data-def="<?php echo $o('doneTextDef'); ?>" data-wait="<?php echo $o('payWait'); ?>" data-paid-title="<?php echo $o('paidTitle'); ?>" data-paid-text="<?php echo $o('paidText'); ?>" data-paid-my="<?php echo $o('paidMy'); ?>" data-nokey="<?php echo $o('payNoKey'); ?>" data-title="<?php echo $o('doneTitle'); ?>" data-review-title="<?php echo $o('clubReviewTitle'); ?>" data-review-text="<?php echo $o('clubReviewText'); ?>" data-closed-text="<?php echo $o('clubClosedText'); ?>"<?php endif; ?>>
       <h3 id="pmDoneTitle"><?php echo $o('doneTitle'); ?></h3>
@@ -467,7 +472,7 @@ $contact = (string) ($this->urls['contact'] ?? '');
     </div>
   </section>
   <div id="pmErrs" hidden
-<?php foreach (['e_generic','e_bad_email','e_bad_zip','e_accept_required','e_terms_required','e_rate_limited','e_orders_disabled','e_unknown_key','e_bad_field','e_month_unavailable','e_bad_seats','e_seats_unavailable','e_bad_clubname','e_bad_clubproof','e_club_unavailable','e_admin_required','e_admin_invalid','e_admin_is_key','e_admin_missing','e_mail_unavailable','e_update_required','e_no_email','e_acc_required','e_acc_not_comfort','e_acc_mismatch','e_acc_unavailable','e_acc_mfa','priceClub','priceYear','priceMonth','priceMonthNote','priceFlat'] as $k) echo ' data-' . str_replace('_', '-', $k) . '="' . $o($k) . '"'; ?>></div>
+<?php foreach (['e_generic','e_bad_email','e_bad_zip','e_accept_required','e_terms_required','e_rate_limited','e_orders_disabled','e_unknown_key','e_bad_field','e_month_unavailable','e_bad_seats','e_seats_unavailable','e_bad_clubname','e_bad_clubproof','e_club_unavailable','e_admin_required','e_admin_invalid','e_admin_is_key','e_admin_missing','e_mail_unavailable','e_update_required','e_no_email','e_acc_required','e_acc_not_comfort','e_acc_mismatch','e_acc_unavailable','e_acc_mfa','e_mail_unverified','priceClub','priceYear','priceMonth','priceMonthNote','priceFlat'] as $k) echo ' data-' . str_replace('_', '-', $k) . '="' . $o($k) . '"'; ?>></div>
 <?php endif; ?>
 
   <section class="pm-why">

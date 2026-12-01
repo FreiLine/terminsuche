@@ -3,6 +3,33 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.145.0
+
+- **Konto erstellen: Schieberegler «Sicherheitsstufe» nur noch als Option am Formularende** (Auftrag des Inhabers 01.12.2026). Normale Nutzer verwirrte der Regler mehr, als er nützte. Er steht jetzt in einem aufklappbaren Bereich «Für Privacy-Nerds: Sicherheitsstufe ändern» unter dem Knopf «Konto erstellen». Das gilt für die Konto-Seite und für das Konto bei der Bestellung auf /preise.
+  - **Hinweis über dem Knopf (einzeilig, 5 Sprachen):** Er nennt die Standardstufe «Super-sicher» (Passwort-Reset per E-Mail, Schlüssel liegt dafür verschlüsselt beim Server) und verweist auf den Bereich darunter. Bei «Ultra-sicher» wechselt der Hinweis. Die Standardstufe bleibt unverändert.
+  - **Neue Texte (additiv):** `nerdTitle`, `comfortHintOn`, `comfortHintMax` in `media/i18n/survey.<Sprache>.json`, in `survey.js` (de/ch) und in `PremiumOrderTexts.php`.
+  - **BACKWARD COMPATIBILITY:** Registrierung, `comfortOn()`, die Kopplung von Regler und Kontoart auf /preise und alle API-Aufrufe sind unverändert. Nur die Lage im Formular ändert sich. Dunkelmodus über die Variablen `--ink`, `--ink-soft`, `--line`, kein DARK-Eintrag nötig.
+- **Organisation: Nach dem Beitritt nachladen und Branding auch bei mehreren Teams** (`org.js`). Ein neues Mitglied kann Vorlagen und Branding erst lesen, wenn ein Admin-Browser seinen Teamschlüssel verpackt hat (Zero-Knowledge). Eine geöffnete Seite erfuhr davon erst nach einem Neuladen.
+  - Der Beitritt (Einladung oder Code) setzt eine Marke (sessionStorage, nur Zeitstempel, 30 Minuten). Solange sie gilt und noch kein lesbares Team da ist, lädt die Seite alle 30 Sekunden (nur bei sichtbarem Tab) den Organisationszustand neu und übernimmt Branding und Vorlagen sofort.
+  - Mitglieder mehrerer Teams bekommen Logo und Farbe als Standard, wenn alle Teams dasselbe Branding haben, sonst die Vorgabe der Organisation. Bisher gab es bei mehreren Teams keinen Standard.
+  - Keine neuen API-Aktionen und keine neuen Daten. Ohne Beitritt in diesem Tab gibt es keine zusätzlichen Aufrufe.
+
+## 2.144.0
+
+- **Sicherheit: E-Mail-Adresse vor Kontoerstellung, Kauf und Beitritt per Code bestätigen** (Auftrag des Inhabers 30.11.2026, Befund 1 der Sicherheitsanalyse vom 29.11.2026). Bisher wählte der Browser den Code der Bestätigungs-Mail selbst. Eine fremde Adresse liess sich so ohne Zugriff auf das Postfach ans eigene Konto binden. Neu erzeugt der Server einen 6-stelligen Code und einen Link. Beides gilt 15 Minuten. Die Person gibt den Code ein oder öffnet den Link (auch in einem anderen Tab oder auf einem anderen Gerät, der wartende Dialog merkt das von selbst). Das schützt auch vor Tippfehlern in der Adresse.
+  - **Neue API-Aktionen (additiv):** `mv_send`, `mv_check`, `mv_link`, `mv_status`, `acc_mail_ok`. Ergebnis ist ein Nachweis `mailProof` (30 Minuten, an die Adresse gebunden, zustandslos per HMAC). Gespeichert wird nur in `meta` (`mv:<id>`, `mva:<HMAC>`): HMAC der Adresse, HMAC von Code und Link-Token, Ablauf, Versuche. Nie die Adresse oder der Code im Klartext. Grenzen: 5 Fehlversuche je Code, 60 s Abstand und 8 Mails je Adresse und Tag, 5 Anforderungen je Client und Minute, 20 je Tag.
+  - **Kontoerstellung mit E-Mail** (Konto-Seite und /preise): nur mit Nachweis. Das Konto gilt danach sofort als bestätigt (neues optionales Kontofeld `mailOk`). Die Schlüssel-Mail mit dem Ersatzschlüssel wird weiterhin gesendet.
+  - **Kauf:** Mit Konto braucht das Konto `mailOk` oder einen gültigen Nachweis im Kontonachweis (`acc.mailProof`). Ohne Konto (Notausschalter «Konto bei Bestellung» = Nein) braucht die Rechnungsadresse einen Nachweis (`mailProof`). Ältere Konten bestätigen einmal, danach nicht mehr.
+  - **Beitritt per Code:** `org_join_request` nur mit bestätigter Adresse. `org_join_check` meldet «Login bestätigt» nur noch für vom Server bestätigte Adressen (Benutzernamen unverändert).
+  - **Adresswechsel:** Der Bestätigungslink enthält zusätzlich ein Einmal-Token vom Server (`#chg.….<Token>`). Ohne dieses Token wird eine neue Anforderung nicht bestätigt.
+  - **Oberfläche:** neues Skript `media/js/mailverify.js` (Dialog mit Codefeld, `autocomplete="one-time-code"`, Einfügen erlaubt, «Code erneut senden» mit Countdown, Fehler direkt unter dem Feld, Fokus-Rückgabe). Abbrechen bzw. «Adresse ändern» legt nichts an. Neuer Abschnitt 22 in `ui.css` (hell und dunkel, mobil). Texte DE, CH, FR, IT, EN.
+  - **Mail:** neue Mailart `account_verify`. Der Code steht als Block (`MailHtml::OTP_RE`), der Link als Knopf «E-Mail-Adresse bestätigen». Texte in 5 Sprachen, ohne Gedankenstriche und Semikolons.
+  - **Neue Option** «E-Mail-Adresse vorher bestätigen» (`mail_proof`, Standard Ja). Nein = Notausschalter, Verhalten wie 2.143.0.
+  - Basis ist 2.143.0 (Beta-Hinweis nur auf Testserver). Die Änderungen wurden zuerst als 2.141.0 auf Basis 2.140.0 entwickelt und nie veröffentlicht. Sie heissen jetzt 2.144.0, weil 2.141.0 bis 2.143.0 bereits vergeben sind.
+  - BACKWARD COMPATIBILITY: nur neue Aktionen, Felder (`mailOk`, `mailProof`, `nonce`) und Antwortfelder (`mv` in `acc_features`, `mailOk` in `acc_login`). Bestehende Konten bleiben gültig und melden sich unverändert an. Sie bestätigen nur beim ersten Kauf und beim Beitritt per Code. Offene Adresswechsel von vor dem Update (ohne Token) laufen wie bisher ab. Offene Beitrittsanfragen von vor dem Update zeigen beim Admin «nicht bestätigt», bis sie ablaufen. Kein SQL-Update, Plugin unverändert (2.15.19).
+  - BROWSER-KOMPATIBILITAET: `<dialog>.showModal()` mit Rückfall auf `window.prompt`, echtes Eingabefeld, keine Overlays, Transforms oder Filter. Firefox und Safari in der Entwicklungsumgebung nicht ausführbar, Prüfung auf dem Testserver nötig.
+  - Geprüft lokal: PHP 8.3 mit SQLite 62 Prüfungen (Senden, Code, Link, Ablauf, Sperre, gefälschter Nachweis, Mailfehler, Notausschalter, Kauf mit und ohne Bestätigung, Adresswechsel mit und ohne Token, Legacy-Anforderung, Beitritt), Chromium 21 Prüfungen (Dialog, Fehler, Link-Erkennung, Abbrechen, Sitzungs-Wiederverwendung, Englisch, dunkel, 375 px, Klickziele). Nicht geprüft: Firefox, Safari/iOS, MySQL, echter Mailversand, Bestellung bis Payrexx, Beitritt mit zwei echten Konten.
+
 ## 2.143.0
 
 - **Beta-Hinweis auf den Werkzeugseiten nur noch auf Testserver und Entwicklungsadressen** (Auftrag des Inhabers 30.11.2026: Der Hinweis wird auf der Live-Seite entfernt und bleibt auf dem Testserver für immer).

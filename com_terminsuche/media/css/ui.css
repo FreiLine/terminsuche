@@ -457,3 +457,35 @@ html[data-theme="dark"] .tsu-wdr-check input[aria-invalid="true"]{outline-color:
 .ps3-cl-bar i{border-radius:6px 6px 2px 2px;background:#5B43E8}
 .ps3-cl-col.top .ps3-cl-bar i{background:#2F7D4A}
 .ps3-tx{border-radius:6px;background:#F7F6FB}
+
+/* ---------- 22. E-Mail-Adresse bestätigen (seit 2.144.0; Skript: mailverify.js) ---------- */
+/* Dialog baut auf .tsu-cfm auf (Rahmen, Hintergrund, Dunkel). Eingabe gross und gut lesbar, Ziffern in Monospace. Ziel mind. 44 px.
+   Keine transform-/Filter-Effekte (Firefox). Fehler stehen direkt unter dem Feld (role=alert). */
+.tsu-mv{box-sizing:border-box;width:min(94vw,440px);max-height:90vh;max-height:90dvh;overflow:auto}
+.tsu-mv-h{margin:0 0 8px;font-size:1.25rem;line-height:1.3}
+.tsu-mv-lead{margin:0 0 16px;line-height:1.5;overflow-wrap:anywhere}
+.tsu-mv-label{display:block;margin:0 0 6px;font-weight:700}
+.tsu-mv-code{box-sizing:border-box;display:block;width:100%;min-height:52px;margin:0 0 8px;padding:8px 12px;border:1px solid var(--line-s);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:700 1.5rem/1.2 'IBM Plex Mono',Consolas,'SF Mono',Menlo,monospace;letter-spacing:.3em;text-align:center}
+.tsu-mv-code:focus-visible{outline:3px solid #5B43E8;outline-offset:2px;border-color:#5B43E8}
+.tsu-mv-code[aria-invalid="true"]{border-color:#B4233A}
+.tsu-mv-err{margin:0 0 12px;padding:10px 12px;border-radius:var(--r2);background:#FBEAEC;color:#8E1F30;font-weight:600;line-height:1.45}
+.tsu-mv-hint{margin:0 0 8px;color:var(--ink-soft);font-size:.9375rem;line-height:1.5}
+.tsu-mv-again{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--accent-tx);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tsu-mv-again:focus-visible{outline:3px solid #5B43E8;outline-offset:2px;border-radius:var(--r1)}
+.tsu-mv-again:disabled{color:var(--ink-soft);text-decoration:none;cursor:default}
+.tsu-mv .tsu-cfm-actions{margin-top:12px}
+/* Dunkel */
+@media screen and (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .tsu-mv-code{background:#151027;border-color:#3D3563;color:#fff}
+  html:not([data-theme="light"]) .tsu-mv-code[aria-invalid="true"]{border-color:#FF9AAA}
+  html:not([data-theme="light"]) .tsu-mv-err{background:#3A1520;color:#FF9AAA}
+  html:not([data-theme="light"]) .tsu-mv-hint{color:#CFC9E8}
+  html:not([data-theme="light"]) .tsu-mv-again{color:#C9BFFF}
+  html:not([data-theme="light"]) .tsu-mv-again:disabled{color:#B9B3D4}
+}
+html[data-theme="dark"] .tsu-mv-code{background:#151027;border-color:#3D3563;color:#fff}
+html[data-theme="dark"] .tsu-mv-code[aria-invalid="true"]{border-color:#FF9AAA}
+html[data-theme="dark"] .tsu-mv-err{background:#3A1520;color:#FF9AAA}
+html[data-theme="dark"] .tsu-mv-hint{color:#CFC9E8}
+html[data-theme="dark"] .tsu-mv-again{color:#C9BFFF}
+html[data-theme="dark"] .tsu-mv-again:disabled{color:#B9B3D4}

@@ -55,6 +55,7 @@ final class MailHtml
         'account_reset' => ['key', 'accent', 'account', 'reset'],
         'account_email' => ['mail', 'accent', 'account', 'newaddr'],
         'account_delete' => ['alert', 'coral', 'account', 'delete'], // seit 2.140.0
+        'account_verify' => ['mail', 'accent', 'account', 'confirm'], // seit 2.144.0: Code und Link zur Bestätigung der Adresse
         'org_invite'    => ['org', 'accent', 'org', 'invite'],
         'org_join'      => ['team', 'accent', 'org', 'account'],
         // Premium (LicenseTexts::MAIL)
@@ -115,6 +116,8 @@ final class MailHtml
     /** Codes in Gruppen zu 4–5 Zeichen mit Bindestrich, mind. 4 Gruppen und vollständig (Lizenzschlüssel 4×5, Verwaltungscode, Wiederherstellungscode 8×4, auch längere) */
     private const CODE_RE = '/(?<![A-Z0-9-])[A-Z2-9]{4,5}(?:-[A-Z2-9]{4,5}){3,}(?![A-Z0-9-])/';
     private const URL_RE = '~(https?://[^\s<>"]+)~u';
+    /** Seit 2.144.0: Bestätigungscode (6 Ziffern, «123 456») allein auf einer Zeile → Codeblock */
+    private const OTP_RE = '/\A\d{3} \d{3}\z/';
 
     private static function e(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -272,6 +275,7 @@ final class MailHtml
                 $out .= self::para(self::inline(trim($pm[1]) . ':', $t), '8px') . self::button($pm[2], $t['pay'], true, false);
                 continue;
             }
+            if (preg_match(self::OTP_RE, trim($l)) === 1) { $flush(); $out .= self::codeBlock(trim($l)); continue; } // seit 2.144.0
             if (preg_match(self::CODE_RE, $l) === 1) { // Code: Text davor, Block, Text danach
                 $flush();
                 $p = preg_split(self::CODE_RE, $l, 2) ?: [$l, ''];
@@ -323,7 +327,7 @@ final class MailHtml
             }
             $kvN = \count(array_filter($lines, static fn(string $l): bool => self::kv($l) !== null));
             $hasBlock = false;
-            foreach ($lines as $l) if (preg_match('~^https?://\S+$~u', trim($l)) === 1 || preg_match(self::CODE_RE, $l) === 1) { $hasBlock = true; break; }
+            foreach ($lines as $l) if (preg_match('~^https?://\S+$~u', trim($l)) === 1 || preg_match(self::CODE_RE, $l) === 1 || preg_match(self::OTP_RE, trim($l)) === 1) { $hasBlock = true; break; }
             if ($kvN >= 2 && $kvN >= (int) ceil(0.6 * \count($lines)) && !$hasBlock) {
                 $out .= ($head !== null ? self::h2($head) : '') . self::table($lines, $t, !$op);
             } elseif ($head !== null && self::isUpper($head) && !$op) { // z. B. «BEWAHRE DIESE E-MAIL AUF.»: Hinweis mit fetter Überschrift
@@ -342,7 +346,7 @@ final class MailHtml
         foreach ($paras as $i => $p) {
             $one = trim(preg_replace('/\s+/u', ' ', $p) ?? '');
             if ($one === '' || $i === 0 && \count($paras) > 1 && mb_strlen($one) <= 40) continue;
-            if (preg_match(self::URL_RE, $one) === 1 || preg_match(self::CODE_RE, $one) === 1 || self::isUpper($one)) continue;
+            if (preg_match(self::URL_RE, $one) === 1 || preg_match(self::CODE_RE, $one) === 1 || preg_match(self::OTP_RE, $one) === 1 || self::isUpper($one)) continue;
             return mb_strlen($one) > 110 ? rtrim(mb_substr($one, 0, 107)) . '…' : $one;
         }
         return '';

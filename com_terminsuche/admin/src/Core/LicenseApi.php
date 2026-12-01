@@ -49,6 +49,7 @@ final class LicenseApi
             'allowMail' => $this->options['allowMail'] ?? true, 'allowComfort' => $this->options['allowComfort'] ?? true,
             'escrowSecret' => (string) ($this->options['escrowSecret'] ?? ''), 'legacyAccDir' => (string) ($this->options['legacyAccDir'] ?? ''),
             'mailer' => $this->mailer, 'baseUrl' => (string) ($this->options['baseUrl'] ?? ''), 'licenses' => $this->svc,
+            'mailProof' => $this->options['mailProof'] ?? true, // seit 2.144.0
         ]);
     }
 
@@ -174,6 +175,10 @@ final class LicenseApi
         if (($this->options['accRequired'] ?? true) !== false) {
             $acc = \is_array($raw['acc'] ?? null) ? $raw['acc'] : [];
             $this->formApi()->requireComfortAccount($acc, (string) $in['billing']['email']);
+        } else {
+            // Seit 2.144.0: Bestellung ohne Konto (Notausschalter «Konto bei Bestellung» = Nein) nur mit vom Server bestätigter Rechnungsadresse.
+            $fa = $this->formApi();
+            if ($fa->mvActive() && !$fa->mvProofOk((string) $in['billing']['email'], Support::str($raw, 'mailProof'))) throw new ApiException('mail_unverified', 403);
         }
         $res = $this->svc->createOrder($in);
         $o = $res['order'];

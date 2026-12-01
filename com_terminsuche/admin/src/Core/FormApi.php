@@ -98,6 +98,8 @@ final class FormApi
                 'acc_mfa_remove' => $this->accMfaRemove(), 'acc_mfa_backup' => $this->accMfaBackup(), // seit 2.54.0 (additiv): 2FA
                 'acc_reset_mail' => $this->accResetMail(), // seit 2.13.0 (additiv): Komfort-Konto – Reset-Link per E-Mail
                 'acc_del_mail' => $this->accDelMail(), 'acc_del_confirm' => $this->accDelConfirm(), // seit 2.140.0 (additiv): Konto per E-Mail-Bestätigung löschen
+                // seit 2.144.0 (additiv): E-Mail-Adresse mit Code oder Link vom Server bestätigen (vor Kontoerstellung, Kauf und Beitritt per Code)
+                'mv_send' => $this->mvSend(), 'mv_check' => $this->mvCheck(), 'mv_link' => $this->mvLink(), 'mv_status' => $this->mvStatus(), 'acc_mail_ok' => $this->accMailOk(),
                 // seit 2.133.0 (additiv): Anmeldung mit Passkey ohne Passwort (PRF), Verwaltung der Passkeys
                 'acc_pk_options' => $this->accPkOptions(), 'acc_pk_login' => $this->accPkLogin(),
                 'acc_pk_begin' => $this->accPkBegin(), 'acc_pk_add' => $this->accPkAdd(), 'acc_pk_list' => $this->accPkList(),
@@ -133,7 +135,18 @@ final class FormApi
         // Konto-Nachweis wie bei acc_save (Fehlversuche zählen, Sperre nach LOCK_AFTER)
         $mfaOn = false;
         // Seit 2.133.0: Eine Sitzung aus der Anmeldung mit Passkey (Gerätebestätigung) gilt als Zwei-Faktor-Anmeldung – auch für die Pflicht-2FA der Organisation.
-        $this->accountOp($user, function (array &$acc) use ($auth, &$mfaOn) { if ($e = $this->verifyAuth($acc, 'pwHash', $auth)) return $e; $mfaOn = Mfa::enabled($acc) || $this->pkSession($acc); return ['ok' => true]; });
+        // Seit 2.144.0: Beitritt per Code nur mit vom Server bestätigter Adresse (Konten mit E-Mail). Ein gültiger «mailProof» im Aufruf holt das nach.
+        $needMail = $this->req->action === 'org_join_request' && self::validEmail($user) && $this->mvActive();
+        $proof = Support::str($b, 'mailProof');
+        $this->accountOp($user, function (array &$acc) use ($auth, &$mfaOn, $needMail, $user, $proof) {
+            if ($e = $this->verifyAuth($acc, 'pwHash', $auth)) return $e;
+            $mfaOn = Mfa::enabled($acc) || $this->pkSession($acc);
+            if ($needMail && empty($acc['mailOk'])) {
+                if (!$this->mvProofOk($user, $proof)) return 'mail_unverified';
+                $acc['mailOk'] = time(); $acc['verified'] = true;
+            }
+            return ['ok' => true];
+        });
         $acc = $this->accKey($user);
         $st = $this->orgStore();
         // Seit 2.68.0 (additiv): «orgSel» = Organisation, auf die sich die Aktion bezieht (Konto mit mehreren Organisationen). Fehlt sie, gilt die älteste Mitgliedschaft.
@@ -168,7 +181,7 @@ final class FormApi
             case 'org_join_request':  return [201, $this->orgJoinRequest($st, $acc, $b)];
             case 'org_join_withdraw': $st->joinWithdraw($acc, $str('member')); return [200, ['ok' => true]];
             case 'org_join_decide':   return [200, $st->joinDecide($acc, $str('member'), ($b['accept'] ?? false) === true)];
-            case 'org_join_check':    return [200, ['ok' => $st->joinCheck($acc, $str('member'), $this->loginKey($str('login')))]];
+            case 'org_join_check':    $lk = $this->loginKey($str('login')); return [200, ['ok' => $st->joinCheck($acc, $str('member'), $lk) && $this->loginMailOk($str('login'), $lk)]]; // seit 2.144.0: E-Mail-Login nur bestätigt, wenn die Adresse vom Server bestätigt ist
             case 'org_leave':       $st->leave($acc); return [200, ['ok' => true]]; // seit 2.68.0: Mitglied tritt selbst aus der gewählten Organisation aus
         }
         throw new ApiException('unknown_action', 404);
@@ -253,6 +266,14 @@ final class FormApi
             }
         }
         return $r;
+    }
+    /** Seit 2.144.0: Ist ein E-Mail-Login vom Server bestätigt (Feld «mailOk»)? Benutzernamen und ausgeschaltete Pflicht: ja. */
+    private function loginMailOk(string $login, string $key): bool
+    {
+        if (!self::validEmail(strtolower(trim($login))) || !$this->mvActive()) return true;
+        $r = $key !== '' ? $this->db->one('SELECT data FROM ' . $this->t('accounts') . ' WHERE account_key = ?', [$key]) : null;
+        $a = $r ? json_decode((string) $r['data'], true) : null;
+        return \is_array($a) && !empty($a['mailOk']);
     }
     /** Konto-Schlüssel zu einem Login (für org_join_check); ungültige Angaben ergeben '' (= stimmt nicht überein). */
     private function loginKey(string $login): string
@@ -909,7 +930,7 @@ final class FormApi
     private function accFeatures(): array
     {
         $this->s->requireMethod('GET'); $this->s->rateLimit('f_read', self::RATE_READ);
-        return [200, ['mail' => $this->mailEnabled(), 'comfort' => $this->comfortEnabled()]];
+        return [200, ['mail' => $this->mailEnabled(), 'comfort' => $this->comfortEnabled(), 'mv' => $this->mvActive()]]; // seit 2.144.0: «mv» = Adresse vor der Kontoerstellung bestätigen
     }
 
     private function accRegister(): array
@@ -934,10 +955,17 @@ final class FormApi
             if (!self::validEmail($user)) throw new ApiException('bad_email');
             if (!$this->mailEnabled()) throw new ApiException('mail_unavailable', 503);
             $code = self::codeField($b);               // nur für den Versand, wird nicht gespeichert
+            // Seit 2.144.0 (SICHERHEIT): Adresse vorher per Code oder Link vom Server bestätigt (Nachweis «mailProof»). Ohne Nachweis kein Konto mit E-Mail.
+            // BACKWARD COMPATIBILITY: Option «mail_proof» = Nein → wie bisher (Adresse gilt erst nach dem Klick auf den Schlüssel-Link als bestätigt).
+            $proved = false;
+            if ($this->mvActive()) {
+                if (!$this->mvProofOk($user, Support::str($b, 'mailProof'))) throw new ApiException('mail_unverified', 403);
+                $proved = true;
+            }
             $this->s->rateLimit('mail', self::RATE_MAIL);
             $comfort = ($b['comfort'] ?? false) === true;
             if ($comfort && !$this->comfortEnabled()) throw new ApiException('comfort_unavailable', 503);
-            $acc += ['type' => $comfort ? 'comfort' : 'mail', 'verified' => false, 'lastMail' => $now];
+            $acc += ['type' => $comfort ? 'comfort' : 'mail', 'verified' => $proved, 'lastMail' => $now] + ($proved ? ['mailOk' => $now] : []);
             if ($comfort) $acc['escrow'] = $this->escrowSeal($this->accKey($user), $code);
         } elseif (!self::validUser($user)) {
             throw new ApiException('bad_user');
@@ -977,7 +1005,7 @@ final class FormApi
             }
         }
         FormImporter::removeAccountBackup($this->legacyAccDir(), $key);
-        return [201, ['ok' => true, 'rev' => 1, 'type' => $withMail ? ($comfort ? 'comfort' : 'mail') : 'zk', 'verified' => false]];
+        return [201, ['ok' => true, 'rev' => 1, 'type' => $withMail ? ($comfort ? 'comfort' : 'mail') : 'zk', 'verified' => !empty($acc['verified'])]];
     }
 
     private function accLogin(): array
@@ -989,7 +1017,7 @@ final class FormApi
             // Seit 2.54.0: mit 2FA erst nach dem zweiten Schritt (acc_mfa_verify); gültiges Token (Sitzung) genügt.
             if (Mfa::enabled($acc) && !$this->mfa($acc)->validToken($acc, Support::str($this->body(), 'mfaTok')) && !$this->pkSession($acc)) return $this->mfa($acc)->challenge($acc, 'pw');
             return ['wrapped' => $acc['wrappedPw'], 'vault' => $acc['vault'], 'rev' => (int) $acc['rev'],
-                    'type' => ($acc['type'] ?? 'zk'), 'verified' => !empty($acc['verified'])] + self::pkInfo($acc); // seit 2.133.0: «pk», «pka» nur mit Passkeys
+                    'type' => ($acc['type'] ?? 'zk'), 'verified' => !empty($acc['verified']), 'mailOk' => !empty($acc['mailOk'])] + self::pkInfo($acc); // seit 2.133.0: «pk», «pka» nur mit Passkeys; seit 2.144.0: «mailOk»
         })];
     }
 
@@ -1228,6 +1256,209 @@ final class FormApi
         })];
     }
 
+    /* ======================= E-Mail-Adresse bestätigen (seit 2.144.0) =======================
+     * Auftrag des Inhabers 30.11.2026 (Befund 1 der Sicherheitsanalyse vom 29.11.2026): Bisher wählte der BROWSER den Code der Bestätigungs-Mail selbst.
+     * Er konnte die Adresse also ohne Zugriff auf das Postfach als bestätigt melden. Neu erzeugt der SERVER einen Einmal-Code (6 Ziffern) und einen Link.
+     * Beides geht nur per Mail an die Adresse. Erst der richtige Code oder der Klick auf den Link liefert einen kurzlebigen Nachweis («mailProof»).
+     *  - mv_send   {email, lang}        → {ok, req}  sendet Code und Link (Antwort immer gleich, verrät nichts über Konten)
+     *  - mv_check  {req, email, code}   → {proof}    Code aus der Mail prüfen (max. MV_TRIES Versuche je Anforderung)
+     *  - mv_link   {id, tok}            → {ok}       Link aus der Mail (anderer Tab/anderes Gerät) markiert die Anforderung als bestätigt
+     *  - mv_status {req, email}         → {proof} oder {pending}  der wartende Tab holt den Nachweis ab, sobald der Link geöffnet wurde
+     *  - acc_mail_ok {user, auth, mailProof} → {ok}  bestehendes Konto (angemeldet) als bestätigt markieren (Feld «mailOk»)
+     * Gespeichert wird nur in der Tabelle meta («mv:<id>»): HMAC der Adresse, HMAC von Code und Link-Token, Ablauf, Versuche, Status. Nie die Adresse im Klartext.
+     * Der Nachweis ist zustandslos: «p1.<Ablauf>.<HMAC(Adresse|Ablauf)>», MV_PROOF_TTL Sekunden gültig und an die Adresse gebunden.
+     * ZERO-KNOWLEDGE unverändert: Es geht um den Besitz des Postfachs. Tresor, Schlüssel und Wiederherstellungscode bleiben wie bisher im Browser.
+     * BACKWARD COMPATIBILITY: nur neue Aktionen und optionale Felder («mailOk» im Konto). Option «mail_proof» (Standard Ja) ist der Notausschalter:
+     * Nein = Verhalten wie 2.140.0. Bestehende Konten bleiben gültig. Sie bestätigen nur beim Kauf und beim Beitritt per Code (Entscheid des Inhabers).
+     */
+    public const MV_TTL        = 900;   // Gültigkeit von Code und Link (Sekunden)
+    public const MV_TRIES      = 5;     // Fehlversuche je Anforderung
+    public const MV_PROOF_TTL  = 1800;  // Gültigkeit des Nachweises (Sekunden)
+    public const MV_GAP        = 60;    // Mindestabstand zwischen zwei Mails an dieselbe Adresse
+    public const MV_ADDR_DAY   = 8;     // Mails je Adresse und Tag
+    public const RATE_MV       = 5;     // Anforderungen je Client und Minute
+    public const RATE_MV_DAY   = 20;    // Anforderungen je Client und Tag
+    public const RATE_MV_CHECK = 20;    // Code-/Link-Prüfungen je Client und Minute
+    public const RATE_MV_POLL  = 40;    // Statusabfragen je Client und Minute (der wartende Tab fragt alle 4 s)
+
+    /** Ist die Pflicht-Bestätigung aktiv? (Option «mail_proof», nur mit Mail-Versand sinnvoll) */
+    public function mvActive(): bool
+    {
+        return ($this->options['mailProof'] ?? true) !== false && $this->mailEnabled();
+    }
+    private function mvMac(string $what, string $v): string { return hash_hmac('sha256', $what . '|' . $v, $this->s->secret('mv_secret')); }
+    private static function mvId(string $req): string { return substr(hash('sha256', 'mvreq|' . $req), 0, 40); }
+    private static function mvReq(array $b): string
+    {
+        $r = Support::str($b, 'req');
+        if (preg_match('/\A[A-Za-z0-9_-]{24}\z/D', $r) !== 1) throw new ApiException('mv_expired', 410);
+        return $r;
+    }
+    private function mvEmail(array $b, string $k = 'email'): string
+    {
+        $e = strtolower(trim(Support::str($b, $k)));
+        if (!self::validEmail($e)) throw new ApiException('bad_email');
+        return $e;
+    }
+    private function mvLoad(string $id): ?array
+    {
+        $r = $this->db->one('SELECT v FROM ' . $this->t('meta') . ' WHERE k = ?', ['mv:' . $id]);
+        $d = $r ? json_decode((string) $r['v'], true) : null;
+        return \is_array($d) ? $d : null;
+    }
+    private function mvSave(string $id, array $d): void
+    {
+        $this->db->exec('UPDATE ' . $this->t('meta') . ' SET v = ? WHERE k = ?', [(string) json_encode($d, JSON_UNESCAPED_SLASHES), 'mv:' . $id]);
+    }
+    /** Abgelaufene Anforderungen entfernen (gelegentlich, höchstens 500 je Lauf) */
+    private function mvCleanup(): void
+    {
+        try {
+            $m = $this->t('meta'); $now = time();
+            foreach ($this->db->all("SELECT k, v FROM $m WHERE k LIKE 'mv:%' OR k LIKE 'mva:%' LIMIT 500") as $r) {
+                $d = json_decode((string) $r['v'], true);
+                $exp = !\is_array($d) ? 0 : (str_starts_with((string) $r['k'], 'mva:') ? (int) ($d['t'] ?? 0) + 86400 : (int) ($d['x'] ?? 0));
+                if ($exp < $now - 60) $this->db->exec("DELETE FROM $m WHERE k = ?", [$r['k']]);
+            }
+        } catch (\Throwable) { /* Aufräumen ist best effort */ }
+    }
+    /** Nachweis ausstellen bzw. prüfen (an die Adresse gebunden, zustandslos) */
+    public function mvProof(string $email): string
+    {
+        $e = time() + self::MV_PROOF_TTL;
+        return 'p1.' . $e . '.' . Support::b64u(hash_hmac('sha256', 'mvp|' . strtolower($email) . '|' . $e, $this->s->secret('mv_secret'), true));
+    }
+    public function mvProofOk(string $email, string $proof): bool
+    {
+        if (preg_match('/\Ap1\.(\d{10})\.([A-Za-z0-9_-]{43})\z/D', $proof, $m) !== 1 || (int) $m[1] < time() || (int) $m[1] > time() + self::MV_PROOF_TTL + 60) return false;
+        return hash_equals(Support::b64u(hash_hmac('sha256', 'mvp|' . strtolower(trim($email)) . '|' . $m[1], $this->s->secret('mv_secret'), true)), $m[2]);
+    }
+
+    /** Mail «E-Mail-Adresse bestätigen»: [Betreff, Text]. Code allein auf einer Zeile (MailHtml zeigt ihn als Block), Link allein auf einer Zeile (Knopf). */
+    public function verifyMailText(string $lang, string $code, string $id, string $tok): array
+    {
+        $pre = \in_array($lang, ['fr', 'it', 'en'], true) ? '/' . $lang : '';
+        $link = $this->baseUrl() . $pre . '/konto#mv.' . $id . '.' . $tok;
+        $pretty = substr($code, 0, 3) . ' ' . substr($code, 3);
+        $T = [
+            'de' => ['Bestätige deine E-Mail-Adresse · terminsuche.ch',
+                "Hallo\n\nBitte bestätige, dass diese E-Mail-Adresse dir gehört. Gib dazu diesen Code auf terminsuche.ch ein:\n\n{code}\n\nOder öffne diesen Link:\n\n{link}\n\nDer Code und der Link gelten 15 Minuten. Danach kannst du einen neuen Code anfordern.\n\nDu hast das nicht angefordert? Dann ignoriere diese Nachricht. Ohne Bestätigung passiert nichts.\n\nterminsuche.ch"],
+            'ch' => ['Bestätig dini E-Mail-Adrässe · terminsuche.ch',
+                "Hoi\n\nBitte bestätig, dass die E-Mail-Adrässe dir ghört. Gib dezue dä Code uf terminsuche.ch ii:\n\n{code}\n\nOder mach dä Link uf:\n\n{link}\n\nDe Code und de Link gälted 15 Minute. Denn chasch en neue Code aafordere.\n\nDu häsch das nöd aagforderet? Denn ignorier die Nachricht. Ohni Bestätigung passiert nüt.\n\nterminsuche.ch"],
+            'fr' => ['Confirme ton adresse e-mail · terminsuche.ch',
+                "Bonjour\n\nConfirme que cette adresse e-mail t’appartient. Saisis ce code sur terminsuche.ch :\n\n{code}\n\nOu ouvre ce lien :\n\n{link}\n\nLe code et le lien sont valables 15 minutes. Ensuite, tu peux demander un nouveau code.\n\nTu n’as rien demandé ? Ignore simplement ce message. Sans confirmation, rien ne se passe.\n\nterminsuche.ch"],
+            'it' => ['Conferma il tuo indirizzo e-mail · terminsuche.ch',
+                "Ciao\n\nConferma che questo indirizzo e-mail è tuo. Inserisci questo codice su terminsuche.ch:\n\n{code}\n\nOppure apri questo link:\n\n{link}\n\nIl codice e il link sono validi 15 minuti. Poi puoi richiedere un nuovo codice.\n\nNon hai richiesto nulla? Ignora questo messaggio. Senza conferma non succede nulla.\n\nterminsuche.ch"],
+            'en' => ['Confirm your e-mail address · terminsuche.ch',
+                "Hello\n\nPlease confirm that this e-mail address belongs to you. Enter this code on terminsuche.ch:\n\n{code}\n\nOr open this link:\n\n{link}\n\nThe code and the link are valid for 15 minutes. After that you can request a new code.\n\nYou did not request this? Just ignore this message. Nothing happens without confirmation.\n\nterminsuche.ch"],
+        ];
+        [$subj, $text] = $T[$lang] ?? $T['de'];
+        return [$subj, str_replace(['{code}', '{link}'], [$pretty, $link], $text)];
+    }
+
+    private function mvSend(): array
+    {
+        $b = $this->post('mv', self::RATE_MV);
+        $this->s->rateLimit('mv_day', self::RATE_MV_DAY, 86400);
+        if (!$this->mailEnabled()) throw new ApiException('mail_unavailable', 503);
+        $email = $this->mvEmail($b);
+        if (random_int(1, 20) === 1) $this->mvCleanup();
+        $req = Support::b64u(random_bytes(18));
+        $id = self::mvId($req);
+        // Abstand und Tageszahl je Adresse (nur HMAC der Adresse gespeichert). Zu früh: gleiche Antwort mit Wartezeit, keine Mail.
+        $ak = 'mva:' . substr($this->mvMac('addr', $email), 0, 58);
+        $m = $this->t('meta'); $now = time(); $day = gmdate('Ymd'); $wait = 0;
+        $this->db->transaction(function () use ($m, $ak, $now, $day, &$wait) {
+            $r = $this->db->one("SELECT v FROM $m WHERE k = ?" . $this->db->forUpdate(), [$ak]);
+            $d = $r ? json_decode((string) $r['v'], true) : null;
+            $d = \is_array($d) ? $d : [];
+            $cnt = ($d['day'] ?? '') === $day ? (int) ($d['n'] ?? 0) : 0;
+            if ((int) ($d['t'] ?? 0) > $now - self::MV_GAP) { $wait = self::MV_GAP - ($now - (int) $d['t']); return; }
+            if ($cnt >= self::MV_ADDR_DAY) { $wait = -1; return; }
+            $v = (string) json_encode(['t' => $now, 'day' => $day, 'n' => $cnt + 1]);
+            if ($r) $this->db->exec("UPDATE $m SET v = ? WHERE k = ?", [$v, $ak]);
+            else $this->db->exec("INSERT INTO $m (k, v) VALUES (?, ?)", [$ak, $v]);
+        });
+        if ($wait > 0) throw new ApiException('mail_wait', 429, ['Retry-After' => (string) $wait], ['wait' => $wait]);
+        if ($wait < 0) throw new ApiException('rate_limited', 429);
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $tok = self::b32(random_bytes(20));
+        $this->db->exec("INSERT INTO $m (k, v) VALUES (?, ?)", ['mv:' . $id, (string) json_encode([
+            'e' => $this->mvMac('addr', $email), 'c' => $this->mvMac('code|' . $id, $code), 'l' => $this->mvMac('link|' . $id, $tok),
+            'x' => $now + self::MV_TTL, 'n' => 0, 'ok' => 0,
+        ], JSON_UNESCAPED_SLASHES)]);
+        [$subj, $text] = $this->verifyMailText(self::lang($b), $code, $id, $tok);
+        if (!MailHtml::send($this->mailer(), $email, $subj, $text, self::lang($b), 'account_verify')) {
+            $this->db->exec("DELETE FROM $m WHERE k = ?", ['mv:' . $id]);
+            $this->db->exec("DELETE FROM $m WHERE k = ?", [$ak]); // kein Versand: nicht als gesendet zählen
+            throw new ApiException('mail_failed', 502);
+        }
+        return [200, ['ok' => true, 'req' => $req, 'ttl' => self::MV_TTL]];
+    }
+
+    private function mvCheck(): array
+    {
+        $b = $this->post('mv_chk', self::RATE_MV_CHECK);
+        $req = self::mvReq($b); $email = $this->mvEmail($b); $id = self::mvId($req);
+        $code = preg_replace('/\D/', '', Support::str($b, 'code')) ?? '';
+        $m = $this->t('meta');
+        $res = $this->db->transaction(function () use ($m, $id, $email, $code) {
+            $r = $this->db->one("SELECT v FROM $m WHERE k = ?" . $this->db->forUpdate(), ['mv:' . $id]);
+            $d = $r ? json_decode((string) $r['v'], true) : null;
+            if (!\is_array($d) || (int) ($d['x'] ?? 0) < time() || !hash_equals((string) ($d['e'] ?? ''), $this->mvMac('addr', $email))) return 'mv_expired';
+            if (!empty($d['ok'])) return 'ok';
+            if ((int) ($d['n'] ?? 0) >= self::MV_TRIES) return 'mv_locked';
+            if (\strlen($code) === 6 && hash_equals((string) ($d['c'] ?? ''), $this->mvMac('code|' . $id, $code))) { $d['ok'] = 1; $this->mvSave($id, $d); return 'ok'; }
+            $d['n'] = (int) ($d['n'] ?? 0) + 1; $this->mvSave($id, $d);
+            return $d['n'] >= self::MV_TRIES ? 'mv_locked' : 'mv_wrong:' . (self::MV_TRIES - $d['n']);
+        });
+        if ($res === 'ok') return [200, ['ok' => true, 'proof' => $this->mvProof($email)]];
+        $this->s->rateLimit('acc_fail', self::RATE_ACC_FAIL);
+        if (str_starts_with($res, 'mv_wrong:')) throw new ApiException('mv_wrong', 400, [], ['left' => (int) substr($res, 9)]);
+        throw new ApiException($res, $res === 'mv_locked' ? 429 : 410);
+    }
+
+    private function mvLink(): array
+    {
+        $b = $this->post('mv_chk', self::RATE_MV_CHECK);
+        $id = Support::str($b, 'id'); $tok = strtoupper(Support::str($b, 'tok'));
+        if (preg_match('/\A[a-f0-9]{40}\z/D', $id) !== 1 || preg_match('/\A[A-Z2-7]{32}\z/D', $tok) !== 1) throw new ApiException('mv_expired', 410);
+        $m = $this->t('meta');
+        $ok = $this->db->transaction(function () use ($m, $id, $tok) {
+            $r = $this->db->one("SELECT v FROM $m WHERE k = ?" . $this->db->forUpdate(), ['mv:' . $id]);
+            $d = $r ? json_decode((string) $r['v'], true) : null;
+            if (!\is_array($d) || (int) ($d['x'] ?? 0) < time() || !hash_equals((string) ($d['l'] ?? ''), $this->mvMac('link|' . $id, $tok))) return false;
+            if (empty($d['ok'])) { $d['ok'] = 1; $this->mvSave($id, $d); }
+            return true;
+        });
+        if (!$ok) { $this->s->rateLimit('f_miss', self::RATE_MISS); throw new ApiException('mv_expired', 410); }
+        return [200, ['ok' => true]];
+    }
+
+    private function mvStatus(): array
+    {
+        $b = $this->post('mv_poll', self::RATE_MV_POLL);
+        $req = self::mvReq($b); $email = $this->mvEmail($b);
+        $d = $this->mvLoad(self::mvId($req));
+        if (!$d || (int) ($d['x'] ?? 0) < time() || !hash_equals((string) ($d['e'] ?? ''), $this->mvMac('addr', $email))) throw new ApiException('mv_expired', 410);
+        return [200, !empty($d['ok']) ? ['ok' => true, 'proof' => $this->mvProof($email)] : ['pending' => true]];
+    }
+
+    /** Bestehendes Konto (angemeldet, mit 2FA wie acc_login) als bestätigt markieren. Body: user, auth, [mfaTok], mailProof. */
+    private function accMailOk(): array
+    {
+        $b = $this->post('acc', self::RATE_ACC);
+        $user = $this->userFromBody($b);
+        $auth = self::b64field($b, 'auth', 40, 50);
+        if (!self::validEmail($user) || !$this->mvProofOk($user, Support::str($b, 'mailProof'))) throw new ApiException('mail_unverified', 403);
+        return [200, $this->accountOp($user, function (array &$acc) use ($auth) {
+            if ($e = $this->verifyAuth($acc, 'pwHash', $auth)) return $e;
+            if (!\in_array($acc['type'] ?? '', ['mail', 'comfort'], true)) return 'forbidden';
+            $acc['mailOk'] = time(); $acc['verified'] = true;
+            return ['ok' => true];
+        })];
+    }
+
     /**
      * Seit 2.137.0 – KONTO-PFLICHT BEI DER BESTELLUNG (Entscheid des Inhabers 29.11.2026): Eine Premium-Bestellung verlangt einen Nachweis
      * für ein Komfort-Konto, damit Kundinnen und Kunden ihr Passwort selbst per Reset-Link zurücksetzen können (weniger Supportanfragen).
@@ -1247,9 +1478,15 @@ final class FormApi
         if (!$this->comfortEnabled()) throw new ApiException('comfort_unavailable', 503);
         $this->body = $in + ['user' => $user]; // für die 2FA-Prüfung (mfaTok) und die Adressauflösung
         $authB64 = self::b64field(['auth' => $auth], 'auth', 40, 50);
-        $this->accountOp($user, function (array &$acc) use ($authB64) {
+        $proof = Support::str($in, 'mailProof');
+        $this->accountOp($user, function (array &$acc) use ($authB64, $user, $proof) {
             if ($e = $this->verifyAuth($acc, 'pwHash', $authB64)) return $e;
             if (($acc['type'] ?? 'zk') !== 'comfort' || !\is_string($acc['escrow'] ?? null)) return 'account_not_comfort';
+            // Seit 2.144.0: Kauf nur mit vom Server bestätigter Adresse. Fehlt die Bestätigung (ältere Konten), genügt ein gültiger Nachweis im Kontonachweis («mailProof»).
+            if ($this->mvActive() && empty($acc['mailOk'])) {
+                if (!$this->mvProofOk($user, $proof)) return 'mail_unverified';
+                $acc['mailOk'] = time(); $acc['verified'] = true;
+            }
             return ['ok' => true];
         });
     }
@@ -1300,10 +1537,10 @@ final class FormApi
      * Die Wiederherstellungsdaten hängen an der Adresse; sie werden mit dem neuen Code neu erzeugt (Code steht in der Bestätigungs-Mail). */
     public const EMAIL_CHANGE_TTL = 86400;
 
-    public function emailChangeMailText(string $lang, string $newUser, string $accKey, string $code): array
+    public function emailChangeMailText(string $lang, string $newUser, string $accKey, string $code, string $nonce = ''): array
     {
         $pre = \in_array($lang, ['fr', 'it', 'en'], true) ? '/' . $lang : '';
-        $link = $this->baseUrl() . $pre . '/konto#chg.' . $accKey . '.' . Support::b64u($newUser) . '.' . $code;
+        $link = $this->baseUrl() . $pre . '/konto#chg.' . $accKey . '.' . Support::b64u($newUser) . '.' . $code . ($nonce !== '' ? '.' . $nonce : ''); // seit 2.144.0: Server-Nonce
         $pretty = implode('-', str_split($code, 4));
         if ($pre !== '' && ($x = MailTexts::emailChange($lang)) !== null) return [$x[0], str_replace(['{link}', '{code}'], [$link, $pretty], $x[1])];
         $T = [
@@ -1333,11 +1570,14 @@ final class FormApi
         $wrapped = self::b64field($b, 'wrappedRec', 40, self::MAX_WRAPPED);
         if ($this->db->one('SELECT account_key FROM ' . $this->t('accounts') . ' WHERE account_key = ?', [$this->accKey($new)])) throw new ApiException('user_taken', 409);
         $accKey = $this->accKey($user); $newRaw = $this->rawKey($new);
-        $this->accountOp($user, function (array &$acc) use ($auth, $recHash, $wrapped, $code, $accKey, $newRaw) {
+        // Seit 2.144.0 (SICHERHEIT): zusätzlich ein vom SERVER erzeugtes Einmal-Token im Link. Den Code wählt der Browser, das Token nicht:
+        // Nur wer die Mail an die neue Adresse erhält, kann die Änderung bestätigen.
+        $nonce = self::b32(random_bytes(20));
+        $this->accountOp($user, function (array &$acc) use ($auth, $recHash, $wrapped, $code, $accKey, $newRaw, $nonce) {
             if ($e = $this->verifyAuth($acc, 'pwHash', $auth)) return $e;
             if (!\in_array($acc['type'] ?? '', ['mail', 'comfort'], true)) return 'forbidden';
             if ((int) ($acc['lastMail'] ?? 0) > time() - self::MAIL_GAP) return 'mail_wait';
-            $p = ['k' => $newRaw, 'h' => hash('sha256', $code), 'e' => time() + self::EMAIL_CHANGE_TTL, 'rh' => $recHash, 'wr' => $wrapped];
+            $p = ['k' => $newRaw, 'h' => hash('sha256', $code), 'e' => time() + self::EMAIL_CHANGE_TTL, 'rh' => $recHash, 'wr' => $wrapped, 'n' => hash('sha256', $nonce)];
             if (($acc['type'] ?? '') === 'comfort') {
                 if (!$this->comfortEnabled()) return 'comfort_unavailable';
                 $p['es'] = $this->escrowSeal($accKey, $code); // Komfort-Konto: neuer Code wieder verschlüsselt hinterlegt (erst mit der Bestätigung wirksam)
@@ -1345,7 +1585,7 @@ final class FormApi
             $acc['pend'] = $p; $acc['lastMail'] = time();
             return ['ok' => true];
         });
-        [$subj, $text] = $this->emailChangeMailText(self::lang($b), $new, $accKey, $code);
+        [$subj, $text] = $this->emailChangeMailText(self::lang($b), $new, $accKey, $code, $nonce);
         if (!MailHtml::send($this->mailer(), $new, $subj, $text, self::lang($b), 'account_email')) {
             $this->accountOp($user, function (array &$acc) { unset($acc['pend']); $acc['lastMail'] = 0; return ['ok' => true]; });
             throw new ApiException('mail_failed', 502);
@@ -1361,14 +1601,17 @@ final class FormApi
         $new = strtolower(trim(Support::str($b, 'newUser')));
         if (preg_match('/\A[a-f0-9]{64}\z/D', $key) !== 1 || !self::validEmail($new)) throw new ApiException('forbidden', 403);
         $code = self::codeField($b);
+        $nonce = strtoupper(Support::str($b, 'nonce'));
         $t = $this->t('accounts'); $meta = $this->t('meta');
         $newRaw = $this->rawKey($new);
-        $res = $this->db->transaction(function () use ($key, $t, $meta, $code, $newRaw) {
+        $res = $this->db->transaction(function () use ($key, $t, $meta, $code, $newRaw, $nonce) {
             $row = $this->db->one("SELECT data FROM $t WHERE account_key = ?" . $this->db->forUpdate(), [$key]);
             if (!$row) return 'forbidden';
             $acc = json_decode((string) $row['data'], true);
             $p = \is_array($acc) && \is_array($acc['pend'] ?? null) ? $acc['pend'] : null;
             if (!$p || (int) ($p['e'] ?? 0) < time() || !hash_equals((string) ($p['h'] ?? ''), hash('sha256', $code)) || !hash_equals((string) ($p['k'] ?? ''), $newRaw)) return 'forbidden';
+            // Seit 2.144.0: Anforderungen mit Server-Token verlangen es. BACKWARD COMPATIBILITY: offene Anforderungen von vor dem Update (ohne «n») laufen wie bisher ab (24 Std.).
+            if (isset($p['n']) && !hash_equals((string) $p['n'], hash('sha256', $nonce))) return 'forbidden';
             // Adresse inzwischen von einem anderen Konto belegt?
             $alias = 'al:' . substr($newRaw, 0, 61);
             $other = $this->db->one("SELECT account_key FROM $t WHERE account_key = ?", [$newRaw]);
@@ -1379,6 +1622,7 @@ final class FormApi
             unset($acc['escrow'], $acc['pend']);
             if (isset($p['es'])) $acc['escrow'] = (string) $p['es'];
             $acc['verified'] = true; $acc['cur'] = $newRaw; $acc['lastMail'] = 0;
+            if (isset($p['n'])) $acc['mailOk'] = time(); else unset($acc['mailOk']); // seit 2.144.0: nur mit Server-Token gilt die neue Adresse als vom Server bestätigt
             Passkey::dropAuthBlob($acc); // seit 2.133.0: Block «a» enthält die alte Adresse → nach der nächsten Passwort-Anmeldung neu erzeugt
             if ($newRaw !== $key && !$al) $this->db->exec("INSERT INTO $meta (k, v) VALUES (?, ?)", [$alias, $key]);
             if ($prev !== null && $prev !== $key && $prev !== $newRaw) $this->db->exec("DELETE FROM $meta WHERE k = ?", ['al:' . substr($prev, 0, 61)]); // frühere (nicht ursprüngliche) Adresse wieder frei

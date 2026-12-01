@@ -83,6 +83,7 @@ class ApiController extends BaseController
                     'legacyAccDir' => Legacy::accDir($params),
                     'allowMail' => (bool) $params->get('allow_mail', 1),
                     'allowComfort' => (bool) $params->get('allow_comfort', 1),
+                    'mailProof' => (bool) $params->get('mail_proof', 1), // seit 2.144.0: E-Mail-Adresse vor Kontoerstellung, Kauf und Beitritt bestätigen
                     // Seit 2.13.0: Schlüssel für die Hinterlegung bei Komfort-Konten stammt aus dem Joomla-Geheimnis (nicht aus der Datenbank)
                     'escrowSecret' => (string) Factory::getApplication()->get('secret', ''),
                     'mailer' => $mailer,
@@ -167,7 +168,7 @@ class ApiController extends BaseController
             // Seit 2.60.0: Rückkehradresse nach der Zahlung bei Payrexx = Preise-Seite der Sprache der Bestellung (je Sprache eigene Domain)
             $opts = LicenseConfig::options($params, $base);
             // Seit 2.137.0: Optionen für die Konto-Prüfung bei der Bestellung (gleiche Quellen wie in form())
-            $opts += ['allowMail' => (bool) $params->get('allow_mail', 1), 'allowComfort' => (bool) $params->get('allow_comfort', 1),
+            $opts += ['allowMail' => (bool) $params->get('allow_mail', 1), 'allowComfort' => (bool) $params->get('allow_comfort', 1), 'mailProof' => (bool) $params->get('mail_proof', 1), // seit 2.144.0
                       'escrowSecret' => (string) Factory::getApplication()->get('secret', ''), 'legacyAccDir' => Legacy::accDir($params)];
             $opts['returnUrls'] = [];
             foreach (Lang::LANGS as $lg) $opts['returnUrls'][$lg] = Lang::abs($base, 'preise', $lg);

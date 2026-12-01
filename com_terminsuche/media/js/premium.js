@@ -53,6 +53,7 @@
     if (c === 'account_email_mismatch') return T('e-acc-mismatch');
     if (c === 'comfort_unavailable') return T('e-acc-unavailable');
     if (c === 'mfa_required') return T('e-acc-mfa');
+    if (c === 'mail_unverified') return T('e-mail-unverified') || T('e-generic'); /* 2.144.0 */
     if (c === 'forbidden') return AT('e-login') || T('e-generic');
     if (c === 'unknown_key') return T('e-unknown-key');
     if (c === 'month_unavailable') return T('e-month-unavailable');
@@ -162,6 +163,7 @@
     if (accRec) accRec.hidden = st !== 'rec';
     if (accBanner) accBanner.hidden = !(st === 'form' && (accMode || accNewMode));
     if (accNew) accNew.hidden = !(st === 'form' && accNewMode && !accMode);
+    syncNerd();
     form.hidden = st !== 'form';
   }
   function enterAcc(x) {
@@ -199,6 +201,7 @@
     }
     cbox.dataset.mode = mode; cbox.classList.toggle('is-comfort', on); cbox.style.setProperty('--cs-p', on ? '0' : '1');
     cs.setAttribute('aria-valuetext', g('t') + ' – ' + g('s'));
+    syncNerd();
     /* Verknüpfung: «Super-sicher» (links, Komfort) = Konto mit E-Mail, «Ultra-sicher» (rechts) = Konto ohne E-Mail (Benutzername + Wiederherstellungscode) */
     if (accLinked()) { var rr = form.querySelector('input[name=accType][value=' + (on ? 'mail' : 'zk') + ']'); if (rr && !rr.checked) rr.checked = true; updateType(); }
   }
@@ -214,18 +217,27 @@
     }
     applyComfort(true);
   }
+  /* Seit 2.145.0: Schieberegler als Option am Formularende (Bereich «Für Privacy-Nerds»), Hinweis zur Standardstufe über dem Bestell-Knopf.
+     BACKWARD COMPATIBILITY: comfortOn() und die Kopplung mit der Kontoart bleiben unverändert; nur die Lage im Formular ändert sich. */
+  function syncNerd() {
+    var nerd = $('pmNerd'), hint = $('pmComfortHint'); if (!cbox) return;
+    var show = !cbox.hidden && !(accNew && accNew.hidden);
+    if (nerd) nerd.hidden = !show;
+    if (hint) { hint.hidden = !show; hint.textContent = hint.getAttribute('data-' + (cs && cs.value === '0' ? 'max' : 'on')) || ''; }
+  }
   function accType() { if (accReq) return 'mail'; /* 2.137.0: Pflicht = Konto mit E-Mail */ var r = form.querySelector('input[name=accType]:checked'); return r && r.value === 'zk' ? 'zk' : 'mail'; }
   function accLinked() { return !!(accFeat && accFeat.mail && accFeat.comfort); } /* Slider und Kontoart sind nur gekoppelt, wenn der Server beides anbietet */
   function updateType() {
     var t = accType(), uw = $('pmUserWrap'); if (uw) uw.hidden = t !== 'zk';
     if (cbox) cbox.hidden = !accLinked() || accReq; /* 2.137.0: im Pflicht-Modus kein Schieberegler (immer «Super-sicher») */
+    syncNerd();
   }
   function loadFeat() { /* Kontoarten, die der Server anbietet (GET acc_features: {mail, comfort}); bei Fehler: mit E-Mail anbieten, der Server entscheidet */
     if (accFeat) { updateType(); return; }
     accFeat = { mail: true, comfort: false };
     window.fetch(apiForm + '&action=acc_features', { credentials: 'omit', cache: 'no-store', headers: { 'Accept': 'application/json' }, referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (j && typeof j === 'object') accFeat = { mail: !!j.mail, comfort: !!j.comfort };
+        if (j && typeof j === 'object') accFeat = { mail: !!j.mail, comfort: !!j.comfort, mv: !!j.mv }; /* 2.144.0: «mv» = Adresse vorher bestätigen */
         var mr = form.querySelector('input[name=accType][value=mail]'), zr = form.querySelector('input[name=accType][value=zk]');
         if (!accFeat.mail && mr && zr) { mr.disabled = true; mr.checked = false; zr.checked = true; mr.parentNode.hidden = true; }
         updateType(); if (accLinked() && cs) applyComfort(cs.value === '1');
@@ -297,7 +309,7 @@
     return AT(c === 'user_taken' ? 'e-taken' : c === 'rate_limited' || c === 'locked' ? 'e-rate' : c === 'login' ? 'e-login' : 'e-net');
   }
   /* Konto anlegen (Aufbau wie accRegister in survey.js). Liefert {code} (Wiederherstellungscode, nur für Konten ohne E-Mail anzuzeigen). */
-  function accRegister(user, pw, type, comfort) {
+  function accRegister(user, pw, type, comfort, mailProof) {
     var c = window.crypto, salt = b64e(c.getRandomValues(new Uint8Array(16))), vkRaw = c.getRandomValues(new Uint8Array(32)), rawCode = c.getRandomValues(new Uint8Array(20));
     var code = b32e(rawCode), pwS, recS;
     return pwBits(pw, salt).then(splitBits).then(function (s) { pwS = s; return recBits(rawCode, user); }).then(splitBits).then(function (s) { recS = s; return aesKey(vkRaw); })
@@ -306,7 +318,7 @@
         return Promise.all([wrap(pwS.kek), wrap(recS.kek), sealBlob(vk, tenc.encode(JSON.stringify({ v: 1, forms: [] })), VAULT_AAD)]);
       }).then(function (a) {
         var body = { user: user, salt: salt, auth: pwS.auth, authRec: recS.auth, wrappedPw: a[0], wrappedRec: a[1], vault: a[2] };
-        if (type === 'mail') { body.type = 'mail'; body.code = code; body.lang = siteLang; if (comfort) body.comfort = true; }
+        if (type === 'mail') { body.type = 'mail'; body.code = code; body.lang = siteLang; if (comfort) body.comfort = true; if (mailProof) body.mailProof = mailProof; } /* 2.144.0: Nachweis der bestätigten Adresse */
         return formCall('acc_register', body);
       }).then(function (r) {
         if (r.status < 200 || r.status >= 300) throw AErr(r.data && r.data.error || 'http_' + r.status);
@@ -357,8 +369,25 @@
     if (type === 'zk' && !/^[a-z0-9._-]{3,40}$/.test(user)) { show(err, AT('e-user')); try { $('pmAccUser').focus(); } catch (e) { /* ignorieren */ } return; }
     if (Array.from(pw).length < 10) { show(err, AT('e-pwshort')); try { $('pmAccPw').focus(); } catch (e) { /* ignorieren */ } return; }
     if (pw !== $('pmAccPw2').value) { show(err, AT('e-pwmatch')); try { $('pmAccPw2').focus(); } catch (e) { /* ignorieren */ } return; }
-    btn.disabled = true; btn.textContent = AT('creating');
-    accRegister(user, pw, type, type === 'mail' && comfortOn()).then(function (r) {
+    /* 2.144.0: Konto mit E-Mail erst nach bestätigter Adresse anlegen (Code oder Link). Abbrechen = Adresse korrigieren, nichts wird angelegt. */
+    var needMv = type === 'mail' && !!(accFeat && accFeat.mv);
+    function reg(proof) { return accRegister(user, pw, type, type === 'mail' && comfortOn(), proof); }
+    function run(proof) {
+      btn.disabled = true; btn.textContent = AT('creating');
+      return reg(proof).catch(function (er) {
+        if (er && er.code === 'mail_unverified' && !proof && type === 'mail') { /* Merkmal nicht geladen: jetzt bestätigen und einmal wiederholen */
+          btn.disabled = false; btn.textContent = lbl;
+          return askMail(user, true).then(function (p) { if (!p) throw AErr('mv_cancel'); btn.disabled = true; btn.textContent = AT('creating'); return reg(p); });
+        }
+        throw er;
+      });
+    }
+    var start = needMv ? askMail(user, true) : Promise.resolve('');
+    start.then(function (proof) {
+      if (proof === null) { try { form.elements.email.focus(); } catch (e) { /* ignorieren */ } return null; }
+      return run(proof);
+    }).then(function (r) {
+      if (!r) return;
       btn.disabled = false; btn.textContent = lbl;
       $('pmAccPw').value = ''; $('pmAccPw2').value = '';
       accChoice('new');
@@ -370,7 +399,7 @@
         return;
       }
       enterAcc(x); form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); /* mit E-Mail: weiter zur Zahlung */
-    }, function (er) { btn.disabled = false; btn.textContent = lbl; show(err, accErrText(er)); });
+    }, function (er) { btn.disabled = false; btn.textContent = lbl; if (er && er.code === 'mv_cancel') return; show(err, er && er.code === 'mail_unverified' ? T('e-mail-unverified') : accErrText(er)); });
   }
   if (accRec) {
     $('pmRecOk').addEventListener('change', function () { $('pmRecGo').disabled = !this.checked; });
@@ -394,6 +423,18 @@
   function formCall(action, body) {
     return fetch(apiForm + '&action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, data: d || {} }; }); });
+  }
+  /* Seit 2.144.0: E-Mail-Adresse mit Code oder Link bestätigen (mailverify.js). mvPost = Formular-API mit Fehlern als Ausnahme (Format wie survey.js).
+     askMail liefert den Nachweis, '' (keine Bestätigung nötig, älterer Server) oder null (abgebrochen bzw. ohne Skript). */
+  function mvPost(action, body) {
+    return formCall(action, body).then(function (r) {
+      if (r.status < 200 || r.status >= 300) { var e = new Error((r.data && r.data.error) || 'http_' + r.status); e.code = (r.data && r.data.error) || 'http_' + r.status; e.data = r.data || {}; throw e; }
+      return r.data;
+    }, function () { var e = new Error('network'); e.code = 'network'; throw e; });
+  }
+  function askMail(email, editable) {
+    if (!window.TSU_MAILVERIFY || !apiForm) return Promise.resolve(null);
+    return window.TSU_MAILVERIFY(email, { post: mvPost, lang: siteLang, editable: !!editable });
   }
   /* 2.128.0: optional zusätzlich den Verwaltungscode (Tresorfeld «adm»); übrige Tresorfelder bleiben unverändert */
   function saveToAccount(key, adm) {
@@ -477,8 +518,24 @@
     if (accNewMode && !accMode) { regThen(); return; } // 2.82.0: Konto zuerst anlegen (Passwort setzen), danach erneut absenden
     var btn = $('pmSubmit'), lbl = btn.textContent;
     btn.disabled = true; btn.textContent = btn.getAttribute('data-sending');
-    call('order', 'POST', b).then(function (res) {
+    /* Seit 2.144.0: Meldet der Server «mail_unverified» (Bestellung ohne Konto oder älteres Konto ohne bestätigte Adresse), Code oder Link senden und
+       die Bestellung mit dem Nachweis einmal wiederholen. Der Nachweis geht beim Konto im Kontonachweis («acc.mailProof») mit, sonst als «mailProof». */
+    var mvTried = false;
+    function sendOrder() {
+      return call('order', 'POST', b).then(function (res) {
+        if (res.status === 201 || !res.data || res.data.error !== 'mail_unverified' || mvTried) return res;
+        btn.disabled = false; btn.textContent = lbl;
+        return askMail(b.email, !(accReq && accMode)).then(function (p) {
+          if (!p) return { status: 0, data: { error: p === null ? 'mv_cancel' : 'mail_unverified' } };
+          mvTried = true; if (b.acc) b.acc.mailProof = p; else b.mailProof = p;
+          btn.disabled = true; btn.textContent = btn.getAttribute('data-sending');
+          return call('order', 'POST', b);
+        });
+      });
+    }
+    sendOrder().then(function (res) {
       btn.disabled = false; btn.textContent = lbl;
+      if (res.data && res.data.error === 'mv_cancel') { show($('pmErr'), T('e-mail-unverified')); return; }
       if (res.status !== 201 || !res.data.ok) { show($('pmErr'), errText(res)); return; }
       var d = res.data;
       /* 2.76.0: Online-Zahlung (Payrexx): vor der bestätigten Zahlung weder Schlüssel noch Rechnungslink noch Mail (Server liefert «deferred») */

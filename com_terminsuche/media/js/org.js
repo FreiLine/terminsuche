@@ -611,6 +611,27 @@
     loadQ = run.then(function () {}, function () {});
     return run;
   }
+  /* Seit 2.145.0: Nach dem Beitritt (Einladung oder Code) die Organisation selbständig nachladen.
+     Ursache: Der Teamschlüssel eines neuen Mitglieds wird erst von einem Admin-Browser verpackt (Zero-Knowledge). Bis dahin sind Vorlagen und Branding
+     im Browser des Mitglieds nicht lesbar, und eine geöffnete Seite erfuhr vom späteren Eintreffen nichts (erst nach einem Neuladen).
+     Jetzt: Der Beitritt setzt eine Marke (sessionStorage, nur Zeitstempel, 30 Minuten). Solange sie gilt und noch kein lesbares Team da ist, lädt die Seite alle
+     30 Sekunden (nur bei sichtbarem Tab) den Organisationszustand neu und übernimmt Branding und Vorlagen sofort, sobald ein Team lesbar ist.
+     BACKWARD COMPATIBILITY: ohne Beitritt in diesem Tab keine zusätzlichen Aufrufe; gleiche API-Aufrufe wie bisher (org_state), keine neuen Daten. */
+  var WAIT_KEY = 'tsu_org_wait', WAIT_MS = 30 * 60000, WAIT_MEM = 0, waitTimer = 0;
+  function waitActive() { var t = WAIT_MEM; try { t = +sessionStorage.getItem(WAIT_KEY) || WAIT_MEM; } catch (e) { /* ignorieren */ } return !!t && Date.now() - t < WAIT_MS; }
+  function clearWait() { WAIT_MEM = 0; try { sessionStorage.removeItem(WAIT_KEY); } catch (e) { /* ignorieren */ } if (waitTimer) { clearInterval(waitTimer); waitTimer = 0; } }
+  function usableTeamIds() { return S.order.filter(function (id) { return S.teams[id] && S.teams[id].tk && S.teams[id].vault; }); }
+  function startWaitPoll() {
+    if (waitTimer || !waitActive()) return;
+    waitTimer = setInterval(function () {
+      if (!waitActive()) return clearWait();
+      if (document.hidden || !H || !H.user || !H.user()) return;
+      loadAll().then(function () {
+        if (S.org && usableTeamIds().length) { clearWait(); if (H && H.orgChanged) H.orgChanged(); }
+      }).catch(function () { /* nächster Versuch in 30 s */ });
+    }, 30000);
+  }
+  function markWait() { WAIT_MEM = Date.now(); try { sessionStorage.setItem(WAIT_KEY, String(WAIT_MEM)); } catch (e) { /* ignorieren */ } startWaitPoll(); }
   async function loadAllRaw() {
     var prefs = await H.getPrefs();
     var j = await call('org_state');
@@ -1056,7 +1077,7 @@
       } catch (e) { claims = []; }
     }
     await call('org_join', claims.length ? { org: inv.org, member: inv.member, code: inv.code, pub: ec.pub, teams: claims } : { org: inv.org, member: inv.member, code: inv.code, pub: ec.pub });
-    clearInvite();
+    clearInvite(); markWait();
     setSel(inv.org); S.sel = ''; // seit 2.68.0: nach dem Beitritt mit der neuen Organisation weiterarbeiten
     if (H && H.orgChanged) H.orgChanged();
   }
@@ -1090,7 +1111,16 @@
     var body = { lookup: await joinLookup(c), pub: ec.pub, note: await sealJoin(c, { n: name.slice(0, 60), l: String(H.user() || '').slice(0, 254), p: ec.pub }, AAD_JNOTE) }; // seit 2.105.1: öffentlicher Schlüssel in der verschlüsselten Notiz (Schlüssel-Bindung)
     try { if (orgName) body.mine = await wrapKeyFor(enc.encode(JSON.stringify({ n: String(orgName).slice(0, 60) })), ec.pub); } catch (e) { /* nur Anzeige */ }
     try { await call('org_join_request', body); }
-    catch (e) { if (e.code === 'not_found') e.code = 'not_found_join'; throw e; }
+    catch (e) {
+      if (e.code === 'not_found') e.code = 'not_found_join';
+      /* Seit 2.144.0: Beitritt per Code nur mit bestätigter E-Mail-Adresse. Fehlt die Bestätigung (ältere Konten), Code oder Link senden und erneut anfragen.
+         BACKWARD COMPATIBILITY: Konten mit Benutzername und bereits bestätigte Konten merken davon nichts. Abbrechen = kein Beitritt (keine Fehlermeldung). */
+      if (e.code !== 'mail_unverified' || !window.TSU_MAILVERIFY) throw e;
+      var proof = await window.TSU_MAILVERIFY(H.user(), { post: H.post, lang: curLang() });
+      if (!proof) throw Object.assign(new Error('cancelled'), { code: 'cancelled' });
+      body.mailProof = proof;
+      await call('org_join_request', body);
+    }
     clearJoin(); S.joinOpen = false; S.jd = null;
   }
   /* Seit 2.105.1 (SICHERHEIT): Schlüssel-Bindung. Die anfragende Person legt ihren öffentlichen Schlüssel in die mit dem Code verschlüsselte Notiz.
@@ -1151,7 +1181,7 @@
       var c = joinNorm(ci.value), n = ni.value.trim();
       if (!c) { st.bad = true; showStat(); ci.focus(); return; }
       if (!n) { say(tr('jNeedName')); ni.focus(); return; }
-      run(function () { return joinRequest(c, n, st.org ? st.org.n : ''); }, tr('jSent'));
+      run(function () { return joinRequest(c, n, st.org ? st.org.n : '').then(markWait); }, tr('jSent'));
     }, 'btn-accent'), (S.org || (S.requests || []).length) ? btn(tr('fCancel'), function () { S.joinOpen = false; clearJoin(); S.jd = null; draw(); }) : null]));
     showStat();
     if (joinNorm(st.code) && !st.org && !st.bad) setTimeout(check, 0);
@@ -1384,7 +1414,7 @@
   async function run(fn, okMsg) {
     if (ctl.busy) return; ctl.busy = true;
     try { await fn(); if (okMsg) say(okMsg); }
-    catch (e) { say(errText(e)); }
+    catch (e) { if (!(e && e.code === 'cancelled')) say(errText(e)); } // seit 2.144.0: abgebrochene E-Mail-Bestätigung ohne Meldung
     finally { ctl.busy = false; }
     try { await refresh(); } catch (e) { say(errText(e)); }
     draw();
@@ -2247,10 +2277,12 @@
   /** Lädt die Organisation für ein Werkzeug (kind: 'termin' | 'survey'): Lizenzstatus, verfügbare Vorlagen, Ordner-Kontext (falls aus der Team-Ablage gestartet), Standard-Branding. null = keine Organisation. */
   async function toolInit(host, kind) {
     H = host; if (!host.user()) return null;
+    startWaitPoll(); // seit 2.145.0: nur aktiv, solange nach einem Beitritt noch kein Team lesbar ist
     try { await loadAll(); } catch (e) { return null; }
     if (!S.org) return null;
     var ls = S.org.license && S.org.license.state, out = { orgOk: ls === 'active' || ls === 'grace', templates: [], ctx: null, defBrand: null, targets: [] };
-    var usable = S.order.filter(function (id) { return S.teams[id] && S.teams[id].tk && S.teams[id].vault; }), seenOrg = {};
+    var usable = usableTeamIds(), seenOrg = {};
+    if (usable.length) clearWait(); // Team lesbar: Nachladen nach dem Beitritt ist erledigt
     usable.forEach(function (id) {
       tplMerged(id).forEach(function (x) {
         if (tplKind(x) !== kind) return;
@@ -2266,6 +2298,13 @@
       out.ctx = { teamId: p.t, folderId: f, teamName: teamName(p.t), folderName: f ? fPath(v, f) : '', brand: effBrand(p.t, f), tpl: effTpl(p.t, f, kind) };
     } else if (usable.length === 1) {
       var b = effBrand(usable[0], ''); if (b.color || b.logo || b.size) out.defBrand = b;
+    } else if (usable.length > 1) {
+      /* Seit 2.145.0: Mitglied mehrerer Teams: Sind Logo und Farbe aller Teams gleich (z. B. nur von der Organisation geerbt), gelten sie als Standard.
+         Unterscheiden sie sich, gilt die Vorgabe der Organisation (Kopie «od» im Teamtresor). BACKWARD COMPATIBILITY: bisher kein Standard bei mehreren Teams. */
+      var bs = usable.map(function (id) { return effBrand(id, ''); }), j0 = JSON.stringify(bs[0]);
+      var pick = bs.every(function (x) { return JSON.stringify(x) === j0; }) ? bs[0] : null;
+      if (!pick) { var ob = S.teams[usable[0]].vault.od && S.teams[usable[0]].vault.od.brand; if (ob) pick = { color: ob.color || '', logo: ob.logo || '', size: ob.size || 0 }; }
+      if (pick && (pick.color || pick.logo || pick.size)) out.defBrand = pick;
     }
     return out;
   }

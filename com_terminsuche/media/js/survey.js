@@ -86,7 +86,7 @@ errBadKey:'Dieser Schlüssel-Link ist ungültig oder wurde durch eine neuere Sch
 recModeHint:'Konto mit E-Mail: Öffne einfach den Link in deiner Schlüssel-Mail. Oder gib hier E-Mail-Adresse bzw. Benutzername und den Wiederherstellungscode ein.',
 verifyOk:'E-Mail-Adresse bestätigt. Danke!',keyPill:'✓ Konto verifiziert',keyH:'Dein Konto ist verifiziert',keyVerified:'Deine E-Mail-Adresse {user} ist bestätigt und dein Schlüssel funktioniert. Du kannst Terminsuche.ch jetzt nutzen – du musst nichts weiter tun.',
 keyPwQ:'Nur nötig, wenn du dein Passwort vergessen hast:',keyKeep:'Bewahre die Schlüssel-Mail gut auf: Mit ihrem Link kannst du später jederzeit ein neues Passwort setzen, falls du dein Passwort vergisst.',keyMore:'Passwort vergessen? Neues Passwort setzen',keySave:'Neues Passwort speichern',keyToLogin:'Jetzt anmelden',
-verifySent:'Konto erstellt. Wir haben dir die Schlüssel-Mail geschickt – bitte bestätige den Link darin innerhalb von 7 Tagen und bewahre die Mail auf.',
+verifySent:'Konto erstellt. Wir haben dir die Schlüssel-Mail geschickt – bitte bestätige den Link darin innerhalb von 7 Tagen und bewahre die Mail auf.',regDone:'Konto erstellt. Deine E-Mail-Adresse ist bestätigt. Wir haben dir die Schlüssel-Mail geschickt. Bewahre sie gut auf.',errMailUnverified:'Bitte bestätige zuerst deine E-Mail-Adresse.',
 verifyWarn:'Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link in der Schlüssel-Mail. Ohne Bestätigung wird die Adresse nach 7 Tagen wieder freigegeben.',resend:'Schlüssel-Mail erneut senden',resent:'Neue Schlüssel-Mail gesendet. Die alte ist damit ungültig.',
 comfortH:'Wie soll sich dein Passwort zurücksetzen lassen?',sliderMax:'Ultra-sicher',sliderComfort:'Super-sicher',sliderMaxSub:'Maximaler Datenschutz mit Zero-Trust',sliderComfortSub:'Rundum-sorglos-Komfort',sliderComfortNote:'Wie gewohnt – mit erhöhtem Schweizer Datenschutz',comfortDescMax:'Dein Schlüssel wird in deinem Browser erzeugt und nicht bei uns gespeichert. Damit wir ihn dir per E-Mail zustellen können, läuft er einmal kurz über unseren Server – in diesem Moment könnte der Betreiber ihn theoretisch einsehen. Danach liegt er nur noch in deinem Postfach. Geht die Schlüssel-Mail verloren, kann dein Konto nicht wiederhergestellt werden. Noch strenger ist ein Konto ohne E-Mail: Dort verlässt der Schlüssel deinen Browser nie.',comfortDescComfort:'Dein Schlüssel wird in deinem Browser erzeugt, läuft einmal über unseren Server (für die E-Mail) und wird dort verschlüsselt hinterlegt, solange das Konto besteht. So kannst du dein Passwort jederzeit per E-Mail-Link zurücksetzen. Der Betreiber hat damit aber technisch jederzeit die Möglichkeit, den Schlüssel zu entschlüsseln und deine gespeicherten Admin-Links zu lesen. Empfohlen nur, wenn dir Bequemlichkeit wichtiger ist als maximale Privatsphäre.',forgotMailH:'Per E-Mail zurücksetzen',forgotMailText:'Nur für Konten, die mit «Komfort» erstellt wurden: Wir senden dir einen Link zum Zurücksetzen an deine E-Mail-Adresse.',forgotMailBtn:'Link per E-Mail senden',forgotMailSent:'Falls ein Komfort-Konto mit dieser Adresse existiert, haben wir einen Link gesendet.',typeInfoComfort:'Konto mit E-Mail (Komfort) – Passwort-Reset per E-Mail-Link möglich. Dein Schlüssel ist verschlüsselt auf dem Server hinterlegt, der Betreiber könnte deine Daten technisch lesen.',modeH:'Sicherheitsstufe',modeToComfort:'Auf Komfort umstellen',modeToMax:'Auf maximale Sicherheit umstellen',modeComfortText:'Mit «Komfort» wird dein Schlüssel verschlüsselt auf dem Server hinterlegt. Du kannst dein Passwort per E-Mail-Link zurücksetzen, der Betreiber könnte deinen Tresor aber technisch lesen.',modeMaxText:'Mit «Maximale Sicherheit» speichern wir deinen Schlüssel nicht. Er läuft nur einmal beim Versand der Schlüssel-Mail kurz über unseren Server. Ein Reset per E-Mail-Link ist dann nicht möglich – du brauchst deine Schlüssel-Mail.',confirmToComfort:'Auf Komfort umstellen? Dein Schlüssel läuft einmal über unseren Server und wird dort verschlüsselt hinterlegt. Der Betreiber könnte deine Admin-Links dadurch technisch lesen. Du erhältst eine neue Schlüssel-Mail.',confirmToMax:'Auf maximale Sicherheit umstellen? Die hinterlegte Kopie wird gelöscht, und du erhältst eine neue Schlüssel-Mail (der alte Schlüssel wird ungültig).',modeChanged:'Gespeichert. Wir haben dir eine neue Schlüssel-Mail gesendet.',errComfort:'Komfort-Konten sind auf diesem Server nicht verfügbar.',typeInfoMail:'Konto mit E-Mail – Ersatzschlüssel in deinem Postfach. Wir speichern ihn nicht. Er wurde nur einmal kurz über unseren Server geleitet, um dir die Mail zu senden.',typeInfoZk:'Konto ohne E-Mail – Ersatzschlüssel als Code. Zero-Knowledge: Der Schlüssel verlässt deinen Browser nie, nicht einmal wir können deine Daten lesen.',
 keyMailText:'Schlüssel-Mail gelöscht oder verloren? Fordere eine neue an. Die alte Mail wird dabei ungültig.',keyMailBtn:'Neue Schlüssel-Mail senden',
@@ -151,7 +151,7 @@ errBadKey:'De Schlüssel-Link isch ungültig oder dur e neueri Schlüssel-Mail e
 recModeHint:'Konto mit E-Mail: Mach eifach de Link i dinere Schlüssel-Mail uf. Oder gib da E-Mail-Adrässe bzw. Benutzername und de Widerherstelligscode ii.',
 verifyOk:'E-Mail-Adrässe bestätigt. Merci!',keyPill:'✓ Konto verifiziert',keyH:'Din Konto isch verifiziert',keyVerified:'Dini E-Mail-Adrässe {user} isch bestätigt und din Schlüssel funktioniert. Du chasch Terminsuche.ch jetzt bruuche – du muesch nüt witers mache.',
 keyPwQ:'Nur nötig, wenn du dis Passwort vergässe hesch:',keyKeep:'Bhalt d Schlüssel-Mail guet: Mit irem Link chasch spöter jederziit es neus Passwort setze, falls du dis Passwort vergisch.',keyMore:'Passwort vergässe? Neus Passwort setze',keySave:'Neus Passwort speichere',keyToLogin:'Jetzt aamälde',
-verifySent:'Konto erstellt. Mir händ dir d Schlüssel-Mail gschickt – bitte bestätig de Link drin innerhalb vo 7 Täg und bhalt d Mail.',
+verifySent:'Konto erstellt. Mir händ dir d Schlüssel-Mail gschickt – bitte bestätig de Link drin innerhalb vo 7 Täg und bhalt d Mail.',regDone:'Konto erstellt. Dini E-Mail-Adrässe isch bestätigt. Mir händ dir d Schlüssel-Mail gschickt. Bhalt si guet uf.',errMailUnverified:'Bitte bestätig zerscht dini E-Mail-Adrässe.',
 verifyWarn:'Dini E-Mail-Adrässe isch no nöd bestätigt. Mach de Link i de Schlüssel-Mail uf. Ohni Bestätigung wird d Adrässe nach 7 Täg wieder freigäh.',resend:'Schlüssel-Mail nomal schicke',resent:'Neui Schlüssel-Mail gschickt. Di alt isch demit ungültig.',
 comfortH:'Wie söll sich dis Passwort zrugsetze lah?',sliderMax:'Ultra-sicher',sliderComfort:'Super-sicher',sliderMaxSub:'Maximale Datenschutz mit Zero-Trust',sliderComfortSub:'Rundum-sorglos-Komfort',sliderComfortNote:'Wie gwohnt – mit erhöhtem Schwiizer Datenschutz',comfortDescMax:'Din Schlüssel wird i dim Browser erzüügt und nöd bi eus gspeicheret. Damit mir en dir per E-Mail chönd zuestelle, louft er einisch churz über eusen Server – i dem Momänt chönnt de Betreiber en theoretisch ischaue. Danach liit er nur no i dim Postfach. Wenn d Schlüssel-Mail verlore gaht, chan s Konto nöd wiederhergstellt werde. Na strenger isch es Konto ohni E-Mail: Det verlaat de Schlüssel din Browser nie.',comfortDescComfort:'Din Schlüssel wird i dim Browser erzüügt, louft einisch über eusen Server (für d E-Mail) und wird det verschlüsslet hinterlegt, solangs s Konto git. So chasch dis Passwort jederziit per E-Mail-Link zrugsetze. De Betreiber het demit aber technisch jederziit d Möglichkeit, de Schlüssel z entschlüssle und dini gspeichereti Admin-Links z läse. Nur empfohle, wenn dir Bequemlichkeit wichtiger isch als maximali Privatsphäre.',forgotMailH:'Per E-Mail zrugsetze',forgotMailText:'Nur für Konte, wo mit «Komfort» erstellt worde sind: Mir schicked dir en Link zum Zrugsetze a dini E-Mail-Adrässe.',forgotMailBtn:'Link per E-Mail schicke',forgotMailSent:'Falls es Komfort-Konto mit dere Adrässe git, händ mir en Link gschickt.',typeInfoComfort:'Konto mit E-Mail (Komfort) – Passwort-Reset per E-Mail-Link möglich. Din Schlüssel isch verschlüsslet uf em Server hinterlegt, de Betreiber chönnt dini Date technisch läse.',modeH:'Sicherheitsstufe',modeToComfort:'Uf Komfort umstelle',modeToMax:'Uf maximali Sicherheit umstelle',modeComfortText:'Mit «Komfort» wird din Schlüssel verschlüsslet uf em Server hinterlegt. Du chasch dis Passwort per E-Mail-Link zrugsetze, de Betreiber chönnt dä Tresor aber technisch läse.',modeMaxText:'Mit «Maximali Sicherheit» speicheret mir din Schlüssel nöd. Er louft nur einisch bim Versand vo de Schlüssel-Mail churz über eusen Server. En Reset per E-Mail-Link isch denn nöd möglich – du bruchsch dini Schlüssel-Mail.',confirmToComfort:'Uf Komfort umstelle? Din Schlüssel louft einisch über eusen Server und wird det verschlüsslet hinterlegt. De Betreiber chönnt dini Admin-Links demit technisch läse. Du überchunnsch e neui Schlüssel-Mail.',confirmToMax:'Uf maximali Sicherheit umstelle? D hinterlegti Kopie wird glöscht, und du überchunnsch e neui Schlüssel-Mail (de alt Schlüssel wird ungültig).',modeChanged:'Gspeicheret. Mir händ dir e neui Schlüssel-Mail gschickt.',errComfort:'Komfort-Konte sind uf dem Server nöd verfüegbar.',typeInfoMail:'Konto mit E-Mail – Ersatzschlüssel i dim Postfach. Mir speicheret en nöd. Er isch nur einisch churz über eusen Server glaufe, zum dir d Mail z schicke.',typeInfoZk:'Konto ohni E-Mail – Ersatzschlüssel als Code. Zero-Knowledge: De Schlüssel verlaat din Browser nie, nöd emal mir chönd dini Date läse.',
 keyMailText:'Schlüssel-Mail glöscht oder verlore? Forder e neui aa. Di alt Mail wird debii ungültig.',keyMailBtn:'Neui Schlüssel-Mail schicke',
@@ -465,7 +465,7 @@ function errMsg(e){
   if((c==='mfa_required'||c==='mfa_org_required'||c==='mfa_expired'||c==='locked')&&window.TSU_MFA)return TSU_MFA.text(MFA_HOST,c==='mfa_required'?'errSession':c==='mfa_org_required'?'orgReq':c==='locked'?'errLocked':'errExpired');
   if(c==='org_admin'&&window.TSU_ORG)return TSU_ORG.text(ORG_HOST,'errAdminDel');
   if(c==='user_taken')return t(window.__emlCtx?'emlTaken':'errTaken');if(c==='same_email')return t('emlSame');if(c==='bad_email')return t('errMail');if(c==='mail_failed')return t('errMailFailed');
-  if(c==='mail_wait')return t('errMailWait');if(c==='mail_unavailable')return t('errMailOff');if(c==='bad_code')return t('errCodeFmt');if(c==='locked')return t('errLocked');if(c==='bad_user')return t('errUser');
+  if(c==='mail_wait')return t('errMailWait');if(c==='mail_unverified')return t('errMailUnverified');/* seit 2.144.0 */if(c==='mail_unavailable')return t('errMailOff');if(c==='bad_code')return t('errCodeFmt');if(c==='locked')return t('errLocked');if(c==='bad_user')return t('errUser');
   if(c==='not_found')return t('errNotFound');if(c==='forbidden')return t('errForbidden');if(c==='quota_create')return t(PRO.licensed?'errQuotaPro':'errQuotaFree');/* seit 2.112.0: Tagesbudget für neue Umfragen (Bilder) */if(c==='rate_limited'||c==='quota')return t('errRate');/* seit 2.100.0: Tagesbudget (quota) wie Rate-Limit melden */
   if(c==='body_too_large'||c==='bad_blob'||c==='http_413')return t('errTooLarge');if(c==='closed')return t('errClosed');if(c==='full')return t('errFull');
   if(c==='key'||e instanceof DOMException||e&&e.name==='OperationError')return t('errKey');
@@ -2311,7 +2311,7 @@ async function accLogin(user,pw){
   pkSyncLater(j); // seit 2.133.0: Block «a» der Passkeys prüfen/erneuern (nach dem Setzen von state.acc)
   state.acc={user,auth,vk:v.vk,vkRaw,rev:j.rev,forms:v.forms,brand:v.brand,lic:v.lic,adm:v.adm,ecdh:v.ecdh,org:v.org,tord:v.tord,drafts:v.drafts,tour:v.tour,pkq:v.pkq,pkN:+j.pk||0,type:(j.type==='mail'||j.type==='comfort')?'mail':'zk',comfort:j.type==='comfort',verified:!!j.verified};
 }
-async function accRegister(user,pw,type,comfort){
+async function accRegister(user,pw,type,comfort,mailProof){
   const salt=b64u.enc(crypto.getRandomValues(new Uint8Array(16)));
   const {auth,kek}=await splitBits(await pwBits(pw,salt));
   const vkRaw=crypto.getRandomValues(new Uint8Array(32));
@@ -2322,9 +2322,9 @@ async function accRegister(user,pw,type,comfort){
   /* KONTO MIT E-MAIL («Schlüssel-Mail»): Der Wiederherstellungscode geht einmal zum
      Versand an den Server, wird dort aber nicht gespeichert (nur der Prüfwert authRec
      als password_hash und der damit verschlüsselte Tresor-Schlüssel – wie ohne E-Mail). */
-  if(type==='mail'){body.type='mail';body.code=code;body.lang=lang;if(comfort)body.comfort=true;} // Seit 2.13.0: Komfort-Konto (Reset-Link per E-Mail)
+  if(type==='mail'){body.type='mail';body.code=code;body.lang=lang;if(comfort)body.comfort=true;if(mailProof)body.mailProof=mailProof;} // Seit 2.13.0: Komfort-Konto (Reset-Link per E-Mail). Seit 2.144.0: Nachweis der bestätigten Adresse
   const j=await api('acc_register',{body});
-  state.acc={user,auth,vk,vkRaw,rev:j.rev,forms:[],brand:null,lic:'',ecdh:null,org:null,tord:null,drafts:[],pkq:0,pkN:0,type:type==='mail'?'mail':'zk',comfort:!!(type==='mail'&&comfort),verified:false};
+  state.acc={user,auth,vk,vkRaw,rev:j.rev,forms:[],brand:null,lic:'',ecdh:null,org:null,tord:null,drafts:[],pkq:0,pkN:0,type:type==='mail'?'mail':'zk',comfort:!!(type==='mail'&&comfort),verified:!!j.verified};
   return code;
 }
 async function accRecover(user,code,newPw){
@@ -2397,6 +2397,9 @@ function setAccTab(tab){
   if(!(state.features&&state.features.mail))$('formDelMail').hidden=true; // seit 2.140.0
 }
 /* ===================== Organisation (seit 2.46.0) – Anbindung an org.js ===================== */
+/* Seit 2.145.0: Slider «Sicherheitsstufe» nur noch als Option am Formularende (Hinweis darüber). de/ch hier, alle Sprachen auch in media/i18n/survey.<Sprache>.json */
+Object.assign(I18N.de, {"nerdTitle": "Für Privacy-Nerds: Sicherheitsstufe ändern", "comfortHintOn": "Passwort-Reset per E-Mail: Dein Schlüssel liegt dafür verschlüsselt bei uns. Mehr Schutz findest du unten bei «Für Privacy-Nerds».", "comfortHintMax": "Maximaler Schutz: Wir speichern deinen Schlüssel nicht. Ein Passwort-Reset per E-Mail-Link ist dann nicht möglich."});
+Object.assign(I18N.ch, {"nerdTitle": "Für Privacy-Nerds: Sicherheitsstuefe ändere", "comfortHintOn": "Passwort-Reset per E-Mail: Din Schlüssel liit dafür verschlüsslet bi eus. Meh Schutz findsch unde bi «Für Privacy-Nerds».", "comfortHintMax": "Maximale Schutz: Mir speicheret din Schlüssel nöd. En Passwort-Reset per E-Mail-Link isch denn nöd möglich."});
 const ORG_HOST={lang:()=>lang,mailOk:()=>!!(state.features&&state.features.mail),user:()=>state.acc?state.acc.user:'',auth:()=>state.acc?state.acc.auth:'',post:(a,b)=>api(a,{body:b}),
   getPrefs:async()=>state.acc?{ecdh:state.acc.ecdh||null,org:state.acc.org||null,tord:state.acc.tord||null,lic:state.acc.lic||'',adm:state.acc.adm||''}:{}, // seit 2.128.0: adm (Verwaltungscode, nur lesen)
   setPrefs:fn=>accUpdate(null,p=>{const r=fn(p)||{};return {ecdh:r.ecdh||null,org:r.org||null,tord:r.tord||null};}),
@@ -3227,6 +3230,7 @@ function applyComfortVisual(on){
 }
 function updateComfortText(){const sl=$('comfortSlider');const on=sl.value==='1';
   applyComfortVisual(on);
+  $('comfortHint').textContent=t(on?'comfortHintOn':'comfortHintMax');
   sl.setAttribute('aria-valuetext',t(on?'sliderComfort':'sliderMax')+' – '+t(on?'sliderComfortSub':'sliderMaxSub')+(on?', '+t('sliderComfortNote'):''));
   const box=$('comfortBox');if(!box.classList.contains('cs-drag'))box.style.setProperty('--cs-p',on?'0':'1');}
 $('comfortSlider').addEventListener('input',updateComfortText);
@@ -3338,7 +3342,11 @@ function updateRegType(){
   const m=regType()==='mail';
   $('rUserLbl').textContent=t(m?'accMail':'accUser');$('rUserHint').textContent=t(m?'accMailHint':'accUserHint');
   $('rPwHint').textContent=t(m?'accPwHintShort':'accPwHint');
-  $('comfortBox').hidden=!(m&&state.features.comfort);updateComfortText();
+  $('comfortBox').hidden=!(m&&state.features.comfort);
+  /* Seit 2.145.0: Schieberegler als Option am Formularende («Für Privacy-Nerds»), Hinweis zur Standardstufe über dem Button.
+     BACKWARD COMPATIBILITY: Die Auswahl wirkt unverändert über comfortOn() (Box nicht verborgen und Wert 1); nur die Lage im Formular ändert sich. */
+  const nerdOn=!$('comfortBox').hidden;$('comfortNerd').hidden=!nerdOn;$('comfortHint').hidden=!nerdOn;
+  updateComfortText();
   $('rUser').type=m?'email':'text';$('rUser').autocomplete=m?'email':'username';
 }
 document.querySelectorAll('input[name=accType]').forEach(r=>r.addEventListener('change',()=>{state.regTypeTouched=true;updateRegType();}));
@@ -3355,7 +3363,16 @@ $('formReg').addEventListener('submit',e=>{e.preventDefault();busy($('formReg'),
   if([...pw].length<10)return toast(t('errPwShort'));
   if(pw!==$('rPw2').value)return toast(t('errPwMatch'));
   if(withMail){
-    try{await accRegister(user,pw,'mail',comfortOn());mailStamp(user);$('rPw').value=$('rPw2').value='';toast(t('verifySent'));await afterLogin();}
+    /* Seit 2.144.0: Adresse zuerst mit Code oder Link bestätigen (Server erzeugt beides). Abbrechen = Adresse korrigieren, nichts wird angelegt.
+       BACKWARD COMPATIBILITY: Meldet der Server kein «mv» (Option aus, älterer Server), geht es wie bisher ohne Bestätigung weiter. */
+    const ask=async()=>{if(!window.TSU_MAILVERIFY)return '';const p=await TSU_MAILVERIFY(user,{post:(a,b)=>api(a,{body:b}),lang,editable:true});if(p===null){const f=$('rUser');if(f)f.focus();}return p;};
+    let proof='';
+    if(state.features&&state.features.mv){proof=await ask();if(proof===null)return;}
+    try{
+      try{await accRegister(user,pw,'mail',comfortOn(),proof);}
+      catch(err){if(err.code!=='mail_unverified'||proof)throw err;proof=await ask();if(!proof)return;await accRegister(user,pw,'mail',comfortOn(),proof);}
+      mailStamp(user);$('rPw').value=$('rPw2').value='';toast(t(proof?'regDone':'verifySent'));await afterLogin();
+    }
     catch(err){toast(err.code==='user_taken'?t('errMailTaken'):errMsg(err));}
     return;
   }
@@ -3404,15 +3421,23 @@ async function handleAccHash(){
     return;
   }
   // Seit 2.64.0: Bestätigung der neuen E-Mail-Adresse: #chg.<Konto-Schlüssel>.<Adresse b64u>.<Code>
-  const cm=location.hash.match(/^#chg\.([a-f0-9]{64})\.([A-Za-z0-9_-]+)\.([A-Za-z2-7]{32})$/);
+  const cm=location.hash.match(/^#chg\.([a-f0-9]{64})\.([A-Za-z0-9_-]+)\.([A-Za-z2-7]{32})(?:\.([A-Za-z2-7]{32}))?$/); // seit 2.144.0: optional Server-Token (5. Teil)
   if(cm){
     history.replaceState(null,'',location.pathname);
     let nu='';try{nu=normUser(dec.decode(b64u.dec(cm[2])));}catch(e){}
     if(!validLogin(nu))return toast(t('emlBad'));
     try{
-      await api('acc_email_confirm',{body:{key:cm[1],newUser:nu,code:cm[3].toUpperCase()}});
+      await api('acc_email_confirm',{body:Object.assign({key:cm[1],newUser:nu,code:cm[3].toUpperCase()},cm[4]?{nonce:cm[4].toUpperCase()}:{})});
       sessClear();state.acc=null;state.emlPending='';state.keyLink=null;state.accTab='login';renderAccount();$('lUser').value=nu;toast(t('emlDone'));
     }catch(err){toast(err.code==='forbidden'?t('emlBad'):(window.__emlCtx=true,errMsg(err)));window.__emlCtx=false;}
+    return;
+  }
+  // Seit 2.144.0: Bestätigungslink aus der E-Mail: #mv.<id>.<Token>. Bestätigt die Anforderung beim Server. Der wartende Tab (Dialog) merkt das von selbst.
+  const vm=location.hash.match(/^#mv\.([a-f0-9]{40})\.([A-Za-z2-7]{32})$/);
+  if(vm){
+    history.replaceState(null,'',location.pathname+location.search);
+    let ok=false;try{ok=!!(await api('mv_link',{body:{id:vm[1],tok:vm[2].toUpperCase()}})).ok;}catch(e){ok=false;}
+    if(window.TSU_MAILVERIFY)TSU_MAILVERIFY.landing(ok,lang);else toast(ok?t('verifyOk'):t('errBadKey'));
     return;
   }
   // Seit 2.140.0: Löschlink aus der E-Mail: #del.<Adresse b64u>.<Token>. Das Fragment geht nie an den Server und wird sofort aus der Adresszeile entfernt.
