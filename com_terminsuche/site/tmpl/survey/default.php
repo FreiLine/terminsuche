@@ -109,11 +109,18 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         <button class="btn btn-sm" type="button" id="orgTplSaveBtn" data-i="orgTplSaveBtn"></button></div>
       <p class="pro-note warn" id="tplNote" hidden data-i="tplNeedPro"></p>
     </div>
+    <?php /* Seit 2.146.0: Mehrsprachige Umfrage (für alle). Anzahl Sprachen, je Sprache Auswahl oder eigener Name. Skript: survey.js (mlRender) */ ?>
+    <div class="panel ml-panel" id="mlPanel">
+      <strong data-i="lgTitle"></strong>
+      <p class="hint" data-i="lgHint"></p>
+      <div class="field ml-count"><label for="mlCount" data-i="lgCount"></label><select id="mlCount"></select></div>
+      <div id="mlRows" class="ml-rows" hidden></div>
+    </div>
     <div class="panel">
       <?php /* Seit 2.111.0: optionales Header-Bild (Zuschneiden im Browser, verschlüsselt in der Umfrage; Skript: hdrimg.js) */ ?>
       <div class="field hdr-field" role="group" aria-labelledby="hdrLbl"><span class="label" id="hdrLbl" data-i="hdrL"></span><div id="hdrBox" class="hdr-box"></div></div>
-      <div class="field"><label for="bTitle" data-i="fTitle"></label><input type="text" id="bTitle" maxlength="150" autocomplete="off"></div>
-      <div class="field"><label for="bDesc" data-i="fDesc"></label><textarea id="bDesc" maxlength="3000" rows="3"></textarea></div>
+      <div class="field"><label for="bTitle" data-i="fTitle"></label><label class="ml-tag ml-tag-main" for="bTitle" id="mlTagTitle" hidden></label><input type="text" id="bTitle" maxlength="150" autocomplete="off"><div id="mlXTitle" hidden></div></div>
+      <div class="field"><label for="bDesc" data-i="fDesc"></label><label class="ml-tag ml-tag-main" for="bDesc" id="mlTagDesc" hidden></label><textarea id="bDesc" maxlength="3000" rows="3"></textarea><div id="mlXDesc" hidden></div></div>
     </div>
     <h2 data-i="questionsH"></h2>
     <div id="qList"></div>
@@ -129,7 +136,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
       <div id="scBody"></div>
     </details>
     <div class="panel">
-      <div class="field"><label for="bThanks" data-i="fThanks"></label><textarea id="bThanks" maxlength="1000" rows="2"></textarea></div>
+      <div class="field"><label for="bThanks" data-i="fThanks"></label><label class="ml-tag ml-tag-main" for="bThanks" id="mlTagThanks" hidden></label><textarea id="bThanks" maxlength="1000" rows="2"></textarea><div id="mlXThanks" hidden></div></div>
       <!-- Seit 2.16.0: optionale grafische Auswertung für Teilnehmende (nach dem Ausfüllen). Standard: aus. -->
       <div class="field"><label class="choice" for="bShowResults"><input type="checkbox" id="bShowResults"><span data-i="showRes"></span></label>
         <p class="hint" data-i="showResHint"></p></div>
@@ -212,6 +219,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
       <p><strong data-i="shareL"></strong></p>
       <div class="linkbox" id="shareLink"></div>
       <div class="row"><button class="btn btn-sm" data-copy="shareLink" data-i="copy"></button><a class="btn btn-sm btn-ghost" id="openForm" target="_blank" rel="noopener noreferrer" data-i="openForm"></a></div>
+      <div id="shareLinksMl" hidden></div><?php /* seit 2.146.0: Teilnahme-Links je Sprache */ ?>
       <p style="margin-top:26px"><strong data-i="adminL"></strong></p>
       <div class="linkbox" id="adminLink"></div>
       <div class="row"><button class="btn btn-sm" data-copy="adminLink" data-i="copy"></button><button class="btn btn-sm btn-ghost" id="btnSaveLinks" data-i="downloadLinks"></button></div>
@@ -230,6 +238,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
     <figure class="f-header" id="fHeader" hidden><img id="fHeaderImg" alt="" decoding="async"></figure><?php /* seit 2.111.0: Header-Bild */ ?>
     <h2 id="fTitle"></h2>
     <p class="lede" id="fDesc" style="white-space:pre-wrap;margin-top:0"></p>
+    <div class="ml-switch" id="fLangSw" hidden></div><?php /* seit 2.146.0: Sprachumschalter mehrsprachiger Umfragen */ ?>
     <div class="note"><span class="tsi tsi-lock" aria-hidden="true"></span><span data-i="fillNote"></span></div>
     <form id="fillForm" novalidate>
       <div id="fQuestions"></div>
@@ -238,6 +247,15 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
       <div class="f-nav"><button class="btn btn-ghost" type="button" id="btnPrev" data-i="fpPrev" hidden></button><button class="btn btn-accent" type="button" id="btnNext" data-i="fpNext" hidden></button><button class="btn btn-accent" type="submit" id="btnSubmit" data-i="submit"></button></div>
     </form>
     <p class="abuse"><span data-i="abuseNote"></span> <a href="<?php echo htmlspecialchars((string) ($links['feedback'] ?? '#'), ENT_QUOTES); ?>" rel="nofollow" data-i="betaMailLabel"></a>.</p>
+  </section>
+
+  <!-- Seit 2.146.0: Sprachwahl einer mehrsprachigen Umfrage (Link ohne Sprache) -->
+  <section id="viewLang" hidden>
+    <div class="panel ml-pick">
+      <h2 id="lpTitle"></h2>
+      <p class="hint" data-i="lgPickHint"></p>
+      <div class="ml-pick-list" id="lpList" role="group" aria-labelledby="lpTitle"></div>
+    </div>
   </section>
 
   <!-- Danke / Geschlossen / Fehler -->
@@ -561,7 +579,7 @@ $createUrl = static fn (string $u): string => $u . (str_contains($u, '?') ? '&' 
     <div class="warn"><span class="tsi tsi-key" aria-hidden="true"></span><span data-i="adminHint"></span></div>
     
 <!-- Seit 2.9.0: Teilnehmer-Link jederzeit sichtbar -->
-<div class="part-link"><strong data-i="partLinkTitle"></strong><span class="hint" data-i="partLinkHint"></span><div class="part-link-row"><input id="partLink" type="text" readonly data-i-aria="ariaPartLink" aria-label="Teilnehmer-Link"><button class="btn btn-sm btn-accent" type="button" id="partLinkCopy" data-i="partLinkCopy"></button></div></div>
+<div class="part-link"><strong data-i="partLinkTitle"></strong><span class="hint" data-i="partLinkHint"></span><div class="part-link-row"><input id="partLink" type="text" readonly data-i-aria="ariaPartLink" aria-label="Teilnehmer-Link"><button class="btn btn-sm btn-accent" type="button" id="partLinkCopy" data-i="partLinkCopy"></button></div><div id="partLinksMl" hidden></div></div>
 
     <!-- Seit 2.131.1: «Beschreibung bearbeiten» entfällt – die Beschreibung ist im Editor («Umfrage bearbeiten», seit 2.131.0) änderbar -->
     <div class="desc-edit" style="margin:0 0 var(--s2,14px)">

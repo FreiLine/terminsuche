@@ -283,6 +283,12 @@ Object.assign(I18N.ch,{"editForm": "Umfrag bearbeite", "editH": "Umfrag bearbeit
 /* Als neue Umfrage kopieren (seit 2.121.0) */
 Object.assign(I18N.de,{"dupForm": "Als neue Umfrage kopieren", "dupNeedPro": "Kopieren ist eine Premium-Funktion (Pro, Team oder Organisation).", "dupHint": "Kopie von «{t}»: Du kannst alles anpassen. Antworten werden nicht übernommen. «Umfrage erstellen» ergibt eine neue Umfrage mit neuen Links.", "dupFail": "Die Kopie konnte nicht geöffnet werden. Bitte versuche es nochmals."});
 Object.assign(I18N.ch,{"dupForm": "Als neui Umfrag kopiere", "dupNeedPro": "Kopiere isch e Premium-Funktion (Pro, Team oder Organisation).", "dupHint": "Kopie vo «{t}»: Du chasch alles aapasse. Antworte werded nöd übernoh. «Umfrag erstelle» git e neui Umfrag mit neue Links.", "dupFail": "D Kopie het nöd chöne göffnet werde. Bitte probier nomal."});
+/* E-Mail-Adresse prüfen (seit 2.147.0) */
+Object.assign(I18N.de,{"errMailFmt": "Bitte eine E-Mail-Adresse im Format name@domain.ch eingeben."});
+Object.assign(I18N.ch,{"errMailFmt": "Bitte e E-Mail-Adrässe im Format name@domain.ch iigäh."});
+/* Mehrsprachige Umfragen (seit 2.146.0; de/ch eingebaut, fr/it/en aus i18n/survey.*.json) */
+Object.assign(I18N.de,{"lgTaken":"bereits gewählt","lgTitle": "Mehrsprachige Umfrage", "lgHint": "Erstelle deine Umfrage in mehreren Sprachen. Zu jedem Text erscheint ein Feld pro Sprache. Die Auswertung erfolgt in der Hauptsprache.", "lgCount": "Anzahl Sprachen", "lgCount1": "1 (nur eine Sprache)", "lgMain": "Hauptsprache", "lgLangN": "Sprache {n}", "lgPick": "Bitte wählen", "lgOther": "Andere Sprache …", "lgName": "Name der Sprache", "lgNamePh": "z. B. Español", "lgRecog": "Erkannt: {l}", "lgDup": "Diese Sprache ist bereits gewählt.", "errLgLang": "Bitte wähle für jede Sprache eine Sprache aus oder gib ihren Namen ein.", "lgFallback": "Bleibt eine Übersetzung leer, sehen Teilnehmende den Text der Hauptsprache.", "lgLinksH": "Teilnahme-Links je Sprache", "lgLinkAll": "Alle Sprachen (mit Sprachwahl)", "lgPickHint": "Bitte wähle die Sprache für diese Umfrage.", "lgSwitch": "Sprache", "xSheetAll": "Gesamt", "xLang": "Sprache"});
+Object.assign(I18N.ch,{"lgTaken":"scho gwählt","lgTitle": "Mehrsprachigi Umfrag", "lgHint": "Erstell dini Umfrag i mehrere Sprache. Zu jedem Text gits es Feld pro Sprach. D Uswärtig lauft i de Hauptsprach.", "lgCount": "Aazahl Sprache", "lgCount1": "1 (nur ei Sprach)", "lgMain": "Hauptsprach", "lgLangN": "Sprach {n}", "lgPick": "Bitte wähle", "lgOther": "Anderi Sprach …", "lgName": "Name vo de Sprach", "lgNamePh": "z. B. Español", "lgRecog": "Erkannt: {l}", "lgDup": "Die Sprach isch scho gwählt.", "errLgLang": "Bitte wähl für jedi Sprach e Sprach us oder gib ihre Name ii.", "lgFallback": "Blibt e Übersetzig leer, gsehnd Teilnehmendi de Text vo de Hauptsprach.", "lgLinksH": "Teilnahme-Links pro Sprach", "lgLinkAll": "Alli Sprache (mit Sprachwahl)", "lgPickHint": "Bitte wähl d Sprach für die Umfrag.", "lgSwitch": "Sprach", "xSheetAll": "Gesamt", "xLang": "Sprach"});
 /* Formatierte Beschreibungen (seit 2.122.0) */
 Object.assign(I18N.de,{"rtBar": "Textformatierung", "rtBold": "Fett", "rtItalic": "Kursiv", "rtUnderline": "Unterstrichen", "rtColor": "Textfarbe", "rtColorNone": "Schwarz (Standard)", "rtColorNoneDark": "Weiss (Standard)", "rtRed": "Rot", "rtOrange": "Orange", "rtGreen": "Grün", "rtBlue": "Blau", "rtViolet": "Violett", "rtGray": "Grau", "rtCtrl": "Strg"});
 Object.assign(I18N.ch,{"rtBar": "Textformatierig", "rtBold": "Fett", "rtItalic": "Kursiv", "rtUnderline": "Understriche", "rtColor": "Textfarb", "rtColorNone": "Schwarz (Standard)", "rtColorNoneDark": "Wiiss (Standard)", "rtRed": "Rot", "rtOrange": "Orange", "rtGreen": "Grüen", "rtBlue": "Blau", "rtViolet": "Violett", "rtGray": "Grau", "rtCtrl": "Strg"});
@@ -303,7 +309,8 @@ function applyLang(){
   document.querySelectorAll('[data-i-ph]').forEach(el=>{el.placeholder=t(el.dataset.iPh)});
   if(window.TSU_RT)TSU_RT.relabel(); // seit 2.122.0: Werkzeugleiste der formatierten Beschreibungen
   if(state.view==='builder'){renderBuilder();tplRender();scRender();hdrRender();}
-  if(state.view==='fill')renderFill();
+  if(state.view==='fill'){mlFollowUi();renderFill();}
+  if(state.view==='lang')mlPickRender(); // seit 2.146.0
   if(state.view==='admin')renderAdmin();
   if(state.view==='account')renderAccount();
   renderAccBtn();
@@ -376,8 +383,8 @@ document.addEventListener('click',e=>{
 });
 
 function toast(msg){if(!msg)return;const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),3200);}
-const VIEWS=['viewStart','viewBuilder','viewLinks','viewFill','viewMessage','viewLoading','viewAdmin','viewAccount'];
-function show(id){VIEWS.forEach(v=>$(v).hidden=v!==id);{const fp=$('fProg');if(fp)fp.hidden=id!=='viewFill'||!state.fp;} /* seit 2.120.0: Fortschrittsbalken nur beim Ausfüllen */if(id!=='viewFill')applyBranding(null);state.view={viewBuilder:'builder',viewFill:'fill',viewAdmin:'admin',viewAccount:'account',viewLinks:'links'}[id]||'';window.scrollTo(0,0);}
+const VIEWS=['viewStart','viewBuilder','viewLinks','viewFill','viewMessage','viewLoading','viewAdmin','viewAccount','viewLang']; // seit 2.146.0: viewLang = Sprachwahl mehrsprachiger Umfragen
+function show(id){VIEWS.forEach(v=>$(v).hidden=v!==id);{const fp=$('fProg');if(fp)fp.hidden=id!=='viewFill'||!state.fp;} /* seit 2.120.0: Fortschrittsbalken nur beim Ausfüllen */if(id!=='viewFill')applyBranding(null);state.view={viewBuilder:'builder',viewFill:'fill',viewAdmin:'admin',viewAccount:'account',viewLinks:'links',viewLang:'lang'}[id]||'';window.scrollTo(0,0);}
 
 /* ---------- Krypto ---------- */
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -529,6 +536,7 @@ function secNorm(x){
   if(!x||typeof x!=='object'||Array.isArray(x))return null;
   const o={title:typeof x.title==='string'?x.title.slice(0,SEC_TMAX):'',desc:typeof x.desc==='string'?x.desc.slice(0,SEC_DMAX):''};
   const f=window.TSU_RT&&x.fmt!==undefined?TSU_RT.clean(x.fmt,o.desc):null;if(f)o.fmt=f; // seit 2.122.0 (additiv): Formatierung der Abschnittsbeschreibung
+  {const tr=mlTrGen(x.tr,ML_SPEC_SEC);if(tr)o.tr=tr;} // seit 2.146.0 (additiv): Übersetzungen (Prüfung in mlNorm)
   return o;
 }
 function secClean(qs){qs.forEach(q=>{if(q.sec===undefined)return;const s=q.showIf?null:secNorm(q.sec);if(s)q.sec=s;else delete q.sec;});}
@@ -543,8 +551,22 @@ function secPages(qs){
 const secTops=qs=>qs.reduce((r,q,i)=>(q.showIf||r.push(i),r),[]);
 function secSnap(qs){return secTops(qs).map(i=>qs[i].sec||null);}
 function secApply(qs,snap){secTops(qs).forEach((i,k)=>{if(snap[k])qs[i].sec=snap[k];else delete qs[i].sec;});}
+/* seit 2.147.0: Fragetyp «E-Mail-Adresse» erhält beim Hinzufügen direkt den Titel «E-Mail-Adresse» in der (Haupt-)Sprache der Umfrage,
+   bei mehrsprachigen Umfragen auch in den Zusatzsprachen (Systemsprachen). Eigene Sprachen bleiben leer (Rückfall auf die Hauptsprache).
+   BACKWARD COMPATIBILITY: betrifft nur neu hinzugefügte Fragen im Editor, kein neues Datenfeld. */
+const ML_EMAIL_T={de:'E-Mail-Adresse',ch:'E-Mail-Adrässe',fr:'Adresse e-mail',it:'Indirizzo e-mail',rm:'Adressa dad e-mail',en:'Email address'};
+function mlEmailTitle(q){
+  const d=state&&state.draft,L=d&&Array.isArray(d.langs)&&d.langs.length>1?d.langs:null;
+  q.title=L&&ML_EMAIL_T[L[0].c]?ML_EMAIL_T[L[0].c]:t('t_email');
+  if(L)L.slice(1).forEach((l,j)=>{if(ML_EMAIL_T[l.c])mlTrSet(q,l.c,'title',ML_EMAIL_T[l.c]);});
+  return q;
+}
+/* seit 2.147.0: strengere Prüfung NUR für Antworten auf den Fragetyp «E-Mail-Adresse»: name@domain.endung, Endung nur aus Buchstaben
+   (mind. 2, auch Umlaute/IDN-Schrift wie .рф), keine leeren Teile und keine doppelten Punkte in der Domain. Konto-Adressen prüft weiterhin validEmail().
+   BACKWARD COMPATIBILITY: gilt nur beim Ausfüllen. Bereits gespeicherte Antworten werden nicht neu geprüft. */
+const validAnsEmail=u=>u.length<=254&&/^[^\s@,;<>"]+@[^\s@,;<>".]+(?:\.[^\s@,;<>".]+)*\.\p{L}{2,}$/u.test(u);
 function newQuestion(type){
-  if(type==='email')return {id:uid(),type:'short',fmt:'email',title:'',help:'',required:false}; // seit 2.110.0
+  if(type==='email')return mlEmailTitle({id:uid(),type:'short',fmt:'email',title:'',help:'',required:false}); // seit 2.110.0; seit 2.147.0 mit vorbelegtem Titel
   const q={id:uid(),type,title:'',help:'',required:false};
   if(CHOICE.includes(type))q.options=[{id:uid(),label:''},{id:uid(),label:''}];
   if(type==='image'){q.options=[];q.multi=false;}
@@ -552,6 +574,358 @@ function newQuestion(type){
   if(type==='rating'){q.max=5;}
   if(type==='number'){q.nmin='';q.nmax='';q.decimals=false;q.unit='';}
   return q;
+}
+
+/* ===================== Mehrsprachige Umfragen (seit 2.146.0) =====================
+   Eine Umfrage kann in 2 bis 6 Sprachen erstellt werden. Die erste Sprache ist die Hauptsprache.
+   Datenmodell (alles additiv, im verschlüsselten Formularblock):
+   - form.langs = [{c,n}] Sprachcode und Anzeigename. Erster Eintrag = Hauptsprache. Systemsprachen: de, ch, fr, it, en.
+     Seit 2.146.0 auch Rumantsch (rm): Links über terminsuche.ch, Oberfläche Deutsch. Eigene Sprachen erhalten einen Code «x-<name>».
+   - Die Texte der Hauptsprache stehen wie bisher in title, desc, questions[].title, options[].label usw.
+   - Übersetzungen stehen in «tr»: form.tr[c] {title,desc,descFmt,thanks}, question.tr[c] {title,help,minLabel,maxLabel,unit,grp},
+     question.sec.tr[c] {title,desc,fmt}, option.tr[c] = Beschriftung, scoring.tr[c] {title}, bands[].tr[c] {title,text}, cats[].tr[c] {label,text}.
+   - Fragen- und Options-IDs sind in allen Sprachen gleich. Antworten verweisen nur auf IDs. Darum entsteht die Auswertung immer
+     in der Hauptsprache. Eine Antwort speichert zusätzlich die gewählte Sprache (additives Feld «l» im verschlüsselten Antwortblock).
+   - Sprache im Teilnahme-Link: zweiter Teil des Fragments (#<Schlüssel>.<Code>). Der Server sieht sie nie. Ohne Code wählen
+     Teilnehmende die Sprache zuerst. Systemsprachen verlinken auf ihre Sprachdomain bzw. ihr Sprachpräfix.
+   BACKWARD COMPATIBILITY: Fehlt «langs» (alle bisherigen Umfragen), ist die Umfrage einsprachig wie bisher. Ältere Programmstände
+   ignorieren «langs»/«tr» und zeigen die Hauptsprache. Ein Fragment mit zwei Teilen öffnen sie wie bisher als Teilnahme-Link.
+   LEGACY NORMALIZATION: mlNorm() entfernt defekte oder unbekannte Übersetzungen einzeln, nie die ganze Umfrage. */
+const ML_MAX=6,ML_CODE_RE=/^[a-z][a-z0-9-]{1,15}$/,ML_KEY_RE=/^(?:_\d|[a-z][a-z0-9-]{1,15})$/;
+const ML_SYS=['de','ch','fr','it','rm','en']; // wählbare Systemsprachen (seit 2.146.0 inkl. Rumantsch)
+const ML_NATIVE={de:'Deutsch',ch:'Schwiizerdütsch',fr:'Français',it:'Italiano',rm:'Rumantsch',en:'English'};
+const ML_CODE={de:'DE',ch:'CH-DE',fr:'FR',it:'IT',rm:'RM',en:'EN'};
+/* Oberflächensprache und Domain je Umfragesprache. Rumantsch hat keine eigene Oberfläche und keine eigene Domain:
+   Links laufen über terminsuche.ch, die Oberfläche erscheint auf Deutsch. */
+const ML_UI_OF={de:'de',ch:'ch',fr:'fr',it:'it',en:'en',rm:'de'};
+const ML_HTML={de:'de',ch:'de-CH',fr:'fr-CH',it:'it-CH',rm:'rm',en:'en'};
+/* Erkennung frei eingegebener Sprachnamen und Kürzel (klein, ohne Akzente, ohne Satzzeichen) */
+const ML_GUESS={de:['de','deu','ger','deutsch','german','allemand','tedesco','hochdeutsch','standarddeutsch'],
+  ch:['ch','chde','dech','gsw','schweizerdeutsch','schwiizerdutsch','schwizerdutsch','schwyzerdutsch','swissgerman','suisseallemand','svizzerotedesco'],
+  fr:['fr','fra','fre','franzosisch','franzoesisch','francais','french','francese'],
+  it:['it','ita','italienisch','italiano','italian','italien'],
+  rm:['rm','roh','rumantsch','rumauntsch','rumantschgrischun','romanisch','ratoromanisch','raetoromanisch','romansh','romanche','romancio'],
+  en:['en','eng','englisch','english','anglais','inglese']};
+function mlNormTxt(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');}
+function mlGuess(s){const n=mlNormTxt(s);if(!n)return '';for(const c of ML_SYS)if(ML_GUESS[c].includes(n))return c;return '';}
+function mlCustomCode(name,used){
+  const b='x-'+(mlNormTxt(name).slice(0,10)||'lang');let c=b,k=2;
+  while(used.includes(c))c=b+'-'+(k++);
+  return c;
+}
+const mlName=l=>l?(l.n||ML_NATIVE[l.c]||l.c||''):'';
+const mlSysName=c=>ML_NATIVE[c]+' ('+ML_CODE[c]+')';
+/* Übersetzungen prüfen: nur gültige Sprachschlüssel, nur Texte (spec: Feld → Höchstlänge, null = Formatangabe ohne Längenprüfung) */
+function mlTrGen(x,spec){
+  if(!x||typeof x!=='object'||Array.isArray(x))return undefined;
+  const out={};let n=0;
+  Object.keys(x).forEach(k=>{
+    if(n>=ML_MAX||!ML_KEY_RE.test(k))return;const v=x[k];if(!v||typeof v!=='object'||Array.isArray(v))return;
+    const o={};Object.keys(spec).forEach(f=>{const m=spec[f];if(m===null){if(v[f]!==undefined&&v[f]!==null)o[f]=v[f];}else if(typeof v[f]==='string'&&v[f].trim())o[f]=v[f].slice(0,m);});
+    if(Object.keys(o).length){out[k]=o;n++;}
+  });
+  return n?out:undefined;
+}
+function mlTrStr(x,max){
+  if(!x||typeof x!=='object'||Array.isArray(x))return undefined;
+  const out={};let n=0;Object.keys(x).forEach(k=>{if(n<ML_MAX&&ML_KEY_RE.test(k)&&typeof x[k]==='string'&&x[k].trim()){out[k]=x[k].slice(0,max);n++;}});
+  return n?out:undefined;
+}
+const ML_SPEC_F={title:150,desc:3000,descFmt:null,thanks:1000};
+const ML_SPEC_Q={title:300,help:500,minLabel:60,maxLabel:60,unit:20,grp:80};
+const ML_SPEC_SEC={title:150,desc:1000,fmt:null};
+const ML_SPEC_SC={title:80},ML_SPEC_BAND={title:80,text:600},ML_SPEC_CAT={label:60,text:600};
+/* Formatangabe einer übersetzten Beschreibung nur behalten, wenn sie zum Text passt (wie descFmt/sec.fmt) */
+function mlFmt(o,tk,fk){if(!o||o[fk]===undefined)return;const x=window.TSU_RT&&typeof o[tk]==='string'?TSU_RT.clean(o[fk],o[tk]):null;if(x)o[fk]=x;else delete o[fk];}
+/* LEGACY NORMALIZATION: Sprachen und Übersetzungen eines geladenen Formulars prüfen. Ohne gültige Sprachliste (min. 2) = einsprachig. */
+function mlNorm(f){
+  const seen=new Set(),L=[];
+  if(Array.isArray(f.langs))f.langs.forEach(x=>{
+    if(L.length>=ML_MAX||!x||typeof x!=='object'||typeof x.c!=='string'||!ML_CODE_RE.test(x.c)||seen.has(x.c))return;
+    seen.add(x.c);const n=typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,40):(ML_NATIVE[x.c]||x.c);L.push({c:x.c,n});
+  });
+  const on=L.length>=2,keys=new Set(on?L.slice(1).map(x=>x.c):[]);
+  const prune=(tr,spec,str)=>{const g=str?mlTrStr(tr,spec):mlTrGen(tr,spec);if(!g)return undefined;Object.keys(g).forEach(k=>{if(!keys.has(k))delete g[k];});return Object.keys(g).length?g:undefined;};
+  const set=(o,tr)=>{if(tr)o.tr=tr;else delete o.tr;};
+  if(on)f.langs=L;else delete f.langs;
+  set(f,on?prune(f.tr,ML_SPEC_F):undefined);if(f.tr)Object.values(f.tr).forEach(o=>mlFmt(o,'desc','descFmt'));
+  (f.questions||[]).forEach(q=>{
+    set(q,on?prune(q.tr,ML_SPEC_Q):undefined);
+    if(q.sec&&typeof q.sec==='object'){set(q.sec,on?prune(q.sec.tr,ML_SPEC_SEC):undefined);if(q.sec.tr)Object.values(q.sec.tr).forEach(o=>mlFmt(o,'desc','fmt'));}
+    (Array.isArray(q.options)?q.options:[]).forEach(o=>set(o,on?prune(o.tr,200,true):undefined));
+  });
+  const sc=f.scoring;
+  if(sc&&typeof sc==='object'){set(sc,on?prune(sc.tr,ML_SPEC_SC):undefined);(sc.bands||[]).forEach(b=>set(b,on?prune(b.tr,ML_SPEC_BAND):undefined));(sc.cats||[]).forEach(c=>set(c,on?prune(c.tr,ML_SPEC_CAT):undefined));}
+}
+/* Formular in der Sprache c (flache Kopie; leere Übersetzungen = Text der Hauptsprache). Hauptsprache oder unbekannte Sprache = Original. */
+function mlLoc(f,c){
+  if(!f||!Array.isArray(f.langs)||!c||c===f.langs[0].c||!f.langs.some(x=>x.c===c))return f;
+  const pk=(tr,k)=>{const v=tr&&tr[c]&&tr[c][k];return typeof v==='string'&&v.trim()?v:null;};
+  const g=Object.assign({},f);
+  if(pk(f.tr,'title'))g.title=pk(f.tr,'title');
+  if(pk(f.tr,'desc')){g.desc=f.tr[c].desc;if(f.tr[c].descFmt)g.descFmt=f.tr[c].descFmt;else delete g.descFmt;}
+  if(pk(f.tr,'thanks'))g.thanks=pk(f.tr,'thanks');
+  g.questions=f.questions.map(q=>{
+    const n=Object.assign({},q);
+    Object.keys(ML_SPEC_Q).forEach(k=>{const v=pk(q.tr,k);if(v!==null)n[k]=v;});
+    if(q.sec){const s=Object.assign({},q.sec);if(pk(q.sec.tr,'title'))s.title=pk(q.sec.tr,'title');if(pk(q.sec.tr,'desc')){s.desc=q.sec.tr[c].desc;if(q.sec.tr[c].fmt)s.fmt=q.sec.tr[c].fmt;else delete s.fmt;}n.sec=s;}
+    if(Array.isArray(q.options))n.options=q.options.map(o=>{const v=o.tr&&o.tr[c];return typeof v==='string'&&v.trim()?Object.assign({},o,{label:v}):o;});
+    return n;
+  });
+  if(f.scoring){
+    const s=Object.assign({},f.scoring);if(pk(s.tr,'title'))s.title=pk(s.tr,'title');
+    s.bands=(s.bands||[]).map(b=>{const n=Object.assign({},b);['title','text'].forEach(k=>{const v=pk(b.tr,k);if(v!==null)n[k]=v;});return n;});
+    s.cats=(s.cats||[]).map(x=>{const n=Object.assign({},x);['label','text'].forEach(k=>{const v=pk(x.tr,k);if(v!==null)n[k]=v;});return n;});
+    g.scoring=s;
+  }
+  return g;
+}
+/* Link-Basis einer Sprache: Systemsprachen auf ihrer Domain (Mehrdomain) bzw. mit Sprachpräfix. Eigene Sprachen: Basis der Hauptsprache. */
+function mlBase(c){
+  c=ML_UI_OF[c];if(!c)return null; // Rumantsch → Domain/Präfix von Deutsch
+  if(TSU.domains&&TSU.domains[c])return TSU.domains[c]+'/u/';
+  if(TSU.rootUrl)return TSU.rootUrl+(c==='de'?'':c+'/')+'u/';
+  return null;
+}
+function mlFormUrl(id,L,c){const b=mlBase(c)||mlBase(L[0].c);return b?b+id:formUrl(id);}
+/* Alle Teilnahme-Links: [{c,n,url}], erster Eintrag (c='') = Link für alle Sprachen mit Sprachwahl */
+function mlLinks(id,kB,L){
+  if(!Array.isArray(L)||L.length<2)return [];
+  return [{c:'',n:'',url:mlFormUrl(id,L,L[0].c)+'#'+kB}].concat(L.map(l=>({c:l.c,n:l.n,url:mlFormUrl(id,L,l.c)+'#'+kB+'.'+l.c})));
+}
+/* Darstellung der Links (Linkansicht nach dem Erstellen und Auswertung): je Sprache ein schreibgeschütztes Feld mit «Kopieren» */
+function mlLinksHtml(links,pre){
+  if(!links.length)return '';
+  return '<div class="ml-links"><strong>'+esc(t('lgLinksH'))+'</strong>'+links.map((x,k)=>{const id=pre+k;
+    return '<div class="ml-link"><label class="ml-tag'+(x.c?'':' ml-tag-all')+'" for="'+id+'">'+esc(x.c?x.n:t('lgLinkAll'))+'</label>'+
+      '<div class="part-link-row"><input id="'+id+'" type="text" readonly value="'+esc(x.url)+'"><button class="btn btn-sm" type="button" data-mlcopy="'+id+'">'+esc(t('copy'))+'</button></div></div>';}).join('')+'</div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-mlcopy]');if(!b)return;const inp=$(b.dataset.mlcopy);if(!inp)return;
+  navigator.clipboard.writeText(inp.value).then(()=>toast(t('copied')),()=>{inp.select();toast(inp.value);});
+});
+document.addEventListener('focusin',e=>{if(e.target&&e.target.matches&&e.target.matches('.ml-link input'))e.target.select();});
+
+/* ---------- Editor ---------- */
+const mlOn=()=>!!(state.draft&&Array.isArray(state.draft.langs)&&state.draft.langs.length>1);
+/* Schlüssel einer Zusatzsprache im Entwurf: Sprachcode oder «_<Platz>», solange noch keine Sprache gewählt ist */
+const mlKey=(l,s)=>l.c||('_'+s);
+const mlKeys=()=>state.draft.langs.slice(1).map((l,j)=>mlKey(l,j+1));
+const mlLbl=s=>{const l=state.draft.langs[s];return mlName(l)||t('lgLangN',{n:s+1});};
+let ML_ID=0;
+/* Kennzeichnung über dem Feld der Hauptsprache (label für das Feld bzw. span, wenn das Feld schon in einem label steht) */
+function mlTag(id){return mlOn()?'<label class="ml-tag ml-tag-main" for="'+id+'">'+esc(mlLbl(0))+'</label>':'';}
+function mlTagS(){return mlOn()?'<span class="ml-tag ml-tag-main">'+esc(mlLbl(0))+'</span>':'';}
+const mlTv=(obj,k,f)=>{const v=obj&&obj.tr&&obj.tr[k];return f?(v&&typeof v==='object'&&typeof v[f]==='string'?v[f]:''):(typeof v==='string'?v:'');};
+/* Felder der Zusatzsprachen unter einem Feld. attrs = data-Attribute wie beim Hauptfeld, get(k) = gespeicherter Wert. */
+function mlX(attrs,get,max,area,label){
+  if(!mlOn())return '';
+  return '<div class="ml-xs">'+mlKeys().map((k,j)=>{const id='mlx'+(++ML_ID),aria=label?' aria-label="'+esc(label+' ('+mlLbl(j+1)+')')+'"':'';
+    return '<div class="ml-x"><label class="ml-tag" for="'+id+'">'+esc(mlLbl(j+1))+'</label>'+
+      (area?'<textarea id="'+id+'" '+attrs+' data-tl="'+esc(k)+'" maxlength="'+max+'" rows="2"'+aria+'>'+esc(get(k))+'</textarea>':
+        '<input type="text" id="'+id+'" '+attrs+' data-tl="'+esc(k)+'" maxlength="'+max+'" value="'+esc(get(k))+'"'+aria+'>')+'</div>';}).join('')+'</div>';
+}
+function mlTrSet(obj,k,f,v){
+  if(!obj.tr||typeof obj.tr!=='object'||Array.isArray(obj.tr))obj.tr={};
+  if(f===null){obj.tr[k]=v;return;}
+  if(!obj.tr[k]||typeof obj.tr[k]!=='object')obj.tr[k]={};
+  obj.tr[k][f]=v;
+}
+/* alle Übersetzungsbehälter des Entwurfs (für das Umbenennen eines Sprachschlüssels) */
+function mlEach(fn){
+  const d=state.draft;fn(d);if(d.secEnd)fn(d.secEnd);
+  d.questions.forEach(q=>{fn(q);if(q.sec)fn(q.sec);(q.options||[]).forEach(fn);});
+  if(d.sc){fn(d.sc);(d.sc.bands||[]).forEach(fn);(d.sc.cats||[]).forEach(fn);}
+}
+function mlRename(a,b){if(a===b)return;mlEach(o=>{if(o&&o.tr&&Object.prototype.hasOwnProperty.call(o.tr,a)){if(!o.tr[b])o.tr[b]=o.tr[a];delete o.tr[a];}});}
+/* Entwurf aus Vorlage/Entwurf/Kopie: Sprachliste prüfen (Plätze ohne Sprache bleiben leer) */
+function mlDraftLangs(x){
+  if(!Array.isArray(x))return undefined;
+  const L=x.slice(0,ML_MAX).filter(l=>l&&typeof l==='object').map(l=>{const c=typeof l.c==='string'&&ML_CODE_RE.test(l.c)?l.c:'';return {c,n:c&&!ML_SYS.includes(c)&&typeof l.n==='string'?l.n.slice(0,40):(c?ML_NATIVE[c]||'':'')};});
+  return L.length>1?L:undefined;
+}
+/* Bereich «Mehrsprachige Umfrage» */
+function mlRender(){
+  const sel=$('mlCount'),box=$('mlRows');if(!sel||!box)return;
+  const L=state.draft.langs,n=mlOn()?L.length:1;
+  if(!sel.options.length||sel.dataset.l!==lang){sel.dataset.l=lang;let h='';for(let k=1;k<=ML_MAX;k++)h+='<option value="'+k+'">'+esc(k===1?t('lgCount1'):String(k))+'</option>';sel.innerHTML=h;}
+  sel.value=String(n);
+  if(n<2){box.innerHTML='';box.hidden=true;}else{
+    box.hidden=false;
+    box.innerHTML='<p class="hint ml-fallback">'+esc(t('lgFallback'))+'</p>'+L.map((l,s)=>{
+      const sys=ML_SYS.includes(l.c),cust=!!l.c&&!sys||l.other===true,used=L.filter((x,k)=>k!==s).map(x=>x.c); // in anderen Plätzen gewählte Sprachen: nicht wählbar (disabled)
+      return '<div class="ml-row" data-s="'+s+'"><span class="ml-num" aria-hidden="true">'+(s+1)+'</span>'+
+        '<div class="field"><label for="mlSel'+s+'">'+esc(s===0?t('lgMain'):t('lgLangN',{n:s+1}))+'</label>'+
+        '<select id="mlSel'+s+'" data-mls="'+s+'"><option value="">'+esc(t('lgPick'))+'</option>'+ML_SYS.map(c=>'<option value="'+c+'"'+(l.c===c?' selected':used.includes(c)?' disabled':'')+'>'+esc(mlSysName(c)+(l.c!==c&&used.includes(c)?' · '+t('lgTaken'):''))+'</option>').join('')+
+        '<option value="*"'+(cust?' selected':'')+'>'+esc(t('lgOther'))+'</option></select></div>'+
+        '<div class="field ml-name"'+(cust?'':' hidden')+'><label for="mlName'+s+'">'+esc(t('lgName'))+'</label><input type="text" id="mlName'+s+'" data-mln="'+s+'" maxlength="40" autocomplete="off" placeholder="'+esc(t('lgNamePh'))+'" value="'+esc(cust?l.n:'')+'"></div></div>';
+    }).join('');
+  }
+  mlHead();
+}
+/* Kennzeichnungen und Zusatzfelder bei Titel, Beschreibung und Dankestext */
+function mlHead(){
+  const on=mlOn();
+  [['mlTagTitle'],['mlTagDesc'],['mlTagThanks']].forEach(([id])=>{const x=$(id);if(x){x.hidden=!on;x.textContent=on?mlLbl(0):'';}});
+  const d=state.draft;
+  const put=(id,f,max,area)=>{const box=$(id);if(!box)return;box.innerHTML=on?mlX('data-ff="'+f+'"',k=>mlTv(d,k,f),max,area):'';box.hidden=!on;};
+  put('mlXTitle','title',150,false);put('mlXDesc','desc',3000,true);put('mlXThanks','thanks',1000,true);
+  if(on&&RT){const b=$('mlXDesc');if(b)b.querySelectorAll('textarea[data-ff=desc]').forEach(ta=>{RT.enhance(ta,{t});const k=ta.dataset.tl,o=d.tr&&d.tr[k];RT.set(ta,o&&typeof o.desc==='string'?o.desc:'',o&&o.descFmt||null);});}
+}
+function mlSetSlot(s,c,n){
+  const L=state.draft.langs,l=L[s];if(!l)return false;
+  if(c&&L.some((x,k)=>k!==s&&x.c===c)){toast(t('lgDup'));return false;}
+  const old=s>0?mlKey(l,s):'';l.c=c;l.n=n;
+  if(s>0)mlRename(old,mlKey(l,s));
+  return true;
+}
+(function mlWire(){
+  const p=$('mlPanel');if(!p)return;
+  p.addEventListener('change',e=>{
+    const el=e.target,d=state.draft;
+    if(el.id==='mlCount'){
+      const n=Math.min(ML_MAX,Math.max(1,+el.value||1));
+      if(n<2){if(d.langs)d.langs=d.langs.slice(0,1);}
+      else{if(!Array.isArray(d.langs)||!d.langs.length)d.langs=[{c:lang,n:ML_NATIVE[lang]||''}];while(d.langs.length<n)d.langs.push({c:'',n:''});d.langs=d.langs.slice(0,n);}
+      if(d.langs&&d.langs.length<2&&!d.langs[0].c)delete d.langs;
+      markDirty();renderBuilder();scRender();const x=$('mlCount');if(x)x.focus();return;
+    }
+    if(el.dataset.mls!==undefined){
+      const s=+el.dataset.mls,l=d.langs&&d.langs[s];if(!l)return;
+      if(el.value==='*'){l.other=true;if(ML_SYS.includes(l.c))mlSetSlot(s,'','');}
+      else{delete l.other;if(!mlSetSlot(s,el.value,el.value?ML_NATIVE[el.value]:'')){mlRender();return;}}
+      markDirty();renderBuilder();scRender();
+      const f=el.value==='*'?$('mlName'+s):$('mlSel'+s);if(f)f.focus();return;
+    }
+    if(el.dataset.mln!==undefined){ // Freitext: bekannte Systemsprache erkennen, sonst eigene Sprache
+      const s=+el.dataset.mln,l=d.langs&&d.langs[s];if(!l)return;const v=el.value.trim().slice(0,40),g=mlGuess(v);
+      if(g){if(mlSetSlot(s,g,ML_NATIVE[g])){delete l.other;toast(t('lgRecog',{l:mlSysName(g)}));}}
+      else if(v){const used=d.langs.filter((x,k)=>k!==s).map(x=>x.c);const c=l.c&&!ML_SYS.includes(l.c)&&mlNormTxt(l.n)===mlNormTxt(v)?l.c:mlCustomCode(v,used);mlSetSlot(s,c,v);l.other=true;}
+      else{mlSetSlot(s,'','');l.other=true;}
+      markDirty();renderBuilder();scRender();const sel=$(g?'mlSel'+s:'mlName'+s);if(sel)sel.focus();
+    }
+  });
+  p.addEventListener('input',e=>{const el=e.target;if(el.dataset.mln!==undefined){const l=state.draft.langs&&state.draft.langs[+el.dataset.mln];if(l&&l.c&&!ML_SYS.includes(l.c))l.n=el.value.slice(0,40);markDirty();}});
+  const vb=$('viewBuilder');
+  if(vb)vb.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.ff||!el.dataset.tl)return;
+    mlTrSet(state.draft,el.dataset.tl,el.dataset.ff,el.value);
+    if(el.dataset.ff==='desc'){const fm=RT?RT.get(el):null,o=state.draft.tr[el.dataset.tl];if(fm)o.descFmt=fm;else delete o.descFmt;}
+    markDirty();});
+})();
+/* Übersetzungen im Fragen-Editor (Frage, Hinweis, Optionen, Skala, Einheit, Bereich, Abschnitt) */
+function mlQInput(el){
+  const k=el.dataset.tl,f=el.dataset.f;
+  if(f==='sect'||f==='secd'){
+    const kk=el.dataset.q,x=kk==='e'?null:state.draft.questions[+kk],s=kk==='e'?state.draft.secEnd:(x&&!x.showIf?(x.sec=x.sec||{title:'',desc:''}):null);if(!s)return;
+    mlTrSet(s,k,f==='sect'?'title':'desc',el.value);
+    if(f==='secd'){const fm=RT?RT.get(el):null;if(fm)s.tr[k].fmt=fm;else delete s.tr[k].fmt;}
+    markDirty();return;
+  }
+  const q=state.draft.questions[+el.dataset.q];if(!q)return;
+  if(['title','help','minLabel','maxLabel','unit'].includes(f))mlTrSet(q,k,f,el.value);
+  else if(f==='grpname'){const ids=(el.dataset.ids||'').split(',');state.draft.questions.forEach(x=>{if(ids.includes(x.id))mlTrSet(x,k,'grp',el.value);});}
+  else if(f==='opt'){const op=q.options[+el.dataset.o];if(!op)return;mlTrSet(op,k,null,el.value);}
+  else return;
+  markDirty();
+}
+/* Ausgabe beim Erstellen: Sprachliste (wirft verständliche Fehler) und Übersetzungen nur der gewählten Sprachen */
+function mlOutLangs(){
+  if(!mlOn())return null;
+  const L=state.draft.langs;
+  if(L.some(l=>!l.c||!ML_CODE_RE.test(l.c)||(!ML_SYS.includes(l.c)&&!String(l.n||'').trim())))throw new Error(t('errLgLang'));
+  if(new Set(L.map(l=>l.c)).size!==L.length)throw new Error(t('lgDup'));
+  return L.map(l=>({c:l.c,n:ML_SYS.includes(l.c)?ML_NATIVE[l.c]:String(l.n).trim().slice(0,40)}));
+}
+function mlOut(tr,L,spec){
+  if(!L||!tr||typeof tr!=='object')return undefined;
+  const out={};
+  L.slice(1).forEach(l=>{const v=tr[l.c];if(!v||typeof v!=='object')return;const o={};
+    Object.keys(spec).forEach(f=>{if(typeof v[f]==='string'&&v[f].trim())o[f]=v[f].trim().slice(0,spec[f]);});
+    if(Object.keys(o).length)out[l.c]=o;});
+  return Object.keys(out).length?out:undefined;
+}
+function mlOutStr(tr,L,max){
+  if(!L||!tr||typeof tr!=='object')return undefined;
+  const out={};L.slice(1).forEach(l=>{const v=tr[l.c];if(typeof v==='string'&&v.trim())out[l.c]=v.trim().slice(0,max);});
+  return Object.keys(out).length?out:undefined;
+}
+/* Beschreibungen mit Formatierung (Umfrage, Abschnitt) */
+function mlOutRt(tr,L,tk,fk,max,extra){
+  if(!L||!tr||typeof tr!=='object')return undefined;
+  const out={};
+  L.slice(1).forEach(l=>{const v=tr[l.c];if(!v||typeof v!=='object')return;const o={};
+    Object.keys(extra).forEach(f=>{if(typeof v[f]==='string'&&v[f].trim())o[f]=v[f].trim().slice(0,extra[f]);});
+    if(typeof v[tk]==='string'&&v[tk].trim()){const p=rtPack(v[tk],v[fk]||null,max);if(p.text){o[tk]=p.text;if(p.fmt)o[fk]=p.fmt;}}
+    if(Object.keys(o).length)out[l.c]=o;});
+  return Object.keys(out).length?out:undefined;
+}
+
+/* ---------- Teilnahme: Sprachwahl und Sprachwechsel ---------- */
+/* Sprache c übernehmen: Inhalte lokalisieren, Fragment ergänzen (kein hashchange), Oberfläche bei Systemsprachen umstellen */
+async function mlEnter(c){
+  const f=state.formAll;if(!f)return;
+  state.flang=c;state.form=mlLoc(f,c);
+  if(!state.preview){
+    const k=(location.hash.slice(1).split('.')[0])||'';
+    try{history.replaceState(history.state,'',location.pathname+location.search+'#'+k+'.'+c);}catch(e){}
+    state.fragParts=[k,c];
+  }
+  show('viewFill');
+  const ui=ML_UI_OF[c]; // Oberflächensprache dieser Umfragesprache (Rumantsch → Deutsch, eigene Sprachen → unverändert)
+  if(!state.preview&&ui&&ui!==lang&&await loadDict(ui)){await setLang(ui);if(window.tsuLangMark)window.tsuLangMark(lang);return;} // setLang zeichnet die Teilnahme neu
+  renderFill();
+}
+function mlPickShow(){
+  const f=state.formAll;if(!f)return;
+  show('viewLang');applyBranding(f);mlPickRender();
+}
+function mlPickRender(){
+  const f=state.formAll,box=$('lpList');if(!f||!box)return;
+  $('lpTitle').textContent=f.title;
+  box.innerHTML=f.langs.map(l=>{const tt=mlLoc(f,l.c).title,hl=ML_HTML[l.c]||'';
+    return '<button type="button" class="ml-pick-btn" data-mlpick="'+esc(l.c)+'"'+(hl?' lang="'+hl+'"':'')+'><span class="ml-pick-n">'+esc(l.n)+'</span>'+
+      (ML_CODE[l.c]?'<span class="ml-pick-c" aria-hidden="true">'+ML_CODE[l.c]+'</span>':'')+(tt&&tt!==f.title||l.c===f.langs[0].c?'<span class="ml-pick-t">'+esc(tt)+'</span>':'')+'</button>';}).join('');
+}
+/* Sprachumschalter oberhalb der Fragen (Teilnahme und Vorschau) */
+function mlSwitchRender(){
+  const box=$('fLangSw');if(!box)return;
+  const f=state.formAll,on=!!(f&&Array.isArray(f.langs)&&f.langs.length>1);box.hidden=!on;
+  if(!on){box.innerHTML='';return;}
+  box.innerHTML='<span class="ml-sw-l" id="fLangSwL">'+esc(t('lgSwitch'))+'</span><div class="ml-sw" role="group" aria-labelledby="fLangSwL">'+
+    f.langs.map(l=>{const hl=ML_HTML[l.c]||'';return '<button type="button" class="ml-sw-b" data-mlsw="'+esc(l.c)+'" aria-pressed="'+(l.c===state.flang)+'"'+(hl?' lang="'+hl+'"':'')+'>'+esc(l.n)+'</button>';}).join('')+'</div>';
+}
+document.addEventListener('click',e=>{
+  const p=e.target.closest&&e.target.closest('[data-mlpick]');if(p){mlEnter(p.dataset.mlpick);return;}
+  const s=e.target.closest&&e.target.closest('[data-mlsw]');if(!s||s.dataset.mlsw===state.flang)return;
+  fdSave();mlEnter(s.dataset.mlsw);
+});
+/* Sprachmenü der Seite während der Teilnahme: Gibt es die neue Oberflächensprache auch als Umfragesprache, folgt der Inhalt. */
+function mlFollowUi(){
+  const f=state.formAll;
+  if(state.preview||!f||!Array.isArray(f.langs)||!state.flang||state.flang===lang||ML_UI_OF[state.flang]===lang||!f.langs.some(x=>x.c===lang))return; // Oberfläche passt schon zur Umfragesprache (z. B. Rumantsch → Deutsch)
+  state.flang=lang;state.form=mlLoc(f,lang);
+  const k=(location.hash.slice(1).split('.')[0])||'';
+  try{history.replaceState(history.state,'',location.pathname+location.search+'#'+k+'.'+lang);}catch(e){}
+  state.fragParts=[k,lang];
+}
+
+/* ---------- Auswertung ---------- */
+/* Sprache einer Antwort (Antworten ohne Angabe = Hauptsprache, z. B. von älteren Programmständen) */
+function mlRespCode(f,r){return r&&r.l&&f.langs.some(x=>x.c===r.l)?r.l:f.langs[0].c;}
+function mlRespLang(f,r){const c=mlRespCode(f,r);return mlName(f.langs.find(x=>x.c===c));}
+/* Excel: Blatt «Gesamt» mit allen Antworten in der Hauptsprache (plus Spalte «Sprache»), danach ein Blatt je Sprache
+   mit den Antworten dieser Sprache, beschriftet in dieser Sprache. Auswertung (Zusammenfassung) bleibt in der Hauptsprache. */
+function mlXlsxSheets(f,R,numCell){
+  const used=new Set(),nm=n=>{let b=String(n||'').replace(/[\[\]\*\?\/\\:]/g,' ').trim().slice(0,28)||'Sprache',x=b,k=2;while(used.has(x.toLowerCase()))x=b.slice(0,26)+' '+(k++);used.add(x.toLowerCase());return x;};
+  const all=[[t('xNr'),t('xDate'),t('xLang'),...f.questions.map(q=>qHead(f.questions,q))]];
+  R.forEach((r,k)=>all.push([k+1,fmtDay(r.d),mlRespLang(f,r),...f.questions.map(q=>depVisible(q,r.a)?numCell(q,r.a[q.id]):'')]));
+  const sheets=[{name:nm(t('xSheetAll')),rows:all,widths:[6,12,16,...f.questions.map(()=>28)]}];
+  f.langs.forEach(l=>{
+    const g=mlLoc(f,l.c),rows=[[t('xNr'),t('xDate'),...g.questions.map(q=>qHead(g.questions,q))]];
+    R.forEach((r,k)=>{if(mlRespCode(f,r)===l.c)rows.push([k+1,fmtDay(r.d),...g.questions.map(q=>depVisible(q,r.a)?numCell(q,r.a[q.id]):'')]);});
+    sheets.push({name:nm(l.n),rows,widths:[6,12,...g.questions.map(()=>28)]});
+  });
+  return sheets;
 }
 
 /* ---------- State ---------- */
@@ -652,6 +1026,7 @@ function tplDraftCopy(){
   qs.forEach(q=>{delete q._dep;}); // seit 2.91.0: Editor-Zustand gehört nicht in die Vorlage
   const r={title:d.title,desc:d.desc,thanks:d.thanks,questions:qs};
   {const fm=RT?RT.get($('bDesc')):null;if(fm)r.descFmt=fm;} // seit 2.122.0
+  if(mlOn()){r.langs=JSON.parse(JSON.stringify(d.langs));if(d.tr)r.tr=JSON.parse(JSON.stringify(d.tr));} // seit 2.146.0: Sprachen und Übersetzungen
   if(d.sc&&d.sc.on)r.sc=JSON.parse(JSON.stringify(d.sc)); // seit 2.62.0: Auswertungsregeln gehören zur Vorlage (Optionen/Fragen tragen ihre Punkte selbst)
   return r;
 }
@@ -688,6 +1063,7 @@ function tplLoad(arg,quiet){
   secClean(d.questions); // seit 2.120.0: Abschnitte aus Vorlagen/Entwürfen prüfen
   const keepHdr=state.draft&&state.draft.header; // seit 2.111.0: Vorlagen/Entwürfe enthalten kein Header-Bild – ein bereits gewähltes bleibt
   state.draft={title:String(d.title||''),desc:String(d.desc||''),thanks:String(d.thanks||''),questions:d.questions,sc:scNormDraft(d.sc)};
+  {const L=mlDraftLangs(d.langs);if(L){state.draft.langs=L;const x=mlTrGen(d.tr,ML_SPEC_F);if(x)state.draft.tr=x;}} // seit 2.146.0: Sprachen aus Vorlage/Entwurf/Kopie
   if(keepHdr)state.draft.header=keepHdr;
   $('bTitle').value=state.draft.title;$('bDesc').value=state.draft.desc;$('bThanks').value=state.draft.thanks;
   if(RT&&d.descFmt)RT.set($('bDesc'),state.draft.desc,d.descFmt); // seit 2.122.0: Formatierung aus Vorlage/Entwurf/Kopie
@@ -709,12 +1085,15 @@ function renderAddMenu(){
     '<button type="button" class="add-sec" data-addsec="1"'+(state.draft.secEnd||state.draft.questions.length>=LIMITS.maxQuestions?' disabled':'')+'>'+esc(t('secAdd'))+'</button>'; // seit 2.120.0
 }
 function renderBuilder(){
+  mlRender(); // seit 2.146.0: Bereich «Mehrsprachige Umfrage» und Felder bei Titel/Beschreibung/Dankestext
   renderAddMenu();
   const qs=state.draft.questions,multi=qs.some((q,i)=>i>0&&q.sec&&!q.showIf)||(!!state.draft.secEnd&&qs.length>0);let pn=0;
   // seit 2.120.0: Abschnittskarte vor jeder Frage, mit der eine neue Seite beginnt (bei mehreren Seiten auch vor der ersten Frage)
   $('qList').innerHTML=qs.map((q,i)=>q.showIf?'':((i===0&&(multi||q.sec))||(i>0&&q.sec)?secEdit(q,i,++pn):'')+renderQEdit(q,i,qs.length)).join('')+ // Nachfragen stehen verschachtelt bei ihrer Option
     (state.draft.secEnd?secEdit(null,'e',pn?pn+1:(qs.length?2:1)):'');
-  if(RT)$('qList').querySelectorAll('textarea[data-f=secd]').forEach(ta=>{const k=ta.dataset.q,x=k==='e'?state.draft.secEnd:(state.draft.questions[+k]||{}).sec;RT.enhance(ta,{t});if(x)RT.set(ta,x.desc||'',x.fmt);}); // seit 2.122.0
+  if(RT)$('qList').querySelectorAll('textarea[data-f=secd]').forEach(ta=>{const k=ta.dataset.q,x=k==='e'?state.draft.secEnd:(state.draft.questions[+k]||{}).sec;RT.enhance(ta,{t});
+    if(ta.dataset.tl){const o=x&&x.tr&&x.tr[ta.dataset.tl];RT.set(ta,o&&typeof o.desc==='string'?o.desc:'',o&&o.fmt||null);return;} // seit 2.146.0: Übersetzung
+    if(x)RT.set(ta,x.desc||'',x.fmt);}); // seit 2.122.0
   updateSize();
 }
 /* seit 2.120.0: Abschnittskarte im Editor. i = Index der ersten Frage des Abschnitts oder 'e' (neuer, noch leerer Abschnitt am Ende,
@@ -723,8 +1102,10 @@ function secEdit(q,i,n){
   const s=(q&&q.sec)||(i==='e'?state.draft.secEnd:null)||{title:'',desc:''},first=i===0;
   return '<div class="sec-edit'+(i==='e'?' sec-edit-new':'')+'" data-si="'+i+'"><div class="sec-top"><span class="sec-badge">'+esc(t('secN',{n}))+'</span><span class="sec-sub">'+esc(t(first?'secFirst':'secSub'))+'</span>'+
     (first?'':'<button type="button" class="icon-btn danger" data-act="secdel" data-q="'+i+'" title="'+esc(t('secDel'))+'" aria-label="'+esc(t('secDel'))+'">✕</button>')+'</div>'+
-    '<div class="field"><label for="st'+i+'">'+esc(t('secTitle'))+'</label><input type="text" id="st'+i+'" data-f="sect" data-q="'+i+'" maxlength="'+SEC_TMAX+'" value="'+esc(s.title)+'"></div>'+
-    '<div class="field"><label for="sd'+i+'">'+esc(t('secDesc'))+'</label><textarea id="sd'+i+'" data-f="secd" data-q="'+i+'" maxlength="'+SEC_DMAX+'" rows="2">'+esc(s.desc)+'</textarea></div>'+
+    '<div class="field"><label for="st'+i+'">'+esc(t('secTitle'))+'</label>'+mlTag('st'+i)+'<input type="text" id="st'+i+'" data-f="sect" data-q="'+i+'" maxlength="'+SEC_TMAX+'" value="'+esc(s.title)+'">'+
+      mlX('data-f="sect" data-q="'+i+'"',k=>mlTv(s,k,'title'),SEC_TMAX,false)+'</div>'+ // seit 2.146.0: Übersetzungen
+    '<div class="field"><label for="sd'+i+'">'+esc(t('secDesc'))+'</label>'+mlTag('sd'+i)+'<textarea id="sd'+i+'" data-f="secd" data-q="'+i+'" maxlength="'+SEC_DMAX+'" rows="2">'+esc(s.desc)+'</textarea>'+
+      mlX('data-f="secd" data-q="'+i+'"',k=>mlTv(s,k,'desc'),SEC_DMAX,true)+'</div>'+
     (i==='e'?'<p class="hint sec-empty">'+esc(t('secEmpty'))+'</p>':'')+'</div>';
 }
 function renderQEdit(q,i,n){
@@ -739,8 +1120,10 @@ function renderQEdit(q,i,n){
   let h='<div class="q-edit'+(isDep?' q-edit-dep':'')+'" data-qi="'+i+'"><div class="q-head"><span class="q-num">'+lb[i]+'</span>'+
     '<select data-f="type" data-q="'+i+'" aria-label="'+esc(t('qType'))+'" style="width:auto;min-height:46px;flex:1;max-width:260px"'+(lockT&&lockT.length<2?' disabled':'')+'>'+UI_TYPES.filter(ty=>(!isDep||ty!=='image')&&(!lockT||lockT.includes(ty))).map(ty=>'<option value="'+ty+'" '+(ty===uiType(q)?'selected':'')+'>'+esc(t('t_'+ty))+'</option>').join('')+'</select>'+tools+'</div>'+
     (lockT?'<p class="hint edit-lock-note"><span class="tsi tsi-lock" aria-hidden="true"></span><span>'+esc(t(lockT.length<2?'editTypeLocked':'editTypeLimited',{n:SEDIT.ans.get(q.id)}))+'</span></p>':'')+ // seit 2.131.0
-    '<div class="field"><label for="qt'+i+'">'+esc(t('qTitle'))+'</label><input type="text" id="qt'+i+'" data-f="title" data-q="'+i+'" maxlength="300" value="'+esc(q.title)+'"></div>'+
-    '<div class="field"><label for="qh'+i+'">'+esc(t('qHelp'))+'</label><input type="text" id="qh'+i+'" data-f="help" data-q="'+i+'" maxlength="500" value="'+esc(q.help)+'"></div>';
+    '<div class="field"><label for="qt'+i+'">'+esc(t('qTitle'))+'</label>'+mlTag('qt'+i)+'<input type="text" id="qt'+i+'" data-f="title" data-q="'+i+'" maxlength="300" value="'+esc(q.title)+'">'+
+      mlX('data-f="title" data-q="'+i+'"',k=>mlTv(q,k,'title'),300,false)+'</div>'+ // seit 2.146.0: Übersetzungen
+    '<div class="field"><label for="qh'+i+'">'+esc(t('qHelp'))+'</label>'+mlTag('qh'+i)+'<input type="text" id="qh'+i+'" data-f="help" data-q="'+i+'" maxlength="500" value="'+esc(q.help)+'">'+
+      mlX('data-f="help" data-q="'+i+'"',k=>mlTv(q,k,'help'),500,false)+'</div>';
   if(CHOICE.includes(q.type)){
     const canDep=!isDep&&DEP_PARENT.includes(q.type),full=all.length>=LIMITS.maxQuestions;
     const hasKids=canDep&&all.some(x=>x.showIf&&x.showIf.q===q.id),depOn=canDep&&(!!q._dep||hasKids); // seit 2.91.0: Schalter «Abhängige Zusatzfragen verwenden» (reiner Editor-Zustand, wird nicht gespeichert)
@@ -749,11 +1132,13 @@ function renderQEdit(q,i,n){
     h+='<div class="field">'+q.options.map((o,j)=>{
       const kids=depOn?all.map((x,k)=>({x,k})).filter(e=>e.x.showIf&&e.x.showIf.q===q.id&&e.x.showIf.o===o.id):[];
       const ol=o.label||t('optN',{n:j+1});
-      return '<div class="opt-row"><input type="text" data-f="opt" data-q="'+i+'" data-o="'+j+'" maxlength="200" placeholder="'+esc(t('optN',{n:j+1}))+'" value="'+esc(o.label)+'" aria-label="'+esc(t('optN',{n:j+1}))+'">'+
+      const oin='<input type="text" id="qo'+i+'_'+j+'" data-f="opt" data-q="'+i+'" data-o="'+j+'" maxlength="200" placeholder="'+esc(t('optN',{n:j+1}))+'" value="'+esc(o.label)+'" aria-label="'+esc(t('optN',{n:j+1}))+'">';
+      return '<div class="opt-row">'+(mlOn()?'<div class="ml-stack">'+mlTag('qo'+i+'_'+j)+oin+mlX('data-f="opt" data-q="'+i+'" data-o="'+j+'"',k=>mlTv(o,k),200,false,t('optN',{n:j+1}))+'</div>':oin)+ // seit 2.146.0
         (depOn?'<button type="button" class="fu'+(kids.length?' has':'')+'" data-act="adddep" data-q="'+i+'" data-o="'+j+'" '+(full?'disabled':'')+' title="'+esc(t('depBtnTip'))+'">'+esc(kids.length?t('depBtnN',{n:kids.length}):t('depBtn'))+'</button>':'')+
         '<button type="button" class="icon-btn danger" data-act="delopt" data-q="'+i+'" data-o="'+j+'" aria-label="'+esc(t('removeOpt'))+'" title="'+esc(t('removeOpt'))+'">✕</button></div>'+
         (kids.length?'<div class="dep-edit"><div class="dep-cap" data-depcap="'+esc(o.id)+'">'+esc(t('depCap',{o:ol}))+'</div>'+depRuns(kids).map(r=>r.g?
-            '<div class="dep-grp"><div class="field dep-grp-head"><label>'+esc(t('depAreaName'))+'<input type="text" data-f="grpname" data-q="'+r.items[0].k+'" data-ids="'+esc(r.items.map(e=>e.x.id).join(','))+'" maxlength="80" value="'+esc(r.g)+'"></label></div>'+
+            '<div class="dep-grp"><div class="field dep-grp-head"><label>'+esc(t('depAreaName'))+mlTagS()+'<input type="text" data-f="grpname" data-q="'+r.items[0].k+'" data-ids="'+esc(r.items.map(e=>e.x.id).join(','))+'" maxlength="80" value="'+esc(r.g)+'"></label>'+
+              mlX('data-f="grpname" data-q="'+r.items[0].k+'" data-ids="'+esc(r.items.map(e=>e.x.id).join(','))+'"',k=>mlTv(r.items[0].x,k,'grp'),80,false,t('depAreaName'))+'</div>'+
             r.items.map(e=>renderQEdit(e.x,e.k,n)).join('')+
             '<button type="button" class="btn btn-sm btn-ghost" data-act="adddep" data-q="'+i+'" data-o="'+j+'" data-g="'+esc(r.g)+'" '+(full?'disabled':'')+' style="margin-bottom:10px">'+esc(t('depAreaMore'))+'</button></div>'
             :r.items.map(e=>renderQEdit(e.x,e.k,n)).join('')).join('')+
@@ -764,7 +1149,8 @@ function renderQEdit(q,i,n){
   }
   if(q.type==='image'){
     h+='<div class="field">'+q.options.map((o,j)=>'<div class="img-opt"><label class="thumb" style="'+(o.img?'background-image:url(\''+safeImg(o.img)+'\')':'')+'">'+(o.img?'':esc(t('imgPick')))+'<input type="file" accept="image/*" class="sr-only" data-f="img" data-q="'+i+'" data-o="'+j+'"></label>'+
-      '<input type="text" data-f="opt" data-q="'+i+'" data-o="'+j+'" maxlength="120" placeholder="'+esc(t('imgLabel'))+'" value="'+esc(o.label)+'" aria-label="'+esc(t('imgLabel'))+'">'+
+      (mlOn()?'<div class="ml-stack">'+mlTag('qi'+i+'_'+j):'')+'<input type="text" id="qi'+i+'_'+j+'" data-f="opt" data-q="'+i+'" data-o="'+j+'" maxlength="120" placeholder="'+esc(t('imgLabel'))+'" value="'+esc(o.label)+'" aria-label="'+esc(t('imgLabel'))+'">'+
+      (mlOn()?mlX('data-f="opt" data-q="'+i+'" data-o="'+j+'"',k=>mlTv(o,k),120,false,t('imgLabel'))+'</div>':'')+ // seit 2.146.0
       '<button type="button" class="icon-btn danger" data-act="delopt" data-q="'+i+'" data-o="'+j+'" aria-label="'+esc(t('removeOpt'))+'">✕</button></div>').join('')+
       '<label class="btn btn-sm btn-ghost" style="cursor:pointer">'+esc(t('addImage'))+'<input type="file" accept="image/*" multiple class="sr-only" data-f="imgnew" data-q="'+i+'"></label></div>'+
       '<div class="field"><label class="check"><input type="checkbox" data-f="multi" data-q="'+i+'" '+(q.multi?'checked':'')+(lockT?' disabled':'')+'>'+esc(t('allowMulti'))+'</label></div>'; // seit 2.131.0: Mehrfachauswahl ändert das Antwortformat
@@ -773,8 +1159,8 @@ function renderQEdit(q,i,n){
     const opts=(a,b,sel)=>{let s='';for(let v=a;v<=b;v++)s+='<option '+(v===sel?'selected':'')+'>'+v+'</option>';return s;};
     h+='<div class="grid2"><div class="field"><label>'+esc(t('scaleFrom'))+'<select data-f="min" data-q="'+i+'">'+opts(0,1,q.min)+'</select></label></div>'+
       '<div class="field"><label>'+esc(t('scaleTo'))+'<select data-f="max" data-q="'+i+'">'+opts(2,10,q.max)+'</select></label></div>'+
-      '<div class="field"><label>'+esc(t('scaleMinLabel'))+'<input type="text" data-f="minLabel" data-q="'+i+'" maxlength="60" value="'+esc(q.minLabel)+'"></label></div>'+
-      '<div class="field"><label>'+esc(t('scaleMaxLabel'))+'<input type="text" data-f="maxLabel" data-q="'+i+'" maxlength="60" value="'+esc(q.maxLabel)+'"></label></div></div>';
+      '<div class="field"><label>'+esc(t('scaleMinLabel'))+mlTagS()+'<input type="text" data-f="minLabel" data-q="'+i+'" maxlength="60" value="'+esc(q.minLabel)+'"></label>'+mlX('data-f="minLabel" data-q="'+i+'"',k=>mlTv(q,k,'minLabel'),60,false,t('scaleMinLabel'))+'</div>'+
+      '<div class="field"><label>'+esc(t('scaleMaxLabel'))+mlTagS()+'<input type="text" data-f="maxLabel" data-q="'+i+'" maxlength="60" value="'+esc(q.maxLabel)+'"></label>'+mlX('data-f="maxLabel" data-q="'+i+'"',k=>mlTv(q,k,'maxLabel'),60,false,t('scaleMaxLabel'))+'</div></div>';
   }
   if(q.type==='rating'){
     let s='';for(let v=3;v<=10;v++)s+='<option '+(v===q.max?'selected':'')+'>'+v+'</option>';
@@ -783,7 +1169,7 @@ function renderQEdit(q,i,n){
   if(q.type==='number'){
     h+='<div class="grid2"><div class="field"><label>'+esc(t('numMin'))+'<input type="text" inputmode="decimal" data-f="nmin" data-q="'+i+'" maxlength="20" value="'+esc(q.nmin)+'"></label></div>'+
       '<div class="field"><label>'+esc(t('numMax'))+'<input type="text" inputmode="decimal" data-f="nmax" data-q="'+i+'" maxlength="20" value="'+esc(q.nmax)+'"></label></div>'+
-      '<div class="field"><label>'+esc(t('numUnit'))+'<input type="text" data-f="unit" data-q="'+i+'" maxlength="20" value="'+esc(q.unit)+'"></label></div>'+
+      '<div class="field"><label>'+esc(t('numUnit'))+mlTagS()+'<input type="text" data-f="unit" data-q="'+i+'" maxlength="20" value="'+esc(q.unit)+'"></label>'+mlX('data-f="unit" data-q="'+i+'"',k=>mlTv(q,k,'unit'),20,false,t('numUnit'))+'</div>'+
       '<div class="field" style="align-self:end"><label class="check"><input type="checkbox" data-f="decimals" data-q="'+i+'" '+(q.decimals?'checked':'')+'>'+esc(t('numDecimals'))+'</label></div></div>';
   }
   if(isEmailQ(q))h+='<p class="hint q-mail-hint">'+esc(t('mlQHint'))+'</p>'; // seit 2.110.0
@@ -797,12 +1183,14 @@ function updateSize(){
   $('sizeInfo').textContent=state.draft.questions.some(q=>q.type==='image')?t('sizeInfo',{kb,max:Math.round(LIMITS.formMax/1024)}):'';
 }
 function convertType(q,type){
-  const n=newQuestion(type);n.id=q.id;n.title=q.title;n.help=q.help;n.required=q.required;
+  const n=newQuestion(type);n.id=q.id;const et=type==='email'&&!String(q.title||'').trim()?n.title:null;n.title=q.title;n.help=q.help;n.required=q.required;
   if(q.showIf)n.showIf=q.showIf; // seit 2.90.0: Nachfrage bleibt an ihrer Option hängen
   if(q.grp)n.grp=q.grp;if(q._dep)n._dep=true;
+  if(q.tr)n.tr=q.tr; // seit 2.146.0: Übersetzungen bleiben beim Typwechsel erhalten
+  if(et!==null){n.title=et;mlEmailTitle(n);} // seit 2.147.0: leerer Titel → «E-Mail-Adresse» (bestehende Übersetzungen werden nur für Systemsprachen gesetzt)
   if(q.sec)n.sec=q.sec; // seit 2.120.0: Abschnittsanfang bleibt beim Typwechsel erhalten // seit 2.91.0: Bereichsname und Schalterzustand bleiben erhalten
   if(CHOICE.includes(type)&&(CHOICE.includes(q.type)))n.options=q.options;
-  if(CHOICE.includes(type)&&q.type==='image'&&q.options.length)n.options=q.options.map(o=>({id:o.id,label:o.label}));
+  if(CHOICE.includes(type)&&q.type==='image'&&q.options.length)n.options=q.options.map(o=>o.tr?{id:o.id,label:o.label,tr:o.tr}:{id:o.id,label:o.label});
   return n;
 }
 $('addMenu').addEventListener('click',e=>{
@@ -868,6 +1256,7 @@ $('qList').addEventListener('click',e=>{
 });
 $('qList').addEventListener('input',e=>{
   const el=e.target,f=el.dataset.f;if(!f)return;
+  if(el.dataset.tl){mlQInput(el);return;} // seit 2.146.0: Übersetzung (Hauptsprache bleibt unverändert)
   if(f==='sect'||f==='secd'){ // seit 2.120.0: Titel/Beschreibung eines Abschnitts
     const k=el.dataset.q,x=k==='e'?null:state.draft.questions[+k],s=k==='e'?state.draft.secEnd:(x&&!x.showIf?(x.sec=x.sec||{title:'',desc:''}):null);
     if(s){s[f==='sect'?'title':'desc']=el.value;if(f==='secd'){const fm=RT?RT.get(el):null;if(fm)s.fmt=fm;else delete s.fmt;}markDirty();}return;} // seit 2.122.0: Formatierung mitführen
@@ -953,13 +1342,14 @@ function cleanForm(force){
   const d=state.draft;
   const title=d.title.trim();if(!title)throw new Error(t('errTitle'));
   const qs=d.questions;if(!qs.length)throw new Error(t('errNoQuestions'));
-  const out=[],lb=qLabels(qs);
+  const out=[],lb=qLabels(qs),ML=mlOutLangs(); // seit 2.146.0: Sprachliste (null = einsprachig)
   qs.forEach((q,i)=>{
     const n=lb[i],c={id:q.id,type:q.type,title:q.title.trim(),help:q.help.trim(),required:!!q.required};
     if(!c.title)throw new Error(t('errQTitle',{n}));
     if(isEmailQ(q))c.fmt='email'; // seit 2.110.0 (additiv): Fragetyp «E-Mail»
-    if(CHOICE.includes(q.type)){c.options=q.options.map(o=>({id:o.id,label:o.label.trim()})).filter(o=>o.label);if(c.options.length<2)throw new Error(t('errQOptions',{n}));}
-    if(q.type==='image'){c.options=q.options.filter(o=>o.img).map(o=>({id:o.id,label:o.label.trim(),img:o.img}));if(c.options.length<2)throw new Error(t('errQImages',{n}));c.multi=!!q.multi;}
+    const otr=(o,r,max)=>{const x=mlOutStr(o.tr,ML,max);if(x)r.tr=x;return r;}; // seit 2.146.0: Übersetzungen der Optionen
+    if(CHOICE.includes(q.type)){c.options=q.options.map(o=>otr(o,{id:o.id,label:o.label.trim()},200)).filter(o=>o.label);if(c.options.length<2)throw new Error(t('errQOptions',{n}));}
+    if(q.type==='image'){c.options=q.options.filter(o=>o.img).map(o=>otr(o,{id:o.id,label:o.label.trim(),img:o.img},120));if(c.options.length<2)throw new Error(t('errQImages',{n}));c.multi=!!q.multi;}
     if(q.type==='scale'){c.min=q.min===0?0:1;c.max=Math.min(10,Math.max(2,q.max|0));if(c.max<=c.min)throw new Error(t('errScale',{n}));c.minLabel=q.minLabel.trim();c.maxLabel=q.maxLabel.trim();}
     if(q.type==='rating')c.max=Math.min(10,Math.max(3,q.max|0));
     if(q.type==='number'){
@@ -973,11 +1363,13 @@ function cleanForm(force){
       c.showIf={q:q.showIf.q,o:q.showIf.o};
       const g=typeof q.grp==='string'?q.grp.trim().slice(0,80):'';if(g)c.grp=g; // seit 2.91.0 (additiv): Bereichsname
     }
-    if(!q.showIf&&q.sec){const s=secNorm(q.sec)||{title:'',desc:''},st=s.title.trim(),dp=rtPack(s.desc,s.fmt,SEC_DMAX);if(i>0||st||dp.text){c.sec={title:st,desc:dp.text};if(dp.fmt)c.sec.fmt=dp.fmt;}} // seit 2.122.0: mit Formatierung // seit 2.120.0 (additiv): Abschnitt / neue Seite
+    if(ML){const sp={title:300,help:500};if(q.type==='scale'){sp.minLabel=60;sp.maxLabel=60;}if(q.type==='number')sp.unit=20;if(c.grp)sp.grp=80;const x=mlOut(q.tr,ML,sp);if(x)c.tr=x;} // seit 2.146.0
+    if(!q.showIf&&q.sec){const s=secNorm(q.sec)||{title:'',desc:''},st=s.title.trim(),dp=rtPack(s.desc,s.fmt,SEC_DMAX);if(i>0||st||dp.text){c.sec={title:st,desc:dp.text};if(dp.fmt)c.sec.fmt=dp.fmt;const x=mlOutRt(s.tr,ML,'desc','fmt',SEC_DMAX,{title:SEC_TMAX});if(x)c.sec.tr=x;}} // seit 2.122.0: mit Formatierung // seit 2.120.0 (additiv): Abschnitt / neue Seite
     out.push(c);
   });
   const dp=rtPack(d.desc,RT?RT.get($('bDesc')):null); // seit 2.122.0: Formatierung der Beschreibung (additiv «descFmt»)
   const res={v:1,title,desc:dp.text,thanks:d.thanks.trim(),questions:out};if(dp.fmt)res.descFmt=dp.fmt;
+  if(ML){res.langs=ML;const x=mlOutRt(d.tr,ML,'desc','descFmt',3000,{title:150,thanks:1000});if(x)res.tr=x;} // seit 2.146.0 (additiv): mehrsprachige Umfrage
   // Seit 2.16.0 (additiv): Teilnehmer-Auswertung nur, wenn ausdrücklich gewählt. Fehlt das Feld (alte Umfragen) = aus.
   if($('bShowResults')&&$('bShowResults').checked)res.showResults=true;
   {const h=d.header&&window.TSU_HDR?TSU_HDR.valid(d.header):null;if(h)res.header=h;} // seit 2.111.0 (additiv): Header-Bild
@@ -990,9 +1382,11 @@ $('tplSave').addEventListener('click',tplSave);if($('tplSaveTeam'))$('tplSaveTea
 if($('btnDraft'))$('btnDraft').addEventListener('click',()=>{if(window.TSU_DRAFTS)TSU_DRAFTS.onSave(DR_HOST,$('btnDraft'));}); // seit 2.99.0
 $('btnPreview').addEventListener('click',()=>{
   try{state.form=cleanForm(true);Object.assign(state.form,proPayload(true));}catch(e){return toast(e.message);}
-  state.preview=true;state.closed=false;show('viewFill');renderFill();
+  state.preview=true;state.closed=false;
+  state.formAll=state.form.langs?state.form:null;state.flang=state.formAll?state.formAll.langs[0].c:''; // seit 2.146.0: Vorschau mit Sprachumschalter
+  show('viewFill');renderFill();
 });
-$('btnBackEditor').addEventListener('click',()=>{state.preview=false;show('viewBuilder');renderBuilder();});
+$('btnBackEditor').addEventListener('click',()=>{state.preview=false;state.formAll=null;state.flang='';show('viewBuilder');renderBuilder();});
 
 
 /* Team-Bereich (seit 2.33.0): Links nach dem Erstellen im gemeinsamen, verschlüsselten Team-Tresor ablegen (team.js). */
@@ -1022,9 +1416,11 @@ $('btnCreate').addEventListener('click',async()=>{
     const share=formUrl(j.id)+'#'+b64u.enc(K);
     const admin=formUrl(j.id)+'#'+b64u.enc(K)+'.'+keys.d+'.'+j.adminToken;
     state.dirty=false;
-    $('shareLink').textContent=share;$('adminLink').textContent=admin;
-    $('openForm').href=share;$('goAdmin').href=admin;
-    state.linkTitle=form.title;
+    const mll=mlLinks(j.id,b64u.enc(K),form.langs); // seit 2.146.0: Link für alle Sprachen (mit Sprachwahl) und je Sprache ein Link
+    $('shareLink').textContent=mll.length?mll[0].url:share;$('adminLink').textContent=admin;
+    $('openForm').href=mll.length?mll[0].url:share;$('goAdmin').href=admin;
+    {const b=$('shareLinksMl');if(b){b.innerHTML=mlLinksHtml(mll,'slml');b.hidden=!mll.length;}}
+    state.linkTitle=form.title;state.linkMl=mll;
     show('viewLinks');teamOffer(form.title,'survey');
     const accEntry={id:j.id,title:form.title,k:b64u.enc(K),d:keys.d,tok:j.adminToken,created:Date.now(),exp:+j.expiresAt||0};
     await orgFileEntry(accEntry); // seit 2.66.0: automatische Ablage im Team/Ordner, falls aus der Team-Ablage gestartet
@@ -1037,7 +1433,8 @@ document.addEventListener('click',e=>{
   navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>toast(t('copied')),()=>toast($(b.dataset.copy).textContent));
 });
 $('btnSaveLinks').addEventListener('click',()=>{
-  const txt=t('linksFile',{title:state.linkTitle||'',share:$('shareLink').textContent,admin:$('adminLink').textContent});
+  let txt=t('linksFile',{title:state.linkTitle||'',share:$('shareLink').textContent,admin:$('adminLink').textContent});
+  if(state.linkMl&&state.linkMl.length)txt+='\n'+t('lgLinksH')+':\n'+state.linkMl.slice(1).map(x=>x.n+': '+x.url).join('\n')+'\n'; // seit 2.146.0
   download(new Blob([txt],{type:'text/plain;charset=utf-8'}),safeName(state.linkTitle||t('defaultFileName'))+'_Links.txt');
 });
 window.addEventListener('beforeunload',e=>{if(state.view==='builder'&&state.dirty){e.preventDefault();e.returnValue=t('leaveWarn');}});
@@ -1048,7 +1445,7 @@ window.addEventListener('beforeunload',e=>{if(state.view==='builder'&&state.dirt
 function renderFill(){
   const f=state.form;if(!f)return;
   $('previewBar').hidden=!state.preview;
-  applyBranding(f);
+  applyBranding(f);mlSwitchRender(); // seit 2.146.0: Sprachumschalter bei mehrsprachigen Umfragen
   $('fTitle').textContent=f.title;rtShow($('fDesc'),f.desc||'',f.descFmt);$('fDesc').hidden=!f.desc; // seit 2.122.0: formatiert
   hdrFill(f); // seit 2.111.0
   const deps=depIndex(f.questions),pg=secPages(f.questions);
@@ -1335,7 +1732,7 @@ function collectAnswers(only){ // seit 2.120.0: only(i) = nur diese Fragen prüf
     if(!empty){
       if(q.type==='number'){const r=parseNum(val,q);if(r.err){err=r.err;errVars={n:r.n};}else val=r.val;}
       if(q.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(val))err='errDate';
-      if(isEmailQ(q)&&!validEmail(val))err='errMail'; // seit 2.110.0: gleiche Prüfung wie bei der Konto-Adresse
+      if(isEmailQ(q)&&!validAnsEmail(val))err='errMailFmt'; // seit 2.110.0; seit 2.147.0 strenger: name@domain.endung (Endung nur Buchstaben)
       if(q.type==='scale'||q.type==='rating')val=+val;
     }
     if(empty&&q.required)err='errRequired';
@@ -1357,7 +1754,8 @@ $('fillForm').addEventListener('submit',async e=>{
   }
   const btn=$('btnSubmit');btn.disabled=true;btn.textContent=t('sending');
   try{
-    const blob=await sealResponse(state.form.pub,{v:1,a},respAad(state.id));
+    const pl={v:1,a};if(state.formAll&&state.formAll.langs&&state.flang)pl.l=state.flang; // seit 2.146.0 (additiv): gewählte Sprache
+    const blob=await sealResponse(state.form.pub,pl,respAad(state.id));
     const body={id:state.id,blob};
     // Seit 2.16.0: anonyme Auswertungs-Kopie (nur auswertbare Antworten, keine Freitexte/Namen), mit dem Formularschlüssel verschlüsselt
     if(state.form.showResults===true&&state.fillK){const pa={};state.form.questions.forEach(q=>{if(chartable(q)&&a[q.id]!==undefined)pa[q.id]=a[q.id];});body.pub=await aesEncrypt(await importAes(state.fillK),{v:1,a:pa},pubAad(state.id));}
@@ -1397,7 +1795,9 @@ const fmtNum=n=>Number.isFinite(n)?(Math.round(n*100)/100).toLocaleString(NUM_LO
 function renderAdmin(){
   logoSzRender();
   const f=state.form;if(!f)return;
-  $('aTitle').textContent=f.title;$('partLink').value=formUrl(state.id)+'#'+b64u.enc(state.K);rtShow($('aDesc'),f.desc||'',f.descFmt);$('aDesc').hidden=!f.desc;
+  const mll=mlLinks(state.id,b64u.enc(state.K),f.langs); // seit 2.146.0: mehrsprachig = Link mit Sprachwahl und je Sprache ein Link
+  $('aTitle').textContent=f.title;$('partLink').value=mll.length?mll[0].url:formUrl(state.id)+'#'+b64u.enc(state.K);
+  {const b=$('partLinksMl');if(b){b.innerHTML=mlLinksHtml(mll,'pmml');b.hidden=!mll.length;}}rtShow($('aDesc'),f.desc||'',f.descFmt);$('aDesc').hidden=!f.desc;
   $('aShowRes').textContent=t('showResAdmin');$('aShowRes').hidden=f.showResults!==true;
   $('aStatus').textContent=state.closed?t('statusClosed'):t('statusOpen');$('aStatus').classList.toggle('closed',state.closed);
   const d=new Date(state.expiresAt*1000);$('aExpires').textContent=t('expires',{date:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()});
@@ -1416,7 +1816,7 @@ function renderAdmin(){
   const R=state.responses;
   if(!R.length){$('aSummary').innerHTML=$('aResponses').innerHTML='<p class="hint" style="margin:22px 0">'+esc(t('noResponses'))+'</p>';return;}
   $('aSummary').innerHTML=f.questions.map((q,i)=>renderSummary(q,i,R)).join('');startCharts($('aSummary'));
-  $('aResponses').innerHTML=R.map((r,k)=>'<div class="resp"><div class="resp-head"><strong>'+esc(t('responseN',{n:k+1}))+' <span class="hint" style="font-weight:400">· '+esc(t('received',{date:fmtDay(r.d)}))+'</span></strong>'+
+  $('aResponses').innerHTML=R.map((r,k)=>'<div class="resp"><div class="resp-head"><strong>'+esc(t('responseN',{n:k+1}))+' <span class="hint" style="font-weight:400">· '+esc(t('received',{date:fmtDay(r.d)}))+(f.langs?' · '+esc(mlRespLang(f,r)):'')+'</span></strong>'+
     '<button class="btn btn-sm btn-danger" data-delresp="'+esc(r.rid)+'">'+esc(t('del'))+'</button></div><dl>'+
     f.questions.filter(q=>depVisible(q,r.a)).map(q=>'<dt>'+esc(qHead(f.questions,q))+'</dt><dd>'+(esc(answerText(q,r.a[q.id]))||'–')+'</dd>').join('')+'</dl></div>').join('');
 }
@@ -1443,8 +1843,9 @@ function scDraftFromForm(sc,qs){
     q.w=c.w;q.pm=c.pm;if(c.rev)q.rev=true;if(c.cat)q.cat=c.cat;if(c.tg!==null&&c.tg!==undefined)q.tg=c.tg;if(c.tol)q.tol=c.tol;
     (q.options||[]).forEach(o=>{if(c.p&&c.p[o.id]!==undefined)o.p=c.p[o.id];if(Array.isArray(c.ok)&&c.ok.includes(o.id))o.ok=true;if(c.c&&c.c[o.id])o.c=c.c[o.id];});
   });
-  return {on:true,mode:sc.mode,title:sc.title||'',breakdown:!!sc.breakdown,reveal:!!sc.reveal,
-    bands:(sc.bands||[]).map(b=>({min:String(b.min),title:b.title||'',text:b.text||''})),cats:(sc.cats||[]).map(c=>({id:c.id,label:c.label||'',text:c.text||''}))};
+  const ct=(o,x)=>{if(x&&x.tr)o.tr=JSON.parse(JSON.stringify(x.tr));return o;}; // seit 2.146.0: Übersetzungen
+  return ct({on:true,mode:sc.mode,title:sc.title||'',breakdown:!!sc.breakdown,reveal:!!sc.reveal,
+    bands:(sc.bands||[]).map(b=>ct({min:String(b.min),title:b.title||'',text:b.text||''},b)),cats:(sc.cats||[]).map(c=>ct({id:c.id,label:c.label||'',text:c.text||''},c))},sc);
 }
 /* Umfrage (normalisiert) → Editor-Entwurf. Editor-Felder brauchen Texte statt null (Zahl: Min/Max), fehlende Beschriftungen werden leer. */
 function dupDraft(f){
@@ -1458,7 +1859,9 @@ function dupDraft(f){
     return q;
   });
   const sc=scDraftFromForm(f.scoring,qs);
-  return {title:str(f.title),desc:str(f.desc),thanks:str(f.thanks),questions:qs,sc,descFmt:f.descFmt||null}; // seit 2.122.0: mit Formatierung
+  const r={title:str(f.title),desc:str(f.desc),thanks:str(f.thanks),questions:qs,sc,descFmt:f.descFmt||null}; // seit 2.122.0: mit Formatierung
+  if(Array.isArray(f.langs)&&f.langs.length>1){r.langs=f.langs.map(l=>({c:l.c,n:l.n}));if(f.tr)r.tr=JSON.parse(JSON.stringify(f.tr));} // seit 2.146.0
+  return r;
 }
 function dupForm(){
   if(!state.form||state.demo)return;
@@ -1487,7 +1890,7 @@ if($('btnDupForm'))$('btnDupForm').addEventListener('click',dupForm);
    BACKWARD COMPATIBILITY: kein neues Datenformat; unbekannte Felder des Rohblocks bleiben erhalten (nur die Editor-Felder werden ersetzt).
    Unveränderte Premium-Inhalte (Logo/Farbe, Auswertung, grosses Header-Bild) bleiben auch ohne aktive Lizenz erhalten; neue brauchen eine Lizenz. */
 let SEDIT=null;
-const SEDIT_KEYS=['v','title','desc','descFmt','thanks','questions','showResults','header','branding','scoring'];
+const SEDIT_KEYS=['v','title','desc','descFmt','thanks','questions','showResults','header','branding','scoring','langs','tr']; // seit 2.146.0: langs, tr
 /* verträgliche Fragetypen (gleiches gespeichertes Antwortformat: Options-ID als Text, Text, Liste von IDs …) */
 const EDIT_TYPE_GROUPS=[['single','dropdown'],['short','email','long']];
 function editTypesFor(q){const u=uiType(q);if(!SEDIT||!SEDIT.ans.get(q.id))return null;const g=EDIT_TYPE_GROUPS.find(x=>x.includes(u));return g?g.slice():[u];}
@@ -1509,6 +1912,7 @@ function editFormOpen(){
     // Wie «Als neue Umfrage kopieren», aber OHNE frische IDs (sonst wären die bisherigen Antworten nicht mehr zuzuordnen)
     depClean(d.questions);secClean(d.questions);
     state.draft={title:d.title,desc:d.desc,thanks:d.thanks,questions:d.questions,sc:scNormDraft(d.sc)};
+    {const L=mlDraftLangs(d.langs);if(L){state.draft.langs=L;if(d.tr)state.draft.tr=d.tr;}} // seit 2.146.0
     if(f.header&&window.TSU_HDR){const h=TSU_HDR.valid(f.header);if(h)state.draft.header=h;}
     $('bTitle').value=d.title;$('bDesc').value=d.desc;$('bThanks').value=d.thanks;if(RT)RT.set($('bDesc'),d.desc,d.descFmt||null);
     if($('bShowResults'))$('bShowResults').checked=f.showResults===true;
@@ -1699,7 +2103,7 @@ function mlAvail(){return !!(window.TSU_MAILLIST&&state.form&&state.form.questio
 $('btnRefresh').addEventListener('click',()=>loadAdmin(true));
 $('partLinkCopy').addEventListener('click',()=>{const v=$('partLink').value;navigator.clipboard.writeText(v).then(()=>toast(t('copied')),()=>{$('partLink').select();toast(v);});});
 $('partLink').addEventListener('focus',e=>e.target.select());
-$('btnCopyShare').addEventListener('click',()=>{const link=formUrl(state.id)+'#'+b64u.enc(state.K);navigator.clipboard.writeText(link).then(()=>toast(t('copied')),()=>toast(link));});
+$('btnCopyShare').addEventListener('click',()=>{const link=$('partLink').value||formUrl(state.id)+'#'+b64u.enc(state.K); /* seit 2.146.0: gleicher Link wie angezeigt */navigator.clipboard.writeText(link).then(()=>toast(t('copied')),()=>toast(link));});
 $('btnClose').addEventListener('click',async()=>{
   try{const j=await api('close',{body:{id:state.id,token:state.token,closed:!state.closed}});state.closed=!!j.closed;renderAdmin();}catch(e){toast(errMsg(e));}
 });
@@ -1789,7 +2193,9 @@ function exportExcel(){
     }
     if(s.texts)s.texts.forEach(x=>sum.push([qt,x,'','']));
   });
-  const blob=buildXlsx([{name:t('xSheetResp'),rows:resp,widths:[6,12,...f.questions.map(()=>28)]},{name:t('xSheetSum'),rows:sum,widths:[40,40,10,10]}]);
+  let sheets=[{name:t('xSheetResp'),rows:resp,widths:[6,12,...f.questions.map(()=>28)]},{name:t('xSheetSum'),rows:sum,widths:[40,40,10,10]}];
+  if(f.langs)sheets=mlXlsxSheets(f,R,numCell).concat([sheets[1]]); // seit 2.146.0: Blatt «Gesamt» (Hauptsprache, mit Sprache) und ein Blatt je Sprache
+  const blob=buildXlsx(sheets);
   download(blob,safeName(f.title)+'_Auswertung.xlsx');toast(t('exported'));
 }
 $('btnExport').addEventListener('click',exportExcel);
@@ -3730,10 +4136,12 @@ function cleanScoring(raw,qs){
   const mode=SC_MODES.includes(raw.mode)?raw.mode:'';if(!mode)return null;
   const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
   const out={v:1,mode,title:str(raw.title,80),breakdown:raw.breakdown!==false,reveal:raw.reveal===true,bands:[],cats:[],q:Object.create(null)};
+  const wtr=(o,x,spec)=>{const g=mlTrGen(x&&x.tr,spec);if(g)o.tr=g;return o;}; // seit 2.146.0 (additiv): Übersetzungen (Prüfung in mlNorm)
+  wtr(out,raw,ML_SPEC_SC);
   if(Array.isArray(raw.bands))out.bands=raw.bands.filter(b=>b&&typeof b==='object').slice(0,SC_MAXBANDS)
-    .map(b=>({min:Math.round(scNum(b.min,0,0,100)),title:str(b.title,80),text:str(b.text,600)})).filter(b=>b.title||b.text).sort((a,b)=>a.min-b.min);
+    .map(b=>wtr({min:Math.round(scNum(b.min,0,0,100)),title:str(b.title,80),text:str(b.text,600)},b,ML_SPEC_BAND)).filter(b=>b.title||b.text).sort((a,b)=>a.min-b.min);
   if(Array.isArray(raw.cats))out.cats=raw.cats.filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&/^[A-Za-z0-9_-]{1,32}$/.test(c.id)).slice(0,SC_MAXCATS)
-    .map(c=>({id:c.id,label:str(c.label,60),text:str(c.text,600)})).filter(c=>c.label);
+    .map(c=>wtr({id:c.id,label:str(c.label,60),text:str(c.text,600)},c,ML_SPEC_CAT)).filter(c=>c.label);
   const cid=new Set(out.cats.map(c=>c.id));
   if(raw.q&&typeof raw.q==='object')qs.forEach(q=>{
     if(!q||!SC_SCORABLE.includes(q.type)||!scHas(raw.q,q.id))return;
@@ -3875,8 +4283,10 @@ function scNormDraft(x){
   const b=scBlank();if(!x||typeof x!=='object')return b;
   const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';
   b.on=x.on===true;b.mode=SC_MODES.includes(x.mode)?x.mode:'points';b.title=s(x.title,80);b.breakdown=x.breakdown===true;b.reveal=x.reveal===true;
-  if(Array.isArray(x.bands))b.bands=x.bands.slice(0,SC_MAXBANDS).filter(o=>o&&typeof o==='object').map(o=>({min:String(o.min??''),title:s(o.title,80),text:s(o.text,600)}));
-  if(Array.isArray(x.cats))b.cats=x.cats.slice(0,SC_MAXCATS).filter(o=>o&&typeof o==='object'&&typeof o.id==='string'&&/^[A-Za-z0-9_-]{1,32}$/.test(o.id)).map(o=>({id:o.id,label:s(o.label,60),text:s(o.text,600)}));
+  const wt=(o,y,spec)=>{const g=mlTrGen(y&&y.tr,spec);if(g)o.tr=g;return o;}; // seit 2.146.0: Übersetzungen
+  wt(b,x,ML_SPEC_SC);
+  if(Array.isArray(x.bands))b.bands=x.bands.slice(0,SC_MAXBANDS).filter(o=>o&&typeof o==='object').map(o=>wt({min:String(o.min??''),title:s(o.title,80),text:s(o.text,600)},o,ML_SPEC_BAND));
+  if(Array.isArray(x.cats))b.cats=x.cats.slice(0,SC_MAXCATS).filter(o=>o&&typeof o==='object'&&typeof o.id==='string'&&/^[A-Za-z0-9_-]{1,32}$/.test(o.id)).map(o=>wt({id:o.id,label:s(o.label,60),text:s(o.text,600)},o,ML_SPEC_CAT));
   return b;
 }
 const scUsed=()=>!!(state.draft&&state.draft.sc&&state.draft.sc.on);
@@ -3892,19 +4302,22 @@ function scRender(){
   if(!sc.on)h+='<p class="hint">'+esc(t('scTplTip'))+'</p>';
   if(sc.on){
     h+='<fieldset class="sc-modes"><legend>'+esc(t('scModeH'))+'</legend>'+SC_MODES.map(m=>'<label class="sc-mode"><input type="radio" name="scMode" value="'+m+'" '+(sc.mode===m?'checked':'')+'><span><b>'+esc(t('scM_'+m))+'</b><small>'+esc(t('scMD_'+m))+'</small></span></label>').join('')+'</fieldset>'+
-      '<div class="field"><label for="scTitleIn">'+esc(t('scResTitle'))+'</label><input type="text" id="scTitleIn" maxlength="80" data-scg="title" value="'+esc(sc.title)+'" placeholder="'+esc(t('scTitleDef'))+'"></div>';
+      '<div class="field"><label for="scTitleIn">'+esc(t('scResTitle'))+'</label>'+mlTag('scTitleIn')+'<input type="text" id="scTitleIn" maxlength="80" data-scg="title" value="'+esc(sc.title)+'" placeholder="'+esc(t('scTitleDef'))+'">'+
+        mlX('data-scg="title"',k=>mlTv(sc,k,'title'),80,false,t('scResTitle'))+'</div>'; // seit 2.146.0
     if(sc.mode!=='profile')h+='<label class="check"><input type="checkbox" data-scg="breakdown" '+(sc.breakdown?'checked':'')+'>'+esc(t('scBreakdown'))+'</label>';
     if(sc.mode==='quiz')h+='<label class="check"><input type="checkbox" data-scg="reveal" '+(sc.reveal?'checked':'')+'>'+esc(t('scReveal'))+'</label>';
     if(sc.mode==='profile'){
       h+='<div class="sc-sec"><strong>'+esc(t('scCatsH'))+'</strong><p class="hint">'+esc(t('scCatsHint'))+'</p>'+sc.cats.map((c,j)=>'<div class="sc-cat-row"><label>'+esc(t('scCatName'))+'<input type="text" maxlength="60" data-scg="cname" data-j="'+j+'" value="'+esc(c.label)+'"></label>'+
         '<label>'+esc(t('scCatText'))+'<input type="text" maxlength="600" data-scg="ctext" data-j="'+j+'" value="'+esc(c.text)+'"></label>'+
-        '<button type="button" class="icon-btn danger" data-sc-act="delcat" data-j="'+j+'" '+(sc.cats.length<=2?'disabled':'')+' title="'+esc(t('scDelCat'))+'" aria-label="'+esc(t('scDelCat'))+'">✕</button></div>').join('')+
+        '<button type="button" class="icon-btn danger" data-sc-act="delcat" data-j="'+j+'" '+(sc.cats.length<=2?'disabled':'')+' title="'+esc(t('scDelCat'))+'" aria-label="'+esc(t('scDelCat'))+'">✕</button></div>'+
+        (mlOn()?'<div class="ml-sc">'+mlX('data-scg="cname" data-j="'+j+'"',k=>mlTv(c,k,'label'),60,false,t('scCatName'))+mlX('data-scg="ctext" data-j="'+j+'"',k=>mlTv(c,k,'text'),600,false,t('scCatText'))+'</div>':'')).join('')+ // seit 2.146.0
         '<button type="button" class="btn btn-sm btn-ghost" data-sc-act="addcat" '+(sc.cats.length>=SC_MAXCATS?'disabled':'')+'>'+esc(t('scAddCat'))+'</button></div>';
     }else{
       h+='<div class="sc-sec"><strong>'+esc(t('scBandsH'))+'</strong><p class="hint">'+esc(t('scBandsHint'))+'</p>'+sc.bands.map((b,j)=>'<div class="sc-band-row"><label>'+esc(t('scBandFrom'))+'<input type="text" inputmode="numeric" maxlength="3" data-scg="bmin" data-j="'+j+'" value="'+esc(b.min)+'"></label>'+
         '<label>'+esc(t('scBandTitle'))+'<input type="text" maxlength="80" data-scg="btitle" data-j="'+j+'" value="'+esc(b.title)+'"></label>'+
         '<label>'+esc(t('scBandText'))+'<input type="text" maxlength="600" data-scg="btext" data-j="'+j+'" value="'+esc(b.text)+'"></label>'+
-        '<button type="button" class="icon-btn danger" data-sc-act="delband" data-j="'+j+'" title="'+esc(t('scDelBand'))+'" aria-label="'+esc(t('scDelBand'))+'">✕</button></div>').join('')+
+        '<button type="button" class="icon-btn danger" data-sc-act="delband" data-j="'+j+'" title="'+esc(t('scDelBand'))+'" aria-label="'+esc(t('scDelBand'))+'">✕</button></div>'+
+        (mlOn()?'<div class="ml-sc">'+mlX('data-scg="btitle" data-j="'+j+'"',k=>mlTv(b,k,'title'),80,false,t('scBandTitle'))+mlX('data-scg="btext" data-j="'+j+'"',k=>mlTv(b,k,'text'),600,false,t('scBandText'))+'</div>':'')).join('')+ // seit 2.146.0
         '<button type="button" class="btn btn-sm btn-ghost" data-sc-act="addband" '+(sc.bands.length>=SC_MAXBANDS?'disabled':'')+'>'+esc(t('scAddBand'))+'</button></div>';
     }
     h+='<p class="hint">'+esc(t('scQHint'))+'</p><p class="hint">'+esc(t('scNoteRules'))+'</p>';
@@ -3959,14 +4372,16 @@ function scPayload(out,force){
   const sc=state.draft.sc;if(!sc||!sc.on)return null;
   if(!force&&!proUnlocked())return null;
   const raw={v:1,mode:sc.mode,title:sc.title.trim(),breakdown:!!sc.breakdown,reveal:!!sc.reveal,bands:[],cats:[],q:{}};
+  const ML=mlOutLangs(),wo=(o,x,spec)=>{const g=mlOut(x.tr,ML,spec);if(g)o.tr=g;return o;}; // seit 2.146.0: Übersetzungen
+  wo(raw,sc,ML_SPEC_SC);
   if(sc.mode==='profile'){
-    raw.cats=sc.cats.map(c=>({id:c.id,label:c.label.trim(),text:c.text.trim()})).filter(c=>c.label);
+    raw.cats=sc.cats.map(c=>wo({id:c.id,label:c.label.trim(),text:c.text.trim()},c,ML_SPEC_CAT)).filter(c=>c.label);
     if(raw.cats.length<2)throw new Error(t('errScCats'));
   }else{
     sc.bands.forEach(b=>{
       const title=b.title.trim(),text=b.text.trim();if(!title&&!text)return;
       if(!title)throw new Error(t('errScBand'));
-      raw.bands.push({min:Math.round(scNum(b.min,0,0,100)),title,text});
+      raw.bands.push(wo({min:Math.round(scNum(b.min,0,0,100)),title,text},b,ML_SPEC_BAND));
     });
   }
   const cid=new Set(raw.cats.map(c=>c.id));
@@ -4002,10 +4417,13 @@ function scPayload(out,force){
     if(el.name==='scMode'){sc.mode=el.value;markDirty();reseed();return;}
     const g=el.dataset.scg;if(!g)return;
     if(g==='breakdown'||g==='reveal'){sc[g]=el.checked;markDirty();}
-    else if(g==='cname')renderBuilder(); // Kategorienamen erscheinen in den Auswahllisten der Fragen
+    else if(g==='cname'&&!el.dataset.tl)renderBuilder(); // Kategorienamen erscheinen in den Auswahllisten der Fragen
   });
   box.addEventListener('input',e=>{
     const el=e.target,g=el.dataset.scg,sc=state.draft.sc,j=+el.dataset.j;if(!g)return;
+    if(el.dataset.tl){ // seit 2.146.0: Übersetzungen der Auswertungstexte
+      const k=el.dataset.tl,m={title:[sc,'title'],btitle:[sc.bands[j],'title'],btext:[sc.bands[j],'text'],cname:[sc.cats[j],'label'],ctext:[sc.cats[j],'text']}[g];
+      if(m&&m[0]){mlTrSet(m[0],k,m[1],el.value);markDirty();}return;}
     if(g==='title')sc.title=el.value;
     else if(g==='bmin'&&sc.bands[j])sc.bands[j].min=el.value;
     else if(g==='btitle'&&sc.bands[j])sc.bands[j].title=el.value;
@@ -4272,6 +4690,7 @@ function validForm(f){
   if(f.descFmt!==undefined){const x=RT&&typeof f.desc==='string'?RT.clean(f.descFmt,f.desc):null;if(x)f.descFmt=x;else delete f.descFmt;} // seit 2.122.0 – LEGACY NORMALIZATION: Format nur, wenn es zum Text passt
   f.branding=cleanBranding(f.branding); // Seit 2.25.0 (Pro), additiv
   f.scoring=cleanScoring(f.scoring,f.questions); // Seit 2.62.0 (Premium), additiv; fehlt bei allen bisherigen Umfragen = keine Auswertung
+  mlNorm(f); // seit 2.146.0 – LEGACY NORMALIZATION: Sprachen/Übersetzungen (fehlen bei allen bisherigen Umfragen = einsprachig)
   return f;
 }
 async function loadFill(){
@@ -4280,10 +4699,15 @@ async function loadFill(){
     const K=b64u.dec(state.fragParts[0]);if(K.length!==32)throw new Error('key');state.fillK=K;
     const j=await api('get',{method:'GET',query:'&id='+encodeURIComponent(state.id)});
     state.form=validForm(await aesDecrypt(await importAes(K),j.blob,FORM_AAD));
-    state.closed=!!j.closed;state.preview=false;
+    state.closed=!!j.closed;state.preview=false;state.formAll=null;state.flang='';
     /* Seit 2.132.6 (Zero-Knowledge): kein entschlüsselter Umfragetitel im Seitentitel – er landete sonst im Browserverlauf und in synchronisierten Tabs. */
     document.title=t('kindSurvey')+' – terminsuche';
     if(state.closed){fdClear();return showMessage('lock',t('closedH'),t('closedP'));} // seit 2.128.2: Zwischenstand verwerfen
+    if(state.form.langs){ // seit 2.146.0: mehrsprachig – Sprache aus dem Link oder zuerst wählen
+      state.formAll=state.form;const want=state.fragParts[1];
+      if(want&&state.formAll.langs.some(x=>x.c===want))return mlEnter(want);
+      return mlPickShow();
+    }
     show('viewFill');renderFill();
   }catch(e){showMessage('warn',errMsg(e),'',[]);}
 }
@@ -4320,12 +4744,12 @@ async function loadAdmin(quiet){
     const j=await api('results',{body:{id:state.id,token}});
     const rawForm=await aesDecrypt(await importAes(state.K),j.blob,FORM_AAD);
     state.rawForm=structuredClone(rawForm); // Seit 2.8.0: unveränderter Rohblock für das Ändern der Beschreibung
-    state.form=validForm(rawForm);
+    state.form=validForm(rawForm);state.formAll=null;state.flang='';
     state.priv=await importPriv(state.form.pub,d);
     state.closed=!!j.closed;state.expiresAt=+j.expiresAt;
     const aad=respAad(state.id),list=[],badIds=[];let bad=0;
     for(const r of j.responses||[]){
-      try{const p=await openResponse(state.priv,r.blob,aad);if(p&&typeof p.a==='object'&&p.a)list.push({rid:r.id,d:r.d,a:p.a});else{bad++;badIds.push(r.id);}}catch(e){bad++;badIds.push(r.id);}
+      try{const p=await openResponse(state.priv,r.blob,aad);if(p&&typeof p.a==='object'&&p.a){const it={rid:r.id,d:r.d,a:p.a};if(typeof p.l==='string'&&ML_CODE_RE.test(p.l))it.l=p.l;list.push(it);}else{bad++;badIds.push(r.id);}}catch(e){bad++;badIds.push(r.id);} // seit 2.146.0: Sprache der Antwort (optional)
     }
     state.responses=list;state.badIds=badIds; // seit 2.100.0: IDs unlesbarer Antworten für die Bereinigung
     document.title=t('adminH')+' – terminsuche'; // seit 2.132.6: ohne entschlüsselten Titel (s. o.)
