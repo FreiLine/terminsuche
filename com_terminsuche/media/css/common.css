@@ -917,6 +917,24 @@ a.org-ilink:hover .org-ititle{color:var(--accent,#5B43E8);text-decoration:underl
 .org-jbtns .btn{width:auto}
 .org-jmail{margin-top:12px}
 .org-jmail .row{margin-top:8px}
+/* Seit 2.149.0: Info-Mail bei Beitrittsanfragen – Adresse, «Sofort» oder «Einmal täglich», Uhrzeit. Nur Variablen und transparente Violett-Töne:
+   gilt in Hell und Dunkel ohne DARK-Eintrag. Echte Radio-Knöpfe (Firefox/Safari ohne Sonderfall), ganze Zeile als Klickziel (mind. 44 px), kein transform. */
+.org-jaddr{margin:12px 0 0;max-width:420px}
+.org-jaddr label,.org-jhour label{display:block;margin:0 0 4px;font-weight:700;font-size:.875rem}
+.org-jaddr input{width:100%}
+.org-jfreq{margin:14px 0 0;padding:0;border:0;min-width:0}
+.org-jfreq legend{margin:0 0 6px;padding:0;font-weight:700;font-size:.875rem}
+.org-jopt{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;padding:10px 12px;min-height:44px;border:1px solid var(--line,#E3E0EE);border-radius:var(--r1,6px);cursor:pointer;transition:border-color .15s,background-color .15s}
+.org-jopt:hover{border-color:var(--accent,#5B43E8)}
+.org-jopt.on{border-color:var(--accent,#5B43E8);background:rgba(91,67,232,.07)}
+.org-jopt input{flex:0 0 auto;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent,#5B43E8)}
+.org-jopt-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.org-jopt-t .hint{margin:0}
+.org-jhour{margin:4px 0 0 40px;max-width:180px}
+.org-jhour select{width:100%}
+.org-jsave{margin-top:12px}
+@media (max-width:480px){.org-jhour{margin-left:0;max-width:none}}
+@media (prefers-reduced-motion:reduce){.org-jopt{transition:none}}
 .org-join{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line,#E3E0EE);border-radius:10px;background:#fff}
 .org-join h4{margin:0 0 4px}
 .org-join>.hint{margin-top:0}

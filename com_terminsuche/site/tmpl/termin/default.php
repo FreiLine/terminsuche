@@ -149,12 +149,19 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         <button class="btn btn-sm" type="button" id="orgTplSaveBtn" data-i="orgTplSaveBtn"></button></div>
       <p class="pro-note warn" id="tplNote" hidden data-i="tplNeedPro"></p>
     </details>
+    <?php /* Seit 2.148.0: Mehrsprachige Terminsuche (für alle, wie bei den Umfragen). Anzahl Sprachen, je Sprache Auswahl oder eigener Name. Skript: termin.js (mlRender) */ ?>
+    <div class="panel ml-panel" id="mlPanel">
+      <strong data-i="lgTitle"></strong>
+      <p class="hint" data-i="lgHint"></p>
+      <div class="field ml-count"><label for="mlCount" data-i="lgCount"></label><select id="mlCount"></select></div>
+      <div id="mlRows" class="ml-rows" hidden></div>
+    </div>
 
     <div class="panel">
 
-      <div class="field"><label data-i="fTitle"></label><input id="fTitle" maxlength="120" autocomplete="off" enterkeyhint="next"></div>
+      <div class="field"><label for="fTitle" data-i="fTitle"></label><label class="ml-tag ml-tag-main" for="fTitle" id="mlTagTitle" hidden></label><input id="fTitle" maxlength="120" autocomplete="off" enterkeyhint="next"><div id="mlXTitle" hidden></div></div>
 
-      <div class="field"><label data-i="fDesc"></label><textarea id="fDesc" rows="2" maxlength="1500"></textarea><div class="char-counter" id="fDescCounter" aria-live="polite"></div></div>
+      <div class="field"><label for="fDesc" data-i="fDesc"></label><label class="ml-tag ml-tag-main" for="fDesc" id="mlTagDesc" hidden></label><textarea id="fDesc" rows="2" maxlength="1500"></textarea><div class="char-counter" id="fDescCounter" aria-live="polite"></div><div id="mlXDesc" hidden></div></div>
 
       <div class="field">
         <label data-i="fType"></label>
@@ -175,7 +182,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         <p class="hint" data-i="fTimeHint"></p>
         <!-- Seit 2.45.0: Standort und Dauer der ganzen Terminsuche (optional, verschlüsselt) -->
         <div class="loc-dur-grid">
-          <div class="field"><label for="fLocation" data-i="fLocation"></label><input type="text" id="fLocation" maxlength="160" autocomplete="off" data-i-placeholder="fLocationPh"></div>
+          <div class="field"><label for="fLocation" data-i="fLocation"></label><label class="ml-tag ml-tag-main" for="fLocation" id="mlTagLoc" hidden></label><input type="text" id="fLocation" maxlength="160" autocomplete="off" data-i-placeholder="fLocationPh"><div id="mlXLoc" hidden></div></div>
           <div class="field"><label for="fDur" data-i="fDuration"></label>
             <select id="fDur"><option value="" data-i="durNone"></option><option value="15" data-i="dur15"></option><option value="30" data-i="dur30"></option><option value="60" data-i="dur1"></option><option value="120" data-i="dur2"></option><option value="180" data-i="dur3"></option><option value="240" data-i="dur4"></option><option value="other" data-i="durOther"></option></select>
             <div id="fDurOtherWrap" hidden style="margin-top:8px"><input type="text" id="fDurOther" inputmode="numeric" maxlength="5" placeholder="hh:mm" data-i-placeholder="timePh" data-i-aria="durOtherAria" aria-label="Dauer hh:mm"></div>
@@ -192,6 +199,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         </div>
         <div class="char-counter" id="fOptionCounter" aria-live="polite"></div>
         <div id="optionList" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+        <div id="mlXOpts" hidden></div><?php /* seit 2.148.0: Übersetzungen der Antwortmöglichkeiten */ ?>
         <p class="hint" data-i="fOptionsHint"></p>
         <div class="field" style="margin-top:var(--s2);margin-bottom:0">
           <label id="textAnswerModeLbl" data-i="textAnswerMode"></label>
@@ -216,15 +224,15 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         </div>
         <p class="hint" id="listFormatHint"></p>
         <div class="list-builder" id="listBuilder">
-          <div class="field" id="listPrimaryBox"><label id="listPrimaryLabel"></label><div class="option-row"><input id="listPrimaryInput" maxlength="120"><button type="button" class="btn btn-ghost btn-sm" data-act="addListItem" data-arg="primary" data-i="fAddOption"></button></div><div id="listPrimaryItems" class="chip-list"></div></div>
-          <div class="field" id="listSecondaryBox"><label id="listSecondaryLabel"></label><div class="option-row"><input id="listSecondaryInput" maxlength="120"><button type="button" class="btn btn-ghost btn-sm" data-act="addListItem" data-arg="secondary" data-i="fAddOption"></button></div><div id="listSecondaryItems" class="chip-list"></div></div>
+          <div class="field" id="listPrimaryBox"><label id="listPrimaryLabel"></label><div class="option-row"><input id="listPrimaryInput" maxlength="120"><button type="button" class="btn btn-ghost btn-sm" data-act="addListItem" data-arg="primary" data-i="fAddOption"></button></div><div id="listPrimaryItems" class="chip-list"></div><div id="mlXPri" hidden></div></div>
+          <div class="field" id="listSecondaryBox"><label id="listSecondaryLabel"></label><div class="option-row"><input id="listSecondaryInput" maxlength="120"><button type="button" class="btn btn-ghost btn-sm" data-act="addListItem" data-arg="secondary" data-i="fAddOption"></button></div><div id="listSecondaryItems" class="chip-list"></div><div id="mlXSec" hidden></div></div>
           <div class="full" id="rsvpFields" hidden>
             <div class="entry-grid" style="grid-template-columns:1fr 1fr;">
 <div class="field"><label data-i="eventDate"></label><input type="text" id="eventDate" inputmode="numeric" data-i-placeholder="datePh" placeholder="TT.MM.JJJJ" maxlength="10"></div>
 <div class="field"><label data-i="eventStart"></label><input type="time" id="eventStart" data-i-aria="ariaStart" aria-label="Optionale Beginnzeit"></div>
 <div class="field"><label data-i="eventEndDate"></label><input type="text" id="eventEndDate" inputmode="numeric" data-i-placeholder="datePh" placeholder="TT.MM.JJJJ" maxlength="10"></div>
 <div class="field"><label data-i="eventEnd"></label><input type="time" id="eventEnd" data-i-aria="ariaEnd" aria-label="Optionale Endzeit"></div>
-<div class="field" style="grid-column:1 / -1;"><label data-i="eventLocation"></label><input type="text" id="eventLocation" maxlength="160" autocomplete="off"></div>
+<div class="field" style="grid-column:1 / -1;"><label for="eventLocation" data-i="eventLocation"></label><label class="ml-tag ml-tag-main" for="eventLocation" id="mlTagEvLoc" hidden></label><input type="text" id="eventLocation" maxlength="160" autocomplete="off"><div id="mlXEvLoc" hidden></div></div>
 </div>
           </div>
           <div class="full decision-option">
@@ -351,6 +359,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
           <div class="ext-row"><input type="text" data-ext="3" maxlength="60" autocomplete="off" data-i-placeholder="extPh"><label class="ext-req"><input type="checkbox" data-extreq="3"> <span data-i="extReq"></span></label></div>
           <div class="ext-row"><input type="text" data-ext="4" maxlength="60" autocomplete="off" data-i-placeholder="extPh"><label class="ext-req"><input type="checkbox" data-extreq="4"> <span data-i="extReq"></span></label></div>
         </div>
+        <div id="mlXExt" hidden></div><?php /* seit 2.148.0: Übersetzungen der Zusatzfragen */ ?>
         <p class="hint" id="extPrivacy" data-i="extPrivacy"></p>
       </details>
 
@@ -368,7 +377,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
       <details class="field pro-box" id="nameBox" hidden>
         <summary><span data-i="nameTitle"></span> <span class="pro-badge" data-i="proBadge"></span></summary>
         <p class="hint" data-i="nameHint"></p>
-        <input type="text" id="nameLabel" maxlength="40" autocomplete="off" data-i-placeholder="namePh">
+        <label class="ml-tag ml-tag-main" for="nameLabel" id="mlTagName" hidden></label><input type="text" id="nameLabel" maxlength="40" autocomplete="off" data-i-placeholder="namePh"><div id="mlXName" hidden></div>
       </details>
 
       <!-- Seit 2.99.0: «Als Entwurf speichern» als zweite Aktion neben dem Erstellen (Hauptaktion rechts bzw. auf dem Handy oben) -->
@@ -433,6 +442,8 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         </div>
       </div>
 
+      <div id="mlLinksL" hidden></div><?php /* seit 2.148.0: Teilnahme-Links je Sprache */ ?>
+
       <p style="margin-top:var(--s3)"><strong data-i="adminL"></strong></p>
       <div class="link-block">
         <div class="link-row">
@@ -460,6 +471,15 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
 
   <!-- ===== Umfrage ===== -->
 
+  <!-- Seit 2.148.0: Sprachwahl einer mehrsprachigen Terminsuche (Link ohne Sprache) -->
+  <section id="viewLang" hidden>
+    <div class="panel ml-pick">
+      <h2 id="lpTitle"></h2>
+      <p class="hint" data-i="lgPickHint"></p>
+      <div class="ml-pick-list" id="lpList" role="group" aria-labelledby="lpTitle"></div>
+    </div>
+  </section>
+
   <section id="viewPoll" hidden>
 
     <!-- Seit 2.66.7: Titel, Ort/Dauer, dann Beschreibung (kein Typ-Hinweis mehr sichtbar) -->
@@ -468,6 +488,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
       <p class="poll-info" id="pollInfo" hidden></p>
       <p class="lede" id="pollDesc"></p>
     </div>
+    <div class="ml-switch" id="tLangSw" hidden></div><?php /* seit 2.148.0: Sprachumschalter mehrsprachiger Terminsuchen */ ?>
     <!-- Seit 2.30.0: festgelegter Termin + Kalenderdatei (.ics) -->
     <div class="final-banner" id="finBanner" hidden>
       <div><div id="finMain"><strong data-i="finBanner"></strong> <span id="finText"></span></div><p class="final-info" id="finInfo"></p></div>
@@ -511,6 +532,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
       
 <!-- Seit 2.9.0: Teilnehmer-Link jederzeit sichtbar -->
 <div class="part-link"><strong data-i="partLinkTitle"></strong><span class="hint" data-i="partLinkHint"></span><div class="part-link-row"><input id="partLink" type="text" readonly data-i-aria="ariaPartLink" aria-label="Teilnehmer-Link"><button class="btn btn-sm btn-accent btn-ic" type="button" id="partLinkCopy" data-act="partLinkCopy"><span class="tsi tsi-copy" aria-hidden="true"></span><span data-i="partLinkCopy"></span></button></div><div class="share-row"><button class="btn btn-sm btn-accent btn-ic btn-wa" type="button" data-act="shareVia" data-arg="whatsapp" data-src="part"><span class="tsi tsi-chat" aria-hidden="true"></span><span>WhatsApp</span></button><div class="mail-menu"><button class="btn btn-sm btn-ghost btn-ic mail-menu-btn" type="button" id="mailMenuBtnP" data-act="mailMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="mailMenuP"><span class="tsi tsi-mail" aria-hidden="true"></span><span data-i="shareMail"></span><span class="tsi tsi-chev mm-chev" aria-hidden="true"></span></button><div class="mail-menu-list" id="mailMenuP" role="menu" aria-labelledby="mailMenuBtnP" hidden><button type="button" role="menuitem" class="mm-item" data-act="shareVia" data-arg="mailS" data-src="part"><span class="mm-t" data-i="mailFmtS"></span><span class="mm-s" data-mm-greet="S"></span></button><button type="button" role="menuitem" class="mm-item" data-act="shareVia" data-arg="mailD" data-src="part"><span class="mm-t" data-i="mailFmtD"></span><span class="mm-s" data-mm-greet="D"></span></button></div></div><button class="btn btn-sm btn-ghost btn-ic share-more" type="button" data-act="shareVia" data-arg="more" data-src="part" hidden><span class="tsi tsi-share" aria-hidden="true"></span><span data-i="shareMore"></span></button></div></div>
+<div id="mlLinksA" style="width:100%" hidden></div><?php /* seit 2.148.0: Teilnahme-Links je Sprache */ ?>
 
       <!-- Seit 2.8.0: Beschreibung nachträglich ändern; seit 2.131.0 daneben «Umfrage bearbeiten» (ganze Umfrage, gleicher Link) in einer Zeile -->
       <div class="desc-edit" style="width:100%">

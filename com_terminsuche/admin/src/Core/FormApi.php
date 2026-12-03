@@ -241,7 +241,11 @@ final class FormApi
             $mail = self::lang($b) . '|' . $mail;
         }
         $lookup = Support::str($b, 'lookup');
-        return $st->joinSet($acc, $lookup, $lookup !== '' ? Support::str($b, 'info') : '', $lookup !== '' ? $mail : '');
+        // Seit 2.149.0 (additiv): «freq» (off | now | day) und «hour» (0 bis 23). Fehlen sie (ältere Seite), bleibt die Einstellung unverändert.
+        $freq = \is_string($b['freq'] ?? null) && \in_array($b['freq'], ['off', 'now', 'day'], true) ? $b['freq'] : null;
+        $hour = $freq !== null && \is_int($b['hour'] ?? null) ? max(0, min(23, (int) $b['hour'])) : null;
+        if ($freq === 'off') $mail = ''; // «aus» löscht die Adresse (wie bisher beim Ausschalten)
+        return $st->joinSet($acc, $lookup, $lookup !== '' ? Support::str($b, 'info') : '', $lookup !== '' ? $mail : '', $freq, $hour);
     }
     private function orgJoinInfo(OrgStore $st, string $lookup): array
     {
@@ -281,19 +285,10 @@ final class FormApi
         $u = strtolower(trim($login));
         return (self::validUser($u) || self::validEmail($u)) ? $this->accKey($u) : '';
     }
+    /** Sofort-Mail an den Org-Admin. Seit 2.149.0 in JoinMail (mit Hinweis auf die 10-Minuten-Grenze). */
     public function orgJoinMailText(string $lang): array
     {
-        $pre = \in_array($lang, ['fr', 'it', 'en'], true) ? '/' . $lang : '';
-        $link = $this->baseUrl() . $pre . '/konto';
-        $T = [
-            'de' => ['Neue Beitrittsanfrage – terminsuche.ch', "Hallo\n\nJemand möchte deiner Organisation auf terminsuche.ch mit dem Beitrittscode beitreten.\n\nPrüfe die Anfrage und gib sie frei oder lehne sie ab: Melde dich an und öffne Organisation › Mitglieder.\n\n{link}\n\nAus Datenschutzgründen steht in dieser Nachricht kein Name – die Angaben sind verschlüsselt und nur in deinem Konto sichtbar.\n\nDu erhältst diese Nachricht, weil du die Info-Mail für Beitrittsanfragen eingeschaltet hast. Ausschalten kannst du sie unter Organisation › Einstellungen.\n\nterminsuche.ch"],
-            'ch' => ['Neui Biitrittsaafroog – terminsuche.ch', "Hoi\n\nÖpper wett dinere Organisation uf terminsuche.ch mit em Biitrittscode biitrete.\n\nLueg d Aafroog aa und gib si frei oder lehn si ab: Mäld di aa und mach Organisation › Mitgliider uf.\n\n{link}\n\nUs Dateschutzgründ staht i dere Nachricht kein Name – d Aagabe sind verschlüsslet und nur i dim Konto sichtbar.\n\nDu überchunsch die Nachricht, will du d Info-Mail für Biitrittsaafrooge iigschalte häsch. Uusschalte chasch si under Organisation › Iistellige.\n\nterminsuche.ch"],
-            'fr' => ['Nouvelle demande d’adhésion – terminsuche.ch', "Bonjour\n\nQuelqu’un souhaite rejoindre ton organisation sur terminsuche.ch avec le code d’adhésion.\n\nVérifie la demande puis accepte-la ou refuse-la : connecte-toi et ouvre Organisation › Membres.\n\n{link}\n\nPour protéger les données, ce message ne contient aucun nom – les informations sont chiffrées et visibles uniquement dans ton compte.\n\nTu reçois ce message parce que tu as activé l’e-mail d’information pour les demandes d’adhésion. Tu peux le désactiver sous Organisation › Paramètres.\n\nterminsuche.ch"],
-            'it' => ['Nuova richiesta di adesione – terminsuche.ch', "Ciao\n\nQualcuno desidera unirsi alla tua organizzazione su terminsuche.ch con il codice di adesione.\n\nControlla la richiesta e approvala o rifiutala: accedi e apri Organizzazione › Membri.\n\n{link}\n\nPer proteggere i dati, questo messaggio non contiene nomi – le informazioni sono cifrate e visibili solo nel tuo account.\n\nRicevi questo messaggio perché hai attivato l’e-mail informativa per le richieste di adesione. Puoi disattivarla in Organizzazione › Impostazioni.\n\nterminsuche.ch"],
-            'en' => ['New join request – terminsuche.ch', "Hello\n\nSomeone would like to join your organisation on terminsuche.ch using the join code.\n\nReview the request and approve or decline it: sign in and open Organisation › Members.\n\n{link}\n\nTo protect privacy, this message contains no names – the details are encrypted and only visible in your account.\n\nYou are receiving this message because you turned on the info email for join requests. You can turn it off under Organisation › Settings.\n\nterminsuche.ch"],
-        ];
-        [$subj, $text] = $T[$lang] ?? $T['de'];
-        return [$subj, str_replace('{link}', $link, $text)];
+        return JoinMail::now($lang, JoinMail::link($this->baseUrl(), $lang));
     }
 
     /** Seit 2.61.0: Text der Einladungs-Mail. Deutsch/Schweizerdeutsch hier, FR/IT/EN in MailTexts::orgInvite(). */

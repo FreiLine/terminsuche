@@ -267,7 +267,9 @@ final class OrgStore
         if ($mfaMissing) { $out['org']['mfaMissing'] = true; $out['teams'] = []; return $out; }
         if ($admin) { $out['org']['vault'] = (string) $org['vault']; $out['org']['rev'] = (int) $org['rev']; }
         // Seit 2.105.0 (additiv): Beitritt per Code – nur für den Org-Admin: eingeschaltet? hinterlegte Info-Mail-Adresse (seine eigene Angabe)
-        if ($admin && $this->hasJoin()) $out['org']['join'] = ['on' => (string) ($org['join_hash'] ?? '') !== '', 'mail' => (string) preg_replace('/\A[a-z]{2}\|/', '', (string) ($org['join_mail'] ?? ''))];
+        if ($admin && $this->hasJoin()) $out['org']['join'] = ['on' => (string) ($org['join_hash'] ?? '') !== '', 'mail' => (string) preg_replace('/\A[a-z]{2}\|/', '', (string) ($org['join_mail'] ?? ''))]
+            // Seit 2.149.0 (additiv): Häufigkeit der Info-Mail ('' = nie festgelegt, off, now, day) und Stunde der täglichen Zusammenfassung. Fehlt das Update, fehlen die Felder.
+            + ($this->hasJoinFreq() ? ['freq' => self::cleanFreq((string) ($org['join_freq'] ?? '')), 'hour' => max(0, min(23, (int) ($org['join_hour'] ?? 7)))] : []);
         $tmm = $this->tmm(); $tm = $this->tm();
         $roleCol = $this->hasRoleCol();
         $rows = $this->db->all('SELECT t.id, t.vault, t.rev, x.wrapped' . ($roleCol ? ', x.role AS trole' : '') . " FROM $tm t JOIN $tmm x ON x.team_id = t.id WHERE x.member_id = ? AND t.org_id = ? ORDER BY t.created_at", [$me['id'], $org['id']]);
@@ -678,18 +680,36 @@ final class OrgStore
     public const MAX_OPEN_REQ = 50; // offene Anfragen je Organisation (Missbrauchsbremse)
     public const REQ_DAYS = 30;     // unbearbeitete Anfragen verfallen danach
     private function hasJoin(): bool { return $this->hasCol($this->o(), 'join_hash') && $this->hasCol($this->m(), 'join_note'); }
+    /** Seit 2.149.0: Spalten join_freq/join_hour/join_sent vorhanden (Update 2.149.0). BACKWARD COMPATIBILITY: ohne Update bleibt die Info-Mail wie bisher (sofort). */
+    private function hasJoinFreq(): bool { return $this->hasCol($this->o(), 'join_freq') && $this->hasCol($this->o(), 'join_sent'); }
+    private static function cleanFreq(string $f): string { return \in_array($f, ['off', 'now', 'day'], true) ? $f : ''; }
     private static function validBlob(string $b): bool { return preg_match('/\A[A-Za-z0-9_-]{30,1900}\z/D', $b) === 1; }
 
-    /** Code ein-/ausschalten, erneuern und Info-Mail-Adresse setzen (nur Org-Admin). $lookup = '' schaltet aus; $mail = '' = keine Info-Mail. */
-    public function joinSet(string $accKey, string $lookup, string $info, string $mail): array
+    /**
+     * Code ein-/ausschalten, erneuern und Info-Mail-Adresse setzen (nur Org-Admin). $lookup = '' schaltet aus; $mail = '' = keine Info-Mail.
+     * Seit 2.149.0: $freq ('off' | 'now' | 'day') und $hour (0 bis 23) legen fest, wann die Info-Mail kommt. null = unverändert lassen
+     * (BACKWARD COMPATIBILITY: ältere Aufrufe ohne diese Angaben ändern die Einstellung nicht). Ausschalten des Codes setzt die Häufigkeit zurück.
+     */
+    public function joinSet(string $accKey, string $lookup, string $info, string $mail, ?string $freq = null, ?int $hour = null): array
     {
         if (!$this->hasJoin()) throw new ApiException('update_required', 503);
         if ($lookup !== '' && (!self::validCode($lookup) || !self::validBlob($info))) throw new ApiException('bad_code');
-        return $this->db->transaction(function () use ($accKey, $lookup, $info, $mail) {
+        return $this->db->transaction(function () use ($accKey, $lookup, $info, $mail, $freq, $hour) {
             [, $org] = $this->ctx($accKey, true, true);
             if ($lookup !== '') $this->requireWritable($org);
             $this->db->exec('UPDATE ' . $this->o() . ' SET join_hash = ?, join_info = ?, join_mail = ? WHERE id = ?',
                 [$lookup !== '' ? hash('sha256', $lookup) : '', $lookup !== '' ? $info : '', $mail, $org['id']]);
+            if ($this->hasJoinFreq()) {
+                $was = self::cleanFreq((string) ($org['join_freq'] ?? ''));
+                if ($lookup === '') $this->db->exec('UPDATE ' . $this->o() . " SET join_freq = '' WHERE id = ?", [$org['id']]);
+                elseif ($freq !== null) {
+                    $f = $mail === '' ? 'off' : self::cleanFreq($freq);
+                    $h = max(0, min(23, $hour ?? (int) ($org['join_hour'] ?? 7)));
+                    // Wechsel auf «täglich»: Die erste Zusammenfassung zählt erst Anfragen ab jetzt (frühere wurden schon sofort gemeldet).
+                    $sent = $f === 'day' && $was !== 'day' ? time() : (int) ($org['join_sent'] ?? 0);
+                    $this->db->exec('UPDATE ' . $this->o() . ' SET join_freq = ?, join_hour = ?, join_sent = ? WHERE id = ?', [$f, $h, $sent, $org['id']]);
+                }
+            }
             return ['ok' => true];
         });
     }
@@ -730,7 +750,9 @@ final class OrgStore
             $id = $this->newId($m, 9);
             $this->db->exec("INSERT INTO $m (id, org_id, account_key, role, status, pub, invite_exp, join_note, created_at) VALUES (?, ?, ?, 'member', 'requested', ?, ?, ?, ?)",
                 [$id, $o['id'], $accKey, $pub, $exp, $note, $now]);
-            return ['member' => $id, 'org' => (string) $o['id'], 'mail' => (string) ($o['join_mail'] ?? '')];
+            // Seit 2.149.0: Sofort-Mail nur bei «sofort» bzw. nicht festgelegt (bisheriges Verhalten). «täglich» meldet die Anfrage in der Zusammenfassung.
+            $f = $this->hasJoinFreq() ? self::cleanFreq((string) ($o['join_freq'] ?? '')) : '';
+            return ['member' => $id, 'org' => (string) $o['id'], 'mail' => $f === '' || $f === 'now' ? (string) ($o['join_mail'] ?? '') : ''];
         });
     }
 
@@ -782,6 +804,30 @@ final class OrgStore
         if (!$this->hasJoin()) return [];
         $rows = $this->db->all('SELECT id, org_id, created_at, join_note FROM ' . $this->m() . " WHERE account_key = ? AND status = 'requested' AND invite_exp >= ? ORDER BY created_at", [$accKey, time()]);
         return array_map(static fn ($r) => ['org' => (string) $r['org_id'], 'member' => (string) $r['id'], 'created' => (int) $r['created_at'], 'mine' => (string) (explode('.', (string) $r['join_note'], 2)[1] ?? '')], $rows);
+    }
+
+    /**
+     * Seit 2.149.0: Tägliche Zusammenfassung der Beitrittsanfragen (Cron, stündlich). Fällig sind Organisationen mit Häufigkeit «täglich»,
+     * eingeschaltetem Code und Adresse, deren gewählte Stunde (Europe/Zurich) heute erreicht ist und die heute noch keine Zusammenfassung hatten.
+     * $send(string $mailMitSprache, int $neu, int $offen): bool versendet. Gezählt werden nur neue, noch offene Anfragen seit der letzten
+     * Zusammenfassung. Ohne neue Anfragen kommt keine Mail. Den Versand markiert ein bedingtes UPDATE vor dem Senden (kein doppelter Versand,
+     * auch wenn zwei Cron-Aufrufe gleichzeitig laufen). Keine Personendaten: der Server kennt nur die Anzahl.
+     * @return int Anzahl versendeter Mails
+     */
+    public function joinDigest(int $now, callable $send): int
+    {
+        if (!$this->hasJoin() || !$this->hasJoinFreq()) return 0;
+        $tz = new \DateTimeZone('Europe/Zurich'); $m = $this->m(); $n = 0;
+        foreach ($this->db->all('SELECT id, join_mail, join_hour, join_sent FROM ' . $this->o() . " WHERE join_freq = 'day' AND join_mail <> '' AND join_hash <> ''") as $o) {
+            $h = max(0, min(23, (int) $o['join_hour'])); $last = (int) $o['join_sent'];
+            $due = (new \DateTimeImmutable('@' . $now))->setTimezone($tz)->setTime($h, 0)->getTimestamp();
+            if ($now < $due || $last >= $due) continue;
+            $new = (int) ($this->db->one("SELECT COUNT(*) AS n FROM $m WHERE org_id = ? AND status = 'requested' AND invite_exp >= ? AND created_at > ?", [$o['id'], $now, $last])['n'] ?? 0);
+            $open = (int) ($this->db->one("SELECT COUNT(*) AS n FROM $m WHERE org_id = ? AND status = 'requested' AND invite_exp >= ?", [$o['id'], $now])['n'] ?? 0);
+            if ($this->db->exec('UPDATE ' . $this->o() . ' SET join_sent = ? WHERE id = ? AND join_sent = ?', [$now, $o['id'], $last]) < 1) continue;
+            if ($new > 0) { try { if ($send((string) $o['join_mail'], $new, $open)) $n++; } catch (\Throwable) { /* best effort */ } }
+        }
+        return $n;
     }
 
     /** Aufräumen: abgelaufene Einladungen, Organisationen ohne Lizenz oder seit über 180 Tagen abgelaufen. */

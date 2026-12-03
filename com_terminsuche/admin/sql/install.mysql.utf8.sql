@@ -193,6 +193,9 @@ CREATE TABLE IF NOT EXISTS `#__terminsuche_orgs` (
   `join_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '',
   `join_info` varchar(2000) CHARACTER SET ascii NOT NULL DEFAULT '',
   `join_mail` varchar(254) NOT NULL DEFAULT '',
+  `join_freq` varchar(4) CHARACTER SET ascii NOT NULL DEFAULT '',
+  `join_hour` tinyint unsigned NOT NULL DEFAULT 7,
+  `join_sent` int unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_license` (`license_seq`),
   KEY `idx_join` (`join_hash`)

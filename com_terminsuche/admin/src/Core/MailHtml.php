@@ -46,7 +46,7 @@ final class MailHtml
     private const MONO = "'IBM Plex Mono',Consolas,'SF Mono',Menlo,'Courier New',monospace";
 
     /**
-     * Mailarten: [Symbol, Ton, Kennzeichnung, Knopf]. Symbol/Ton entsprechen den Dateien media/images/mail/ic-<Symbol>-<Ton>[-d].png.
+     * Mailarten: [Symbol, Ton, Kennzeichnung, Knopf]. Symbol/Ton entsprechen den Dateien media/images/mail/ic-<Symbol>-<Ton>.png (seit 2.149.1 nur das helle Symbol, die Dateien -d.png bleiben für ältere Mails).
      * Kennzeichnung (eyebrow) und Knopf verweisen auf T[...]['eyebrow'] bzw. T[...]['btn'].
      */
     public const KINDS = [
@@ -397,8 +397,7 @@ final class MailHtml
             . '.m-code{background:#261f45!important;border-color:#3d3563!important;color:#ffffff!important}.m-note{background:#241e40!important;color:#ffffff!important}'
             . '.m-warn{background:#3a2f18!important;color:#f6e3b4!important}.m-ok{background:#123a31!important;color:#bfebdd!important}'
             . '.m-btn2{background:#1c1733!important;border-color:#3d3563!important}'
-            . '.m-b-crit{background:#4a2218!important;color:#ffc9b8!important}.m-b-warn{background:#3a2f18!important;color:#f6e3b4!important}.m-b-ok{background:#123a31!important;color:#bfebdd!important}'
-            . '.m-ico-l{display:none!important}.m-ico-d{display:block!important;max-height:none!important;overflow:visible!important}}'
+            . '.m-b-crit{background:#4a2218!important;color:#ffc9b8!important}.m-b-warn{background:#3a2f18!important;color:#f6e3b4!important}.m-b-ok{background:#123a31!important;color:#bfebdd!important}}'
             . '@media (max-width:620px){.m-pad{padding-left:20px!important;padding-right:20px!important}.m-wrap{padding:12px 8px!important}}';
         $logo = '<img src="' . self::LOGO . $v . '" width="40" height="40" alt="' . self::e($t['alt']) . '" style="display:block;border:0;width:40px;height:40px;border-radius:10px;">';
         $ico = '';
@@ -406,8 +405,10 @@ final class MailHtml
             [$sym, $tone] = $info;
             if ($kind === 'monitor' && (str_contains($text, '!! KRITISCH') || str_contains($text, '!  Warnung'))) $tone = 'coral';
             $u = self::IMG . 'mail/ic-' . $sym . '-' . $tone;
-            $ico = '<img class="m-ico-l" src="' . $u . '.png' . $v . '" width="48" height="48" alt="" style="display:block;border:0;width:48px;height:48px;margin:0 0 16px 0;">'
-                . '<img class="m-ico-d" src="' . $u . '-d.png' . $v . '" width="48" height="48" alt="" style="display:none;max-height:0;overflow:hidden;mso-hide:all;border:0;width:48px;height:48px;margin:0 0 16px 0;">';
+            /* Seit 2.149.1: nur noch das helle Symbol, auch im Dunkelmodus (Auftrag des Inhabers 03.12.2026). Vorher stand zusätzlich ein dunkles Symbol
+               im HTML, das nur per CSS umgeschaltet wurde. Mailprogramme ohne Unterstützung dafür (z. B. Outlook, Webmailer) zeigten beide nebeneinander.
+               BACKWARD COMPATIBILITY: Die Dateien ic-…-d.png bleiben auf dem Server, weil bereits versandte Mails darauf verweisen. */
+            $ico = '<img class="m-ico-l" src="' . $u . '.png' . $v . '" width="48" height="48" alt="" style="display:block;border:0;width:48px;height:48px;margin:0 0 16px 0;">';
         }
         $eyebrow = $info !== null && ($t['eyebrow'][$info[2]] ?? '') !== ''
             ? '<p class="m-tx2" style="margin:0 0 6px 0;font-family:' . self::FONT . ';font-size:13px;line-height:1.4;font-weight:700;letter-spacing:0.06em;color:' . self::INK2 . ';">' . self::e(mb_strtoupper($t['eyebrow'][$info[2]])) . '</p>' : '';

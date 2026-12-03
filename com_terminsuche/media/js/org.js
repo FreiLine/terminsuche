@@ -366,6 +366,16 @@
     en: { q: ['“', '”'], create: 'Create account', subj: 'Invitation: {name} on terminsuche.ch', subjX: 'Invitation to terminsuche.ch', hi: 'Hello', lead: 'You’re invited to join the organisation {org} on terminsuche.ch. That’s where you’ll find our team’s date polls and surveys.', leadX: 'You’re invited to join our organisation on terminsuche.ch. That’s where you’ll find our team’s date polls and surveys.', stepsH: 'How to join', s1: 'Open the join link.', cta: 'Start joining', s2: 'Sign in with your account – or choose “{create}” if you don’t have one yet. The account is free.', s3: 'Open the “{tab}” tab. The join code is already filled in: enter your name and click “{send}”.', s4: 'As soon as we approve your request, you’ll see the team files there.', codeH: 'Join code', codeT: 'Code not filled in yet? Open the link again or type the code in the “{tab}” tab.', note: 'This code is only for people who belong to our organisation – please don’t pass it on. In your request we see your name and your login.', foot: 'This invitation was created with terminsuche.ch.', alt: 'terminsuche.ch logo' }
   };
   var H = null; // aktuelle Seite (host)
+  /* Seit 2.149.0: Info-Mail bei Beitrittsanfragen: sofort (höchstens alle 10 Minuten) oder einmal täglich zur gewählten Stunde; Standard eingeschaltet. */
+  var T149 = {
+    de: { jMailHint2: 'Du erhältst eine Mail, wenn eine Person den Beitritt anfordert. Die Mail nennt keine Namen. Die Adresse wird nur dafür gespeichert und beim Ausschalten gelöscht.', jMailAddr: 'E-Mail-Adresse für die Info-Mail', jWhen: 'Wann möchtest du informiert werden?', jNow: 'Sofort bei neuen Anfragen', jNowHint: 'Höchstens alle 10 Minuten eine Mail. So vermeiden wir Spam und sparen Ressourcen.', jDay: 'Einmal täglich', jDayHint: 'Eine Zusammenfassung zur gewählten Uhrzeit. Ohne neue Anfragen kommt keine Mail.', jHour: 'Uhrzeit (Schweizer Zeit)', jMailAuto: 'Info-Mail für Beitrittsanfragen eingeschaltet. Du kannst sie unter Beitritt per Code anpassen.' },
+    ch: { jMailHint2: 'Du überchunsch e Mail, wenn öpper de Biitritt aafroget. D Mail nennt kei Name. D Adrässe wird nur debii gspeicheret und bim Uusschalte glöscht.', jMailAddr: 'E-Mail-Adrässe für d Info-Mail', jWhen: 'Wänn wotsch informiert wärde?', jNow: 'Sofort bi neue Aafrooge', jNowHint: 'Höchstens alli 10 Minute e Mail. So vermeided mir Spam und spared Ressource.', jDay: 'Eimal am Tag', jDayHint: 'E Zämefassig zur gwählte Uhrziit. Ohni neui Aafrooge chunt kei Mail.', jHour: 'Uhrziit (Schwiizer Ziit)', jMailAuto: 'Info-Mail für Biitrittsaafrooge iigschalte. Du chasch si under Biitritt per Code aapasse.' },
+    fr: { jMailHint2: 'Tu reçois un e-mail lorsqu’une personne demande à rejoindre l’organisation. L’e-mail ne contient aucun nom. L’adresse n’est enregistrée qu’à cette fin et supprimée à la désactivation.', jMailAddr: 'Adresse e-mail pour l’e-mail d’information', jWhen: 'Quand souhaites-tu être informé ?', jNow: 'Immédiatement pour les nouvelles demandes', jNowHint: 'Au plus un e-mail toutes les 10 minutes. Cela évite le spam et économise des ressources.', jDay: 'Une fois par jour', jDayHint: 'Un résumé à l’heure choisie. Sans nouvelle demande, aucun e-mail n’est envoyé.', jHour: 'Heure (heure suisse)', jMailAuto: 'E-mail d’information pour les demandes d’adhésion activé. Tu peux l’ajuster sous Adhésion par code.' },
+    it: { jMailHint2: 'Ricevi un’e-mail quando una persona chiede di unirsi. L’e-mail non contiene nomi. L’indirizzo viene salvato solo a questo scopo e cancellato alla disattivazione.', jMailAddr: 'Indirizzo e-mail per l’e-mail informativa', jWhen: 'Quando vuoi essere informato?', jNow: 'Subito per le nuove richieste', jNowHint: 'Al massimo un’e-mail ogni 10 minuti. Così evitiamo lo spam e risparmiamo risorse.', jDay: 'Una volta al giorno', jDayHint: 'Un riepilogo all’ora scelta. Senza nuove richieste non arriva nessuna e-mail.', jHour: 'Ora (ora svizzera)', jMailAuto: 'E-mail informativa per le richieste di adesione attivata. Puoi modificarla in Adesione con codice.' },
+    en: { jMailHint2: 'You receive an email when someone asks to join. The email contains no names. The address is only stored for this and deleted when you turn it off.', jMailAddr: 'Email address for the info email', jWhen: 'When would you like to be informed?', jNow: 'Right away for new requests', jNowHint: 'At most one email every 10 minutes. This avoids spam and saves resources.', jDay: 'Once a day', jDayHint: 'A summary at the time you choose. No email if there are no new requests.', jHour: 'Time (Swiss time)', jMailAuto: 'Info email for join requests turned on. You can adjust it under Join by code.' }
+  };
+  Object.keys(T149).forEach(function (l) { if (D[l]) Object.assign(D[l], T149[l]); });
+
   function tr(key, vars) {
     var lg = (H && H.lang && H.lang()) || 'de', s = (D[lg] && D[lg][key]) || D.de[key] || key;
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
@@ -685,6 +695,7 @@
     S.loaded = true;
     S.dataUser = H && H.user ? H.user() : ''; // seit 2.113.0: zu welchem Konto die geladenen Team-Daten gehören (für visIndex)
     visChanged();
+    if (org && org.join && org.join.freq === '') setTimeout(function () { joinAutoMail(); }, 0); // seit 2.149.0
   }
   function isOrgAdmin() { return !!(S.org && S.org.role === 'admin'); }
   /** Seit 2.68.0: Anzeigename der geladenen Organisation: Name (Admin legt ihn fest), sonst die Namen der eigenen Teams. */
@@ -1088,14 +1099,34 @@
   /** Neuen Code einschalten (auch «Neuer Code»): zuerst im Tresor sichern, dann beim Server anmelden – so geht ein gültiger Code nie verloren. */
   async function joinEnable(c, mail) {
     if (!S.orgKey) throw Object.assign(new Error('key'), { code: 'errOrgKey' });
+    // Seit 2.149.0: Info-Mail standardmässig eingeschaltet (Login-Adresse des Admins). Wer sie bei diesem Code ausdrücklich ausgeschaltet hat, behält «aus» beim Erneuern.
+    var j = (S.org && S.org.join) || {}, keepOff = !!j.on && j.freq === 'off';
+    if (!mail && !keepOff) mail = joinDefMail();
+    var freq = mailOn() && mail ? (j.freq === 'day' ? 'day' : 'now') : 'off';
     await saveOrgVault(function (v) { var old = joinKeepOld(v.join); v.join = { c: c }; if (old.length) v.join.old = old; return v; });
-    await call('org_join_set', { lookup: await joinLookup(c), info: await joinInfoBlob(c), mail: mailOn() ? (mail || '') : '', lang: curLang() });
+    await call('org_join_set', { lookup: await joinLookup(c), info: await joinInfoBlob(c), mail: mailOn() ? (mail || '') : '', lang: curLang(), freq: freq, hour: joinHour(j) });
   }
+  /** Seit 2.149.0: Standard-Adresse der Info-Mail = Login des Admins, falls es eine E-Mail-Adresse ist und der Server Mails versenden kann. */
+  function joinDefMail() { var me = String((H && H.user && H.user()) || '').trim().toLowerCase(); return mailOn() && validMail(me) ? me : ''; }
+  function joinHour(j) { var h = j && typeof j.hour === 'number' ? j.hour : 7; return Math.max(0, Math.min(23, h | 0)); }
   async function joinDisable() {
     await call('org_join_set', { lookup: '' });
     if (S.orgKey) await saveOrgVault(function (v) { var old = joinKeepOld(v.join); if (old.length) v.join = { old: old }; else delete v.join; return v; });
   }
-  async function joinUpdate(mail) { var c = S.orgVault.join.c; await call('org_join_set', { lookup: await joinLookup(c), info: await joinInfoBlob(c), mail: mail || '', lang: curLang() }); }
+  /** freq/hour (seit 2.149.0) nur mitsenden, wenn sie sich ändern sollen. Ohne Angabe bleibt die Einstellung auf dem Server unverändert. */
+  async function joinUpdate(mail, freq, hour) { var c = S.orgVault.join.c; await call('org_join_set', Object.assign({ lookup: await joinLookup(c), info: await joinInfoBlob(c), mail: mail || '', lang: curLang() }, freq ? { freq: freq, hour: typeof hour === 'number' ? hour : joinHour(S.org.join) } : {})); }
+  /**
+   * Seit 2.149.0 (Entscheid des Inhabers 03.12.2026): Auch bei bestehenden Codes ist die Info-Mail standardmässig eingeschaltet. War sie nie festgelegt
+   * (Server meldet freq '') und ist keine Adresse hinterlegt, schaltet der Browser des Org-Admins sie einmal mit seiner Login-Adresse ein (sofort).
+   * Wer sie danach ausschaltet, hat freq 'off' und wird nicht erneut eingeschaltet. Ohne Update 2.149.0 (freq fehlt) geschieht nichts.
+   */
+  async function joinAutoMail() {
+    var j = S.org && S.org.join;
+    if (S.jAuto || !isOrgAdmin() || !j || !j.on || j.freq !== '' || j.mail || !S.orgKey || !(S.orgVault && S.orgVault.join && S.orgVault.join.c)) return;
+    var me = joinDefMail(); if (!me) return;
+    S.jAuto = true;
+    try { await joinUpdate(me, 'now', joinHour(j)); j.mail = me; j.freq = 'now'; say(tr('jMailAuto')); draw(); } catch (e) { /* nächster Versuch beim nächsten Laden */ S.jAuto = false; }
+  }
   /** Angegebenen Login beim Server gegen das anfragende Konto prüfen (Ergebnis: ja/nein; der Login wird dort nicht gespeichert). */
   async function checkJoins() {
     S.jchk = S.jchk || {};
@@ -1349,18 +1380,46 @@
       if (mOpenMsg) sec.appendChild(joinMsgPanel(code));
       if (mailOn() || j.mail) {
         var mOpen = S.jmail !== undefined ? S.jmail : !!j.mail;
+        var hasFreq = j.freq !== undefined; // seit 2.149.0: Server kennt Häufigkeit und Uhrzeit (Update 2.149.0)
         // Seit 2.106.0: Schieberegler statt Kontrollkästchen (gleiche Kennung «orgJoinMail», gleiches Verhalten)
-        var mbox = el('div', { class: 'org-jmail' }, [switchRow({ id: 'orgJoinMail', label: tr('jMailL'), hint: tr('jMailHint'), on: mOpen, toggle: function (want, sw) {
+        var mbox = el('div', { class: 'org-jmail' }, [switchRow({ id: 'orgJoinMail', label: tr('jMailL'), hint: tr(hasFreq ? 'jMailHint2' : 'jMailHint'), on: mOpen, toggle: function (want, sw) {
           S.jmail = want; sw.setAttribute('aria-checked', String(want));
-          if (!want && j.mail) { run(function () { return joinUpdate(''); }, tr('jMailOff')); return; }
+          if (!want && j.mail) { run(function () { return hasFreq ? joinUpdate('', 'off') : joinUpdate(''); }, tr('jMailOff')); return; }
           draw(); try { var f = ctl.root.querySelector(want ? '#orgJoinMailIn' : '#orgJoinMail'); if (f) f.focus(); } catch (e) { /* ignorieren */ }
         } })]);
         if (mOpen && mailOn()) {
-          var me = String(H.user() || ''), mi = el('input', { type: 'email', id: 'orgJoinMailIn', maxlength: '254', autocomplete: 'email', spellcheck: 'false', placeholder: tr('jMailPh'), 'aria-label': tr('jMailPh'), value: j.mail || (validMail(me) ? me : '') });
-          mbox.appendChild(el('div', { class: 'row org-new' }, [mi, btn(tr('jMailSave'), function () {
-            var a = mi.value.trim().toLowerCase(); if (!validMail(a)) { say(tr('errMail')); mi.focus(); return; }
-            run(function () { return joinUpdate(a); }, tr('jMailSaved'));
-          }, 'btn-accent')]));
+          var me = String(H.user() || ''), mi = el('input', { type: 'email', id: 'orgJoinMailIn', maxlength: '254', autocomplete: 'email', spellcheck: 'false', placeholder: tr('jMailPh'), 'aria-label': tr(hasFreq ? 'jMailAddr' : 'jMailPh'), value: S.jmailA !== undefined ? S.jmailA : (j.mail || (validMail(me) ? me : '')) });
+          mi.addEventListener('input', function () { S.jmailA = mi.value; });
+          var fq = S.jmailF || (j.freq === 'day' ? 'day' : 'now'), hr = typeof S.jmailH === 'number' ? S.jmailH : joinHour(j);
+          if (hasFreq) {
+            /* Seit 2.149.0: Wann informieren? Echte Radio-Knöpfe in einer Gruppe mit Legende (Firefox/Safari ohne Sonderfall), ganze Zeile als Klickziel.
+               Die Uhrzeit erscheint nur bei «Einmal täglich» (volle Stunden, Zeitzone Schweiz; der Cron läuft stündlich). */
+            var fs = el('fieldset', { class: 'org-jfreq' }, [el('legend', { text: tr('jWhen') })]);
+            [['now', 'jNow', 'jNowHint'], ['day', 'jDay', 'jDayHint']].forEach(function (o) {
+              var rid = 'orgJoinFreq-' + o[0], inp = el('input', { type: 'radio', name: 'orgJoinFreq', id: rid, value: o[0], checked: fq === o[0], 'aria-describedby': rid + '-h' });
+              inp.addEventListener('change', function () { if (!inp.checked) return; S.jmailA = mi.value; S.jmailF = o[0]; draw(); try { var f = ctl.root.querySelector('#' + rid); if (f) f.focus(); } catch (e) { /* ignorieren */ } });
+              fs.appendChild(el('label', { class: 'org-jopt' + (fq === o[0] ? ' on' : ''), for: rid }, [inp, el('span', { class: 'org-jopt-t' }, [el('strong', { text: tr(o[1]) }), el('span', { class: 'hint', id: rid + '-h', text: tr(o[2]) })])]));
+            });
+            if (fq === 'day') {
+              var hs = el('select', { id: 'orgJoinHour' });
+              for (var h = 0; h < 24; h++) hs.appendChild(el('option', { value: String(h), text: (h < 10 ? '0' : '') + h + ':00' }));
+              hs.value = String(hr);
+              hs.addEventListener('change', function () { S.jmailH = +hs.value; });
+              fs.appendChild(el('div', { class: 'field org-jhour' }, [el('label', { for: 'orgJoinHour', text: tr('jHour') }), hs]));
+            }
+            mbox.appendChild(el('div', { class: 'field org-jaddr' }, [el('label', { for: 'orgJoinMailIn', text: tr('jMailAddr') }), mi]));
+            mbox.appendChild(fs);
+            mbox.appendChild(el('div', { class: 'row org-jsave' }, [btn(tr('jMailSave'), function () {
+              var a = mi.value.trim().toLowerCase(); if (!validMail(a)) { say(tr('errMail')); mi.focus(); return; }
+              var sh = ctl.root.querySelector('#orgJoinHour'), hh = sh ? +sh.value : hr;
+              run(function () { return joinUpdate(a, fq, hh).then(function () { S.jmailA = undefined; S.jmailF = undefined; S.jmailH = undefined; }); }, tr('jMailSaved'));
+            }, 'btn-accent')]));
+          } else {
+            mbox.appendChild(el('div', { class: 'row org-new' }, [mi, btn(tr('jMailSave'), function () {
+              var a = mi.value.trim().toLowerCase(); if (!validMail(a)) { say(tr('errMail')); mi.focus(); return; }
+              run(function () { return joinUpdate(a); }, tr('jMailSaved'));
+            }, 'btn-accent')]));
+          }
         }
         sec.appendChild(mbox);
       }

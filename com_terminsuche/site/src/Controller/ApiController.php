@@ -23,6 +23,8 @@ use FreiLine\Component\Terminsuche\Administrator\Core\FormApi;
 use FreiLine\Component\Terminsuche\Administrator\Core\JoomlaDb;
 use FreiLine\Component\Terminsuche\Administrator\Core\Mailer;
 use FreiLine\Component\Terminsuche\Administrator\Core\Monitor;
+use FreiLine\Component\Terminsuche\Administrator\Core\OrgStore;
+use FreiLine\Component\Terminsuche\Administrator\Core\JoinMail;
 use FreiLine\Component\Terminsuche\Administrator\Core\Notice;
 use FreiLine\Component\Terminsuche\Administrator\Core\Legacy;
 use FreiLine\Component\Terminsuche\Administrator\Core\LicenseApi;
@@ -124,6 +126,15 @@ class ApiController extends BaseController
                     $bill = (new LicenseService($db, LicenseConfig::options($params, $base), $mailer))->runBilling();
                     $body['billing'] = ['created' => (int) $bill['created'], 'paid' => (int) ($bill['charged']['paid'] ?? 0), 'failed' => (int) ($bill['charged']['failed'] ?? 0)];
                 } catch (\Throwable $e) { error_log('terminsuche cron billing: ' . $e->getMessage()); }
+                // Seit 2.149.0: Derselbe Cron-Aufruf versendet die täglichen Zusammenfassungen der Beitrittsanfragen (nur Anzahlen, keine Personendaten).
+                // Ohne Update 2.149.0 oder bei ausgeschalteten Mails geschieht nichts. Fehler beeinflussen Wächter und Abrechnung nicht.
+                try {
+                    if ((bool) $params->get('allow_mail', 1)) {
+                        [, $base] = self::mailer((string) $params->get('mail_source', 'auto'));
+                        $org = new OrgStore($db, new LicenseService($db, LicenseConfig::options($params, $base), $mailer));
+                        $body['joinDigest'] = JoinMail::runDigest($org, $mailer, $base, time());
+                    }
+                } catch (\Throwable $e) { error_log('terminsuche cron join digest: ' . $e->getMessage()); }
             } catch (\Throwable $e) { error_log('terminsuche monitor: ' . $e->getMessage()); $status = 500; $body = ['error' => 'server_error']; }
         }
         self::send($status, ['Content-Type' => 'application/json; charset=utf-8', 'Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex'], TerminApi::encode($body));

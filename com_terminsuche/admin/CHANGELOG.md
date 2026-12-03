@@ -3,6 +3,41 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.149.1
+
+- **Systemmails: nur noch das helle Symbol** (Auftrag des Inhabers 03.12.2026). Jede Systemmail enthielt zwei Symbole (hell und dunkel), umgeschaltet nur per CSS (`prefers-color-scheme`). Mailprogramme ohne Unterstützung dafür zeigten beide nebeneinander (gemeldet bei der täglichen Zusammenfassung der Beitrittsanfragen, betrifft alle Mailarten). Jetzt steht nur das helle Symbol im HTML, auch im Dunkelmodus. Die Umschaltregel `.m-ico-l/.m-ico-d` ist entfernt. Übrige Dunkel-Regeln unverändert.
+  - BACKWARD COMPATIBILITY: Die Dateien `media/images/mail/ic-…-d.png` bleiben im Paket, weil bereits versandte Mails darauf verweisen.
+  - Geprüft: alle 33 Mailarten in 5 Sprachen (165 Mails) mit genau einem Symbol und ohne Verweis auf `-d.png`. Darstellung hell und dunkel per Bildschirmfoto.
+
+## 2.149.0
+
+- **Organisation: Info-Mail bei Beitrittsanfragen per Code mit Häufigkeit und Uhrzeit** (Auftrag des Inhabers 03.12.2026). Stellt jemand mit dem Beitrittscode eine Anfrage, erhält der Org-Admin eine Mail, dass eine Person den Beitritt angefordert hat und auf die Freigabe wartet.
+  - **Standard eingeschaltet:** Beim Einschalten eines Beitrittscodes ist die Info-Mail vorgewählt, mit der Login-Adresse des Admins (wenn sie eine E-Mail-Adresse ist und der Server Mails versenden kann). Bei bestehenden Codes, deren Info-Mail nie festgelegt wurde, schaltet der Browser des Org-Admins sie beim nächsten Öffnen der Verwaltung einmal ein und meldet das. Wer sie danach ausschaltet, bleibt bei «aus».
+  - **Einstellung unter Organisation › Einstellungen › Beitritt per Code:** Schalter, Adresse und Auswahl «Sofort bei neuen Anfragen» (höchstens alle 10 Minuten eine Mail, mit Hinweis) oder «Einmal täglich» mit Uhrzeit (volle Stunde, Schweizer Zeit). Echte Radio-Knöpfe in einer Gruppe mit Legende, die Uhrzeit erscheint nur bei «täglich».
+  - **Tägliche Zusammenfassung:** über den bestehenden stündlichen Cron `api.monitor`. Sie nennt die neuen Anfragen seit der letzten Zusammenfassung und die offenen insgesamt. Ohne neue Anfragen kommt keine Mail. Ein bedingtes UPDATE verhindert doppelten Versand.
+  - **Datenschutz (Entscheid des Inhabers):** Die Mails nennen keine Namen und keine Login-Adressen. Name und Login liegen verschlüsselt vor und sind nur im Konto des Admins sichtbar. Die Zusammenfassung kennt nur Anzahlen. Die Adresse des Admins wird nur dafür gespeichert und beim Ausschalten gelöscht (wie bisher).
+  - **Texte:** neue Mailtexte in `JoinMail.php` (DE, CH, FR, IT, EN), Sofort-Mail mit Hinweis auf die 10-Minuten-Grenze. Neue Oberflächentexte `jMailHint2`, `jMailAddr`, `jWhen`, `jNow`, `jNowHint`, `jDay`, `jDayHint`, `jHour`, `jMailAuto` in `org.js`. Stile in `common.css` nur über Variablen (Hell und Dunkel ohne DARK-Eintrag).
+  - **Datenbank:** Update `2.149.0.sql` ergänzt `orgs.join_freq`, `join_hour`, `join_sent` (keine Personendaten).
+  - **BACKWARD COMPATIBILITY:** Ohne Update 2.149.0 (Spalten fehlen) bleibt die Info-Mail wie bisher (sofort, höchstens alle 10 Minuten), die Auswahl erscheint nicht und der Cron tut nichts. Aufrufe ohne `freq` ändern die Einstellung nicht. Bestehende Info-Mails mit Adresse laufen als «sofort» weiter. Keine Änderung an Umfragen, Antworten, Links oder Verschlüsselung.
+
+## 2.148.1
+
+- **Terminsuche: Knopf «Antwort ändern» folgt der Sprache** (Befund im Test von 2.148.0 auf dem Testserver, 03.12.2026). Wechselte die Oberflächensprache innerhalb der 60 Sekunden nach dem Abstimmen, blieb der Knopf in der alten Sprache (z. B. «Modifier la réponse» neben deutschem Text). Ursache: `undoRender()` beschriftete den Knopf nur beim ersten Anzeigen. Jetzt bei jedem Zeichnen (jede Sekunde). Der Fehler bestand schon vor 2.148.0, der neue Sprachumschalter macht ihn aber häufiger sichtbar. Keine Daten- oder Formatänderung.
+
+## 2.148.0
+
+- **Terminsuche: Mehrsprachige Terminsuche** (Auftrag des Inhabers 03.12.2026, für alle kostenlos wie bei den Umfragen). Neuer Bereich «Mehrsprachige Terminsuche» direkt unter «Vorlagen». Funktionsweise wie bei der mehrsprachigen Umfrage (2.146.0/2.147.0): Anzahl Sprachen 1 bis 6, Systemsprachen DE, CH-DE, FR, IT, RM, EN oder eigene Sprache, Erkennung frei eingegebener Namen, bereits gewählte Sprachen sind ausgegraut, die erste Sprache ist die Hauptsprache.
+  - **Editor:** Felder je Zusatzsprache mit kleiner Sprachkennzeichnung bei Titel, Beschreibung (mit Formatierung), Standort, Veranstaltungsort, Bezeichnung des Namensfelds sowie unter den Chips der Antwortmöglichkeiten, der Text-Listeneinträge und der Zusatzfragen (Bereich «Übersetzungen»). Termine und Daten werden nicht übersetzt. Leere Übersetzungen zeigen den Text der Hauptsprache. Die Live-Vorschau hat einen Sprachumschalter.
+  - **Links:** ein Teilnahme-Link für alle Sprachen (zuerst Sprachwahl) und einer je Sprache, nach dem Erstellen und im Admin-Bereich. Systemsprachen auf ihrer Sprachdomain bzw. mit Sprachpräfix, Rumantsch und eigene Sprachen über die Adresse der Hauptsprache.
+  - **Linkformat:** `#<Schlüssel>..<Code>` (zweiter Teil leer). Abweichung zur Umfrage (`#<Schlüssel>.<Code>`), weil der zweite Teil bei Terminsuchen der Admin-Token ist. Ältere Programmstände öffnen solche Links als Teilnahme-Link in der Hauptsprache (getestet). Der Admin-Link zeigt immer die Hauptsprache.
+  - **Teilnahme:** Sprachwahl, Sprachumschalter über der Tabelle, Oberfläche folgt der Systemsprache (Rumantsch: Deutsch). Eingaben bleiben beim Umschalten erhalten. Jede Stimme speichert ihre Sprache (Feld `l`, verschlüsselt). Druckvorschau und Kalenderdatei in der gewählten Sprache.
+  - **Auswertung und Excel:** Auswertung in der Hauptsprache. Excel mehrsprachiger Terminsuchen: Blatt «Gesamt» (mit Spalte «Sprache») und je Sprache ein Blatt. Einsprachige Terminsuchen exportieren unverändert (Blatt «Auswertung», Inhalt mit dem alten Stand verglichen).
+  - **Datenmodell (additiv, im verschlüsselten Umfrageblock):** `langs` [{c,n}], `tr[c]` = {title, desc, descFmt, location, nameLabel, evLoc, opts[], pri[], sec[], ext{}}. Listen an der gespeicherten Position (wie die Stimmen, append-only beim Bearbeiten). Vorlagen, Entwürfe, «Als neue Umfrage kopieren» und «Terminsuche bearbeiten» übernehmen Sprachen und Übersetzungen.
+  - **BACKWARD COMPATIBILITY:** Ohne `langs` (alle bisherigen Terminsuchen) bleibt alles einsprachig. Einsprachige Terminsuchen speichern kein neues Feld. LEGACY NORMALIZATION: `mlNormP()` verwirft defekte Sprachen und Übersetzungen einzeln. Keine API-, Server- oder SQL-Änderung. Neue Texte (Schlüssel `lg…`, `xSheetAll`, `xLang`) DE/CH in `termin.js`, FR/IT/EN in `media/i18n/termin.*.json`.
+  - **Darstellung:** Regeln aus `survey.css` in `termin.css` übernommen (nur Variablen und transparente Violett-Töne, Hell und Dunkel ohne DARK-Eintrag), echte select/input/button-Elemente.
+  - BROWSER-KOMPATIBILITAET: Firefox und Safari in der Entwicklungsumgebung nicht ausführbar, Prüfung auf dem Testserver nötig.
+- **Terminsuche: Premium-Bereiche eingeklappt** (Auftrag des Inhabers 03.12.2026). «Eigenes Logo und Farbe» öffnet sich auf breiten Bildschirmen nicht mehr von selbst. Auch beim Bearbeiten bleiben die Premium-Bereiche eingeklappt (bisher klappten Bereiche mit Inhalt auf). Sichtbar sind nur die Titel. «Vorlagen» unverändert. Der Lizenzbereich öffnet sich weiterhin, wenn er einen Hinweis zeigen muss.
+
 ## 2.147.0
 
 - **Umfragen: Sprachkennzeichnungen im Design-System** (Auftrag des Inhabers 02.12.2026). Die Kennzeichnungen über den Übersetzungsfeldern, die Nummern der Sprachzeilen, die Kennzeichnungen der Linkliste, der Sprachumschalter beim Ausfüllen und die Kürzel auf den Sprachkarten haben jetzt den Radius des Design-Systems (`--r1`, 6 px) statt der Pillenform. Farben unverändert, Hell und Dunkel ohne DARK-Eintrag.
