@@ -3,6 +3,38 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.150.3
+
+- **Kontoerstellung: Hinweis zur Schlüssel-Mail stimmt jetzt für beide Stufen** (Befund der Prüfung von 2.150.2 auf dem Testserver, 07.12.2026). Unter «Wie möchtest du dein Konto absichern?» stand «Mit E-Mail läuft er einmal kurz über unseren Server … gespeichert wird er dort nicht». Das stimmt nur für «Ultra-sicher». Neu steht dort: Bei «Ultra-sicher» speichern wir den Schlüssel nicht. Beim Komfort-Konto («Super-sicher», Standard) liegt er verschlüsselt auf dem Server. So ist ein Reset per E-Mail-Link möglich. Gleich formuliert wie die Konto-Hilfe.
+  - Text `typeBoth` in 5 Sprachen (`survey.*.json`, Inline de/ch in `survey.js`).
+  - Server-Vorbelegung `COM_TERMINSUCHE_F_{DE,CH}_{TYPEBOTH,TYPEINFOMAIL,TYPEINFOZK}` (site de-DE und en-GB) an die Texte aus 2.150.2 und 2.150.3 angeglichen. In 2.150.2 waren TYPEINFOMAIL und TYPEINFOZK dort noch alt. Der Browser ersetzte sie nach dem Laden, kurz sichtbar war aber der alte Text.
+  - BACKWARD COMPATIBILITY: nur Texte. Keine Änderung an Schlüsselnamen, Daten, API, Verschlüsselung oder Stilen.
+
+## 2.150.2
+
+- **Einheitliche Begriffe für Sicherheitsstufen und Kontoarten** (Auftrag des Inhabers 07.12.2026). Überall gelten jetzt zwei Stufen und zwei Kontoarten: «Super-sicher» ist das Komfort-Konto, «Ultra-sicher» ist ein Zero-Knowledge-Konto. Ein Konto ohne E-Mail heisst Zero-Knowledge-Konto ohne E-Mail. FR «Super-sûr»/«Ultra-sûr» (compte confort, compte Zero-Knowledge), IT «Super-sicuro»/«Ultra-sicuro» (account comfort, account Zero-Knowledge), EN “Super-secure”/“Ultra-secure” (comfort account, Zero-Knowledge account).
+  - **Kontobereich (5 Sprachen):** Einleitung `accLede`, Untertitel des Reglers (`sliderMaxSub`, `sliderComfortSub`, `sliderComfortNote`), Kontoart-Hinweise (`typeInfoComfort`, `typeInfoMail`, `typeInfoZk`), Sicherheitsstufe (`modeToMax`, `modeToComfort`, `modeComfortText`, `modeMaxText`, `confirmToMax`, `confirmToComfort`) und «Passwort vergessen» (`forgotMailText`). FR/IT/EN zusätzlich `forgotMailSent`, `errComfort`. Bisher standen dort «Komfort», «Maximale Sicherheit», «Zero-Trust» und «Rundum-sorglos-Komfort» nebeneinander. Gedankenstriche in diesen Texten entfernt.
+  - **Bestellung:** Untertitel und Notiz des Reglers in `PremiumOrderTexts` gleich wie im Kontobereich. FR/IT/EN Stufennamen mit Bindestrich.
+  - **Schlüssel-Mail (Komfort-Konto, 5 Sprachen):** «Komfort-Konto («Super-sicher»)» und Schlusszeile ohne Gedankenstrich.
+  - **Backend:** Beschreibung der Option «Komfort-Konto anbieten» nennt Zero-Knowledge-Konten.
+  - **Seitenübersetzungen `media/i18n/pages/pages.{ch,fr,it,en}.json`:** Konto-Hilfe gleich wie die Live-Seiten. Überschriften «Mit E-Mail («Super-sicher» oder «Ultra-sicher»)» und «Ohne E-Mail (immer Zero-Knowledge)». Der Satz «wird dort nicht gespeichert» ist korrigiert: Beim Komfort-Konto liegt der Schlüssel verschlüsselt auf dem Server.
+  - **BACKWARD COMPATIBILITY:** Nur Texte. Keine Änderung an Schlüsselnamen, Datenformat, Verschlüsselung, API, Konten, Umfragen oder Links. Layout und Stile unverändert.
+
+## 2.150.1
+
+- **Bestellung: Hinweis bei «Ultra-sicher» passt zum Abo-Ablauf** (Befund der Live-Prüfung von 2.150.0, Auftrag des Inhabers 07.12.2026). Unter dem Bestellknopf stand bei «Ultra-sicher» noch «Ein Passwort-Reset per E-Mail-Link ist dann nicht möglich». Dieser Text gilt für das Konto ohne E-Mail. Im Abo-Ablauf ist «Ultra-sicher» aber ein Konto mit E-Mail, und der Reset geht über den Link der Schlüssel-Mail. Neu steht dort «Maximaler Schutz: Wir speichern deinen Schlüssel nicht. Passwort vergessen? Dann hilft nur der Link in deiner Schlüssel-Mail.»
+  - Neuer Text `comfortHintMaxMail` in `PremiumOrderTexts` (5 Sprachen), nur im Abo-Ablauf als `data-maxmail` ausgegeben. `premium.js` (`syncNerd`) wählt ihn dort.
+  - BACKWARD COMPATIBILITY: Ohne Konto-Pflicht und für das Konto ohne E-Mail gilt weiter der bisherige Hinweis. Keine Änderung an Daten, API oder Verschlüsselung.
+
+## 2.150.0
+
+- **Premium-Abo auch mit Zero-Knowledge-Konto** (Entscheid des Inhabers 07.12.2026). Das Komfort-Konto («Super-sicher», Ersatzschlüssel verschlüsselt hinterlegt) ist für Abos nur noch der Standard, nicht mehr Pflicht. Wer es nicht will, wählt bewusst «Ultra-sicher»: Konto mit E-Mail ohne Hinterlegung. Der Passwort-Reset geht dann nur über den Link in der Schlüssel-Mail.
+  - **Server:** `FormApi::requireComfortAccount()` nimmt bei der Bestellung Konten vom Typ `comfort` und `mail` an. Konten ohne E-Mail bleiben ausgeschlossen, weil die Konto-Adresse die Rechnungsadresse ist. Die Prüfung `comfort_unavailable` bei der Bestellung entfällt.
+  - **Bestellung (/preise, Konto anlegen):** Der Bereich «Für Privacy-Nerds» mit dem Schieberegler erscheint jetzt auch im Abo-Ablauf. Vorauswahl bleibt «Super-sicher». Im Abo-Ablauf ist «Ultra-sicher» ein Konto mit E-Mail (eigener Erklärtext `comfortDescMaxMail`) und nicht mit der Kontoart gekoppelt. Bietet der Server keine Komfort-Konten an, ist die Bestellung trotzdem möglich (ohne Regler).
+  - **Kontoeinstellungen › Sicherheitsstufe:** Der Wechsel auf «Ultra-sicher» braucht eine ausdrückliche Bestätigung: Die Folgen stehen direkt im Bereich, der Knopf wird erst nach dem Häkchen aktiv, «Abbrechen» schliesst ohne Änderung. Ersetzt die Browser-Rückfrage. Der Wechsel auf Komfort bleibt wie bisher. Gilt für alle Konten mit E-Mail, auch mit Abo.
+  - **Texte:** `PremiumOrderTexts` (accReqLead, accLoginReqD, accReqNote, e_acc_not_comfort, e_acc_unavailable, aboAccText, neu comfortDescMaxMail) und neue Kontotexte `modeMaxConfH`, `modeMaxConf1–3`, `modeMaxOk`, `modeMaxGo`, `modeCancel` in 5 Sprachen. Bestehende Klassen, keine neuen Stile (Hell und Dunkel unverändert).
+  - **BACKWARD COMPATIBILITY:** Keine Änderung an Datenformat, Verschlüsselung, Umfragen, Antworten oder Links. Bestehende Konten und Abos bleiben, wie sie sind. Fehlercode `account_not_comfort` bleibt (bedeutet jetzt «Konto ohne E-Mail»). Eine alte, zwischengespeicherte Konto-Seite ohne neues Element fällt auf die bisherige Browser-Rückfrage zurück. Option «Konto bei Bestellung» unverändert.
+
 ## 2.149.1
 
 - **Systemmails: nur noch das helle Symbol** (Auftrag des Inhabers 03.12.2026). Jede Systemmail enthielt zwei Symbole (hell und dunkel), umgeschaltet nur per CSS (`prefers-color-scheme`). Mailprogramme ohne Unterstützung dafür zeigten beide nebeneinander (gemeldet bei der täglichen Zusammenfassung der Beitrittsanfragen, betrifft alle Mailarten). Jetzt steht nur das helle Symbol im HTML, auch im Dunkelmodus. Die Umschaltregel `.m-ico-l/.m-ico-d` ist entfernt. Übrige Dunkel-Regeln unverändert.

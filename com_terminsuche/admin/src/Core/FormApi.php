@@ -898,12 +898,12 @@ final class FormApi
         [$subj, $text] = $T[$lang];
         if ($comfort) {
             // Seit 2.13.0: Komfort-Konto – Hinweis statt «Wir haben diesen Schlüssel nicht gespeichert».
-            $text = ['de' => preg_replace('/Wir speichern diesen Schlüssel nicht\..*?Leite sie also nicht weiter\./su', "Du hast das Komfort-Konto gewählt: Der Schlüssel läuft einmal über unseren Server und wird dort verschlüsselt hinterlegt. So kannst du dein Passwort unter «Passwort vergessen» per Link an diese Adresse zurücksetzen. Der Betreiber könnte deine Daten dadurch technisch lesen. Wer diese E-Mail hat, kann ein neues Passwort setzen. Leite sie also nicht weiter.", $text),
-                     'ch' => preg_replace('/Mir speicheret de Schlüssel nöd\..*?Leit si also nöd wiiter\./su', "Du häsch s Komfort-Konto gwählt: De Schlüssel louft einisch über eusen Server und wird det verschlüsslet hinterlegt. So chasch dis Passwort unter «Passwort vergässe» per Link a die Adrässe zrugsetze. De Betreiber chönnt dini Date demit technisch läse. Wer die E-Mail het, cha es neus Passwort setze. Leit si also nöd wiiter.", $text)][$lang];
+            $text = ['de' => preg_replace('/Wir speichern diesen Schlüssel nicht\..*?Leite sie also nicht weiter\./su', "Du hast das Komfort-Konto («Super-sicher») gewählt: Der Schlüssel läuft einmal über unseren Server und wird dort verschlüsselt hinterlegt. So kannst du dein Passwort unter «Passwort vergessen» per Link an diese Adresse zurücksetzen. Der Betreiber könnte deine Daten dadurch technisch lesen. Wer diese E-Mail hat, kann ein neues Passwort setzen. Leite sie also nicht weiter.", $text),
+                     'ch' => preg_replace('/Mir speicheret de Schlüssel nöd\..*?Leit si also nöd wiiter\./su', "Du häsch s Komfort-Konto («Super-sicher») gwählt: De Schlüssel louft einisch über eusen Server und wird det verschlüsslet hinterlegt. So chasch dis Passwort unter «Passwort vergässe» per Link a die Adrässe zrugsetze. De Betreiber chönnt dini Date demit technisch läse. Wer die E-Mail het, cha es neus Passwort setze. Leit si also nöd wiiter.", $text)][$lang];
         }
         if ($comfort) {
             // Komfort-Konto: Schlusszeile technisch korrekt (Betreiber könnte entschlüsseln).
-            $text = str_replace(['Du entscheidest. Du hast die Kontrolle.', 'Du entscheidisch. Du hesch d Kontrolle.'], ['Du entscheidest: Komfort mit erhöhtem Schweizer Datenschutz – jederzeit umstellbar.', 'Du entscheidisch: Komfort mit erhöhtem Schwiizer Datenschutz – jederziit umstellbar.'], $text);
+            $text = str_replace(['Du entscheidest. Du hast die Kontrolle.', 'Du entscheidisch. Du hesch d Kontrolle.'], ['Du entscheidest: Komfort-Konto mit erhöhtem Schweizer Datenschutz. Jederzeit umstellbar.', 'Du entscheidisch: Komfort-Konto mit erhöhtem Schwiizer Datenschutz. Jederziit umstellbar.'], $text);
         }
         return [$subj, str_replace(['{link}', '{code}'], [$link, $pretty], $text)];
     }
@@ -1462,21 +1462,26 @@ final class FormApi
      * Die Konto-Adresse muss der Rechnungsadresse der Bestellung entsprechen: Der Reset-Link geht an diese Adresse (Schutz vor Tippfehlern/fremden Adressen).
      * Rückgabe: null = in Ordnung, sonst ApiException (account_required, account_email_mismatch, forbidden, locked, mfa_required, account_not_comfort, comfort_unavailable).
      * BACKWARD COMPATIBILITY: nur lesend (ausser den bekannten Fehlversuch-Zählern); keine neuen Felder, bestehende Konten unverändert.
+     *
+     * Seit 2.150.0 (Entscheid des Inhabers 7.12.2026): Das Komfort-Konto ist für Abos nur noch STANDARD, nicht mehr Pflicht. Zugelassen sind alle Konten
+     * mit E-Mail-Adresse: Typ «comfort» (Hinterlegung, Reset-Link) und Typ «mail» («Ultra-sicher», Zero-Knowledge, Reset über die Schlüssel-Mail).
+     * Konten ohne E-Mail bleiben ausgeschlossen, weil die Konto-Adresse die Rechnungsadresse ist.
+     * BACKWARD COMPATIBILITY: Methodenname und Fehlercode «account_not_comfort» (jetzt: Konto ohne E-Mail) bleiben, damit ältere Seiten die Meldung weiter zuordnen.
+     * «comfort_unavailable» entfällt hier, weil Bestellungen auch ohne Komfort-Konten möglich sind.
      */
     public function requireComfortAccount(array $in, string $orderEmail): void
     {
         $user = strtolower(trim(Support::str($in, 'user')));
         $auth = Support::str($in, 'auth');
         if ($user === '' || $auth === '') throw new ApiException('account_required', 403);
-        if (!self::validEmail($user)) throw new ApiException('account_not_comfort', 403); // Konten ohne E-Mail können nie zurückgesetzt werden
+        if (!self::validEmail($user)) throw new ApiException('account_not_comfort', 403); // Konten ohne E-Mail: Konto-Adresse = Rechnungsadresse fehlt
         if (!hash_equals(strtolower(trim($orderEmail)), $user)) throw new ApiException('account_email_mismatch', 403);
-        if (!$this->comfortEnabled()) throw new ApiException('comfort_unavailable', 503);
         $this->body = $in + ['user' => $user]; // für die 2FA-Prüfung (mfaTok) und die Adressauflösung
         $authB64 = self::b64field(['auth' => $auth], 'auth', 40, 50);
         $proof = Support::str($in, 'mailProof');
         $this->accountOp($user, function (array &$acc) use ($authB64, $user, $proof) {
             if ($e = $this->verifyAuth($acc, 'pwHash', $authB64)) return $e;
-            if (($acc['type'] ?? 'zk') !== 'comfort' || !\is_string($acc['escrow'] ?? null)) return 'account_not_comfort';
+            if (!\in_array($acc['type'] ?? 'zk', ['comfort', 'mail'], true)) return 'account_not_comfort'; // seit 2.150.0: auch «Ultra-sicher» (Typ mail)
             // Seit 2.144.0: Kauf nur mit vom Server bestätigter Adresse. Fehlt die Bestätigung (ältere Konten), genügt ein gültiger Nachweis im Kontonachweis («mailProof»).
             if ($this->mvActive() && empty($acc['mailOk'])) {
                 if (!$this->mvProofOk($user, $proof)) return 'mail_unverified';

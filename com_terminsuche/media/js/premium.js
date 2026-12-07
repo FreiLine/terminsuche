@@ -190,11 +190,14 @@
 
   /* ---- Schieberegler «Super-sicher (Komfort, Wert 1) ↔ Ultra-sicher (Wert 0)», Aussehen/Animation wie auf der Konto-Seite ---- */
   var cbox = $('pmComfort'), cs = $('pmComfortSlider');
-  function comfortOn() { return accReq || !!(cbox && !cbox.hidden && cs && cs.value === '1'); }
+  /* Seit 2.150.0: Auch für Abos zählt der Regler (Standard «Super-sicher», «Ultra-sicher» bewusst unter «Für Privacy-Nerds» wählbar).
+     BACKWARD COMPATIBILITY: ohne Regler (Server ohne Komfort-Konten) wie bisher ohne Hinterlegung. */
+  function comfortOn() { return !!(cbox && !cbox.hidden && cs && cs.value === '1'); }
   function applyComfort(on) {
     if (!cbox) return;
     var mode = on ? 'comfort' : 'max', g = function (k) { return cbox.getAttribute('data-' + k + '-' + mode) || ''; };
-    $('pmComfortDesc').textContent = g('d'); $('pmComfortState').textContent = g('t'); $('pmComfortStateSub').textContent = g('s'); $('pmComfortStateNote').textContent = on ? g('n') : '';
+    /* 2.150.0: Im Abo-Ablauf ist «Ultra-sicher» ein Konto MIT E-Mail ohne Hinterlegung (eigener Erklärtext) */
+    $('pmComfortDesc').textContent = (!on && accReq && cbox.getAttribute('data-d-maxmail')) || g('d'); $('pmComfortState').textContent = g('t'); $('pmComfortStateSub').textContent = g('s'); $('pmComfortStateNote').textContent = on ? g('n') : '';
     if (cbox.dataset.mode !== undefined && cbox.dataset.mode !== mode) {
       cbox.classList.remove('cs-burst', 'cs-up', 'cs-down'); void cbox.offsetWidth; cbox.classList.add('cs-burst', on ? 'cs-down' : 'cs-up');
       window.clearTimeout(cbox._csT); cbox._csT = window.setTimeout(function () { cbox.classList.remove('cs-burst', 'cs-up', 'cs-down'); }, 1300);
@@ -203,7 +206,7 @@
     cs.setAttribute('aria-valuetext', g('t') + ' – ' + g('s'));
     syncNerd();
     /* Verknüpfung: «Super-sicher» (links, Komfort) = Konto mit E-Mail, «Ultra-sicher» (rechts) = Konto ohne E-Mail (Benutzername + Wiederherstellungscode) */
-    if (accLinked()) { var rr = form.querySelector('input[name=accType][value=' + (on ? 'mail' : 'zk') + ']'); if (rr && !rr.checked) rr.checked = true; updateType(); }
+    if (accLinked() && !accReq) { var rr = form.querySelector('input[name=accType][value=' + (on ? 'mail' : 'zk') + ']'); if (rr && !rr.checked) rr.checked = true; updateType(); }
   }
   if (cbox && cs) {
     var wrap = cbox.querySelector('.cs-track-wrap'), drag = false;
@@ -223,13 +226,16 @@
     var nerd = $('pmNerd'), hint = $('pmComfortHint'); if (!cbox) return;
     var show = !cbox.hidden && !(accNew && accNew.hidden);
     if (nerd) nerd.hidden = !show;
-    if (hint) { hint.hidden = !show; hint.textContent = hint.getAttribute('data-' + (cs && cs.value === '0' ? 'max' : 'on')) || ''; }
+    /* Seit 2.150.1: Im Abo-Ablauf ist «Ultra-sicher» ein Konto MIT E-Mail. Dort gilt der eigene Hinweis «data-maxmail» (Reset über die Schlüssel-Mail),
+       sonst der bisherige Hinweis für das Konto ohne E-Mail. BACKWARD COMPATIBILITY: ohne data-maxmail wie bisher. */
+    var hk = cs && cs.value === '0' ? (accReq && hint && hint.getAttribute('data-maxmail') ? 'maxmail' : 'max') : 'on';
+    if (hint) { hint.hidden = !show; hint.textContent = hint.getAttribute('data-' + hk) || ''; }
   }
   function accType() { if (accReq) return 'mail'; /* 2.137.0: Pflicht = Konto mit E-Mail */ var r = form.querySelector('input[name=accType]:checked'); return r && r.value === 'zk' ? 'zk' : 'mail'; }
   function accLinked() { return !!(accFeat && accFeat.mail && accFeat.comfort); } /* Slider und Kontoart sind nur gekoppelt, wenn der Server beides anbietet */
   function updateType() {
     var t = accType(), uw = $('pmUserWrap'); if (uw) uw.hidden = t !== 'zk';
-    if (cbox) cbox.hidden = !accLinked() || accReq; /* 2.137.0: im Pflicht-Modus kein Schieberegler (immer «Super-sicher») */
+    if (cbox) cbox.hidden = !accLinked(); /* 2.150.0: Regler auch im Abo-Ablauf (dort nicht mit der Kontoart gekoppelt, Kontoart immer «mit E-Mail») */
     syncNerd();
   }
   function loadFeat() { /* Kontoarten, die der Server anbietet (GET acc_features: {mail, comfort}); bei Fehler: mit E-Mail anbieten, der Server entscheidet */
@@ -244,7 +250,7 @@
       }, function () { updateType(); });
     updateType();
   }
-  form.querySelectorAll('input[name=accType]').forEach(function (r) { r.addEventListener('change', function () { if (accLinked() && cs) { var on = accType() === 'mail'; cs.value = on ? '1' : '0'; applyComfort(on); } updateType(); }); });
+  form.querySelectorAll('input[name=accType]').forEach(function (r) { r.addEventListener('change', function () { if (accLinked() && !accReq && cs) { var on = accType() === 'mail'; cs.value = on ? '1' : '0'; applyComfort(on); } updateType(); }); });
 
   if (accBox) {
     var pre = ''; try { pre = window.sessionStorage.getItem(ACC_CHOICE) || ''; } catch (e) { /* ohne Speicher */ }
@@ -364,7 +370,7 @@
     var type = accType(), err = $('pmErr'), btn = $('pmSubmit'), lbl = btn.textContent, pw = $('pmAccPw').value;
     var user = type === 'mail' ? (form.elements.email.value || '').trim().toLowerCase() : ($('pmAccUser').value || '').trim().toLowerCase();
     show(err, '');
-    if (accReq && accFeat && !accFeat.comfort) { show(err, T('e-acc-unavailable')); return; } /* 2.137.0: Server bietet keine Komfort-Konten an → keine Bestellung möglich */
+    if (accReq && accFeat && !accFeat.mail) { show(err, T('e-acc-unavailable')); return; } /* 2.150.0: Bestellung braucht ein Konto mit E-Mail (Komfort nicht mehr Pflicht) */
     if (type === 'mail' && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(user)) { show(err, AT('e-mail')); return; }
     if (type === 'zk' && !/^[a-z0-9._-]{3,40}$/.test(user)) { show(err, AT('e-user')); try { $('pmAccUser').focus(); } catch (e) { /* ignorieren */ } return; }
     if (Array.from(pw).length < 10) { show(err, AT('e-pwshort')); try { $('pmAccPw').focus(); } catch (e) { /* ignorieren */ } return; }

@@ -168,7 +168,8 @@ final class LicenseApi
         $this->s->rateLimit('lic_order_day', self::RATE_ORDER_DAY, 86400); // seit 2.46.2
         $raw = $this->s->jsonBody(self::MAX_BODY);
         $in = $this->validateOrder($raw);
-        // Seit 2.137.0 (Entscheid des Inhabers 29.11.2026): Bestellung nur mit Komfort-Konto (Reset-Link per E-Mail), serverseitig erzwungen.
+        // Seit 2.137.0 (Entscheid des Inhabers 29.11.2026): Bestellung nur mit Konto, serverseitig erzwungen.
+        // Seit 2.150.0: jedes Konto mit E-Mail (Komfort ist Standard, «Ultra-sicher» bewusst wählbar), siehe FormApi::requireComfortAccount().
         // BACKWARD COMPATIBILITY: Option «Konto bei Bestellung» (acc_required, Standard Ja) = Notausschalter; «Nein» = Verhalten wie 2.136.1. Bestehende Lizenzen,
         // Bestellungen und die Verwaltungsaktionen (Erweiterung, Verlängerung, Widerruf) sind nicht betroffen. Eine bereits geöffnete Bestellseite mit altem Skript
         // sendet keinen Kontonachweis und erhält «account_required» – Seite neu laden genügt.

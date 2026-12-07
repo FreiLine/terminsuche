@@ -526,7 +526,14 @@ $createUrl = static fn (string $u): string => $u . (str_contains($u, '?') ? '&' 
           <div class="field"><label for="pNew2" data-i="accPw2"></label><input type="password" id="pNew2" autocomplete="new-password" maxlength="200"></div>
           <button class="btn btn-sm" type="submit" data-i="changePw"></button>
         </form>
-        <div id="modeBox" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)" hidden><p style="margin:0 0 4px;font-weight:700" data-i="modeH"></p><p class="hint" id="modeText" style="margin-top:0"></p><button class="btn btn-sm" type="button" id="btnMode"></button></div>
+        <div id="modeBox" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)" hidden><p style="margin:0 0 4px;font-weight:700" data-i="modeH"></p><p class="hint" id="modeText" style="margin-top:0"></p><button class="btn btn-sm" type="button" id="btnMode"></button>
+          <!-- Seit 2.150.0: Bestätigung vor dem Wechsel auf «Ultra-sicher» (Folgen, Pflicht-Häkchen). Skript: survey.js modeConfirmOpen() -->
+          <div id="modeConfirm" role="group" aria-labelledby="modeConfirmH" style="margin-top:10px" hidden>
+            <p id="modeConfirmH" tabindex="-1" style="margin:0 0 6px;font-weight:700;outline:0" data-i="modeMaxConfH"></p>
+            <ul class="hint" style="margin:0;padding-left:20px"><li data-i="modeMaxConf1"></li><li data-i="modeMaxConf2"></li><li data-i="modeMaxConf3"></li></ul>
+            <label class="check" style="margin:14px 0 12px"><input type="checkbox" id="modeMaxOk"><span data-i="modeMaxOk"></span></label>
+            <div class="row"><button class="btn btn-accent btn-sm" type="button" id="btnModeGo" data-i="modeMaxGo" disabled></button><button class="btn btn-ghost btn-sm" type="button" id="btnModeCancel" data-i="modeCancel"></button></div>
+          </div></div>
         <!-- Seit 2.64.0: E-Mail-Adresse ändern (nur E-Mail-Konten). Skript: survey.js -->
         <div id="emlBox" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)" hidden>
           <p style="margin:0 0 4px;font-weight:700" data-i="emlH"></p>

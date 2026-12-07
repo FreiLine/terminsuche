@@ -272,14 +272,14 @@ $contact = (string) ($this->urls['contact'] ?? '');
       <label class="pm-check"><input type="checkbox" name="terms" required aria-required="true"> <span><?php echo $termsLabel; ?></span></label>
       <p class="pm-note"><?php echo $o('vatNote'); ?></p>
       <?php /* Seit 2.145.0: Hinweis zur Standardstufe über dem Button, Schieberegler nur noch als Option am Formularende (für Profis). */ ?>
-      <p class="pm-note pm-cshint" id="pmComfortHint" aria-live="polite" hidden data-on="<?php echo $o('comfortHintOn'); ?>" data-max="<?php echo $o('comfortHintMax'); ?>"></p>
+      <p class="pm-note pm-cshint" id="pmComfortHint" aria-live="polite" hidden data-on="<?php echo $o('comfortHintOn'); ?>" data-max="<?php echo $o('comfortHintMax'); ?>"<?php if ($this->accReq) : /* Seit 2.150.1 */ ?> data-maxmail="<?php echo $o('comfortHintMaxMail'); ?>"<?php endif; ?>></p>
       <p class="pm-err" id="pmErr" role="alert" hidden></p>
       <button type="submit" class="pm-btn pm-btn--main" id="pmSubmit" data-sending="<?php echo $o('sending'); ?>"><?php echo $o('submit'); ?></button>
       <details class="cs-nerd pm-nerd" id="pmNerd" hidden>
         <summary><?php echo $o('nerdTitle'); ?></summary>
           <div class="comfort-box" id="pmComfort" hidden
               data-t-comfort="<?php echo $o('sliderComfort'); ?>" data-s-comfort="<?php echo $o('sliderComfortSub'); ?>" data-n-comfort="<?php echo $o('sliderComfortNote'); ?>" data-d-comfort="<?php echo $o('comfortDescComfort'); ?>"
-              data-t-max="<?php echo $o('sliderMax'); ?>" data-s-max="<?php echo $o('sliderMaxSub'); ?>" data-d-max="<?php echo $o('comfortDescMax'); ?>">
+              data-t-max="<?php echo $o('sliderMax'); ?>" data-s-max="<?php echo $o('sliderMaxSub'); ?>" data-d-max="<?php echo $o('comfortDescMax'); ?>"<?php if ($this->accReq) : /* Seit 2.150.0: Abo-Ablauf, «Ultra-sicher» = Konto mit E-Mail ohne Hinterlegung */ ?> data-d-maxmail="<?php echo $o('comfortDescMaxMail'); ?>"<?php endif; ?>>
             <p class="comfort-h" id="pmComfortH"><?php echo $o('comfortH'); ?></p>
             <!-- Seit 2.14.0: grafischer Schieberegler «Super-sicher ↔ Ultra-sicher». Wert 0 = Maximaler Datenschutz, 1 = Komfort (Standard seit 2.14.1). -->
             <div class="cs-hero" aria-hidden="true">
