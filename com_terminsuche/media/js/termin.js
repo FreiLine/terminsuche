@@ -4446,7 +4446,13 @@ const qp=new URLSearchParams(location.search);
    Nur feste Werte, alles andere wird ignoriert (Standard Terminvorschläge). BACKWARD COMPATIBILITY: Ohne «typ» unverändert. Kopie, Entwurf und Einführung gehen vor (sie laufen danach). */
 function typeFromUrl(){
   const id={termin:'typeDate',abstimmung:'typeText',liste:'typeList'}[String(qp.get('typ')||'').toLowerCase()],r=id&&$(id);
-  if(!r)return;r.checked=true;setPollType(id==='typeDate'?'date':id==='typeText'?'text':'list');
+  if(!r)return;
+  // Seit 2.154.0: Format der Eintragungsliste, z. B. &typ=liste&liste=teilnahme. Bewusst nicht «format»: Joomla wertet diesen Namen selbst aus (Ausgabeformat).
+  if(id==='typeList'){
+    const f=new Map([['datum-text','dateText'],['text-datum','textDate'],['nur-text','textOnly'],['teilnahme','rsvp']]).get(String(qp.get('liste')||'').toLowerCase());
+    const b=f&&$('lf'+f[0].toUpperCase()+f.slice(1));if(b){b.checked=true;state.listFormat=f;}
+  }
+  r.checked=true;setPollType(id==='typeDate'?'date':id==='typeText'?'text':'list');
 }
 
 $('listPrimaryInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addListItem('primary')}});$('listSecondaryInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addListItem('secondary')}});

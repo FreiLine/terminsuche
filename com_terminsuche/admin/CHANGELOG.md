@@ -3,6 +3,11 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.154.0
+
+- **Format der Eintragungsliste per Link vorwählen:** `/terminsuche?mode=create&typ=liste&liste=datum-text`. Weitere Werte: `text-datum`, `nur-text`, `teilnahme`. Gedacht für die vier Karten auf der Seite «Eintragungslisten». Gilt in allen Sprachen.
+- **BACKWARD COMPATIBILITY:** Ohne `liste` oder mit unbekanntem Wert gilt wie bisher «Datum und Text». Kopien, Entwürfe und die Einführung gehen vor. API, Daten und Links unverändert.
+
 ## 2.153.0
 
 - **Art der Terminsuche per Link vorwählen:** `/terminsuche?mode=create&typ=liste` öffnet eine neue Terminsuche mit gewählter Eintragungsliste. Weitere Werte: `termin`, `abstimmung`. Gedacht für die Knöpfe auf den Funktionsseiten. Gilt in allen Sprachen.
