@@ -3,6 +3,11 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.153.0
+
+- **Art der Terminsuche per Link vorwählen:** `/terminsuche?mode=create&typ=liste` öffnet eine neue Terminsuche mit gewählter Eintragungsliste. Weitere Werte: `termin`, `abstimmung`. Gedacht für die Knöpfe auf den Funktionsseiten. Gilt in allen Sprachen.
+- **BACKWARD COMPATIBILITY:** Ohne `typ` oder mit unbekanntem Wert unverändert. Kopien, Entwürfe und die Einführung gehen vor. API, Daten und Links unverändert.
+
 ## 2.152.1
 
 - **Dunkelmodus: «Ja» und «Vielleicht» im Abstimmfeld wieder farbig** (Befund des Tests von 2.152.0). Eine allgemeine Dunkel-Regel überdeckte Grün und Orange. Der Fehler bestand schon vor 2.152.0.

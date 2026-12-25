@@ -4442,6 +4442,12 @@ setupCharCounter('fDesc','fDescCounter');
 setupCharCounter('fOption','fOptionCounter');
 
 const qp=new URLSearchParams(location.search);
+/* Seit 2.153.0: Art der Terminsuche per Link vorwählen, z. B. /terminsuche?mode=create&typ=liste (Knöpfe auf den Funktionsseiten).
+   Nur feste Werte, alles andere wird ignoriert (Standard Terminvorschläge). BACKWARD COMPATIBILITY: Ohne «typ» unverändert. Kopie, Entwurf und Einführung gehen vor (sie laufen danach). */
+function typeFromUrl(){
+  const id={termin:'typeDate',abstimmung:'typeText',liste:'typeList'}[String(qp.get('typ')||'').toLowerCase()],r=id&&$(id);
+  if(!r)return;r.checked=true;setPollType(id==='typeDate'?'date':id==='typeText'?'text':'list');
+}
 
 $('listPrimaryInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addListItem('primary')}});$('listSecondaryInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addListItem('secondary')}});
 $('fOption').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTextOption();}});
@@ -4453,7 +4459,7 @@ setListFormat('dateText');setTextAnswerMode('choice');setPollType('date');refres
 mlWire();mlRender(); // seit 2.148.0: Bereich «Mehrsprachige Terminsuche»
 if(qp.get('p')){const parts=location.hash.slice(1).split('.');loadPoll(qp.get('p'),parts[1]||qp.get('a'),parts[0]);}
 // INTEGRATION: /neuer-termin öffnet direkt das Erstellen-Formular.
-else if(TSU.mode==='create'){show('viewCreate');dupResume();terminTourResume('create');} // seit 2.121.0: Kopie aus der Adminansicht einsetzen // seit 2.115.0: Einführung fortsetzen (nur nach Klick in «Mein Konto»)
+else if(TSU.mode==='create'){show('viewCreate');typeFromUrl();dupResume();terminTourResume('create');} // seit 2.121.0: Kopie aus der Adminansicht einsetzen // seit 2.115.0: Einführung fortsetzen (nur nach Klick in «Mein Konto»)
 
 /* CSP-KOMPATIBILITÄT: Alle Schaltflächen und Auswahlfelder werden über
    data-act / data-change angebunden statt über Inline-Handler (onclick="…").
