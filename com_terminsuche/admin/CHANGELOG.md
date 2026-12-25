@@ -3,6 +3,43 @@
 Das Format folgt lose [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionen [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.152.1
+
+- **Dunkelmodus: «Ja» und «Vielleicht» im Abstimmfeld wieder farbig** (Befund des Tests von 2.152.0). Eine allgemeine Dunkel-Regel überdeckte Grün und Orange. Der Fehler bestand schon vor 2.152.0.
+- **Zusatzfragen beim Ändern sichtbar:** Hat die Terminsuche Zusatzfragen, steht der Hinweis beim Ändern über diesen. Die Seite scrollt dorthin, und der Text nennt die Zusatzangaben (`undoEditingX`, 5 Sprachen).
+- **Rahmen der eigenen Antwort** rundum gleich dick (2 px, vorher links 4 px). In der gedrehten Ansicht ist der Rahmen jetzt auch unten geschlossen.
+- **Firmenfarbe** gilt auch für die Markierung der eigenen Antwort, die Hinweisleiste und den Knopf «Antwort ändern». Die Textfarbe wird für die Lesbarkeit abgemischt.
+- **Konto, «Passwort ändern»:** Der Hinweis passt jetzt zur Kontoart. Komfort-Konto: per E-Mail-Link. «Ultra-sicher»: Link aus der Schlüssel-Mail. Ohne E-Mail: Wiederherstellungscode (neu `accPwHintC`, `accPwHintM`, 5 Sprachen). Gedankenstrich in `accPwHint` entfernt, auch in der Server-Vorbelegung.
+- **Konto, Sicherheitsstufe:** Abstand zwischen Text und Knopf.
+- **BACKWARD COMPATIBILITY:** Nur Darstellung und Texte. API, Daten, Verschlüsselung und Links unverändert.
+
+## 2.152.0
+
+- **Terminsuche: eigene Antwort 1 Stunde lang ändern statt 60 Sekunden** (Auftrag des Inhabers 23.12.2026). Die Frist gilt im Browser und auf dem Server (`VOTE_EDIT_SHOW` 3600 s, `VOTE_EDIT_SECONDS` 3615 s, Feld `editSeconds` 3600). Sie wird durch Änderungen nicht verlängert. Der Änderungs-Code liegt wie bisher nur im Speicher der offenen Seite. Neuladen oder Schliessen beendet die Möglichkeit.
+- **Hinweisfenster nach dem Abstimmen:** Die Seite scrollt zur eigenen Antwort. Der Rest wird abgedunkelt. Ein Fenster zeigt den Knopf «Antwort ändern», die Uhrzeit bis wann das geht und den Hinweis, dass danach nur noch der Organisator ändern kann.
+- **Eigene Zeile hervorgehoben** (gedrehte Ansicht: Spalte) mit Knopf «Antwort ändern» direkt beim Namen, solange die Änderung möglich ist. Beim Ändern scrollt die Seite zur Eingabe, und der Knopf heisst «Änderung speichern» statt «Abstimmen».
+- **Mehrere Antworten von derselben Seite** (z. B. Familie): Jede bleibt bis zu ihrer Frist änderbar. Vorher galt das nur für die letzte.
+- **Klarere Meldungen:** Eigene Meldung, wenn die Terminsuche inzwischen beendet oder die Antwort gelöscht wurde (`undoGone`). Läuft die Zeit während des Änderns ab, erscheint ein Hinweis.
+- **Texte:** `undo*` angepasst, neu `undoInfoAdmin`, `undoGone`, `undoHour`, `undoMin`, `undoSec`, `own*` (5 Sprachen).
+- **BACKWARD COMPATIBILITY:** Aktionen, Feldnamen, Verschlüsselung, Links und Datenbank unverändert. Eintragungslisten, Freitext-Antworten und die Admin-Ansicht zeigen kein Fenster. Ohne `editSeconds` gelten 60 Sekunden, ohne `editToken` keine Änderung.
+- **BROWSER-KOMPATIBILITAET:** `<dialog>` mit Abdunkelung über box-shadow, ohne Filter und ohne transform. Farben über Variablen (Hell und Dunkel).
+
+## 2.151.0
+
+- **Druckvorschau: Sortieren und filtern** (Auftrag des Inhabers 10.12.2026). Neuer Bereich «Sortieren und filtern» im Dialog, unter «Anzeigen».
+  - **Terminsuche (`termin.js`):** Teilnehmende sortieren (Eingang, Name A bis Z, Name Z bis A) und filtern (Name, Option, Antwort, wie der Admin-Filter, jetzt für alle). Spalten sortieren (wie erfasst oder meiste Zusagen zuerst) und einzelne Spalten aus dem Ausdruck nehmen. Mindestens eine Spalte bleibt. Summen und «Meiste Zusagen» zählen nur die angezeigten Teilnehmenden. Der Kopf zeigt dann «n von m Teilnehmenden». Ein aktiver Admin-Filter wird beim Öffnen übernommen.
+  - **Umfrage (`survey.js`):** Zeitraum (Eingangstag von/bis), Teilgruppe nach Antwort (nur Personen mit Antwort Y bei Frage X, steht im Kopf des Blatts), Antwortoptionen nach Häufigkeit sortieren (die Farbe bleibt bei der Option) und Fragen ein-/ausblenden. Der Kopf zeigt dann «Antworten: n von m».
+  - Knopf «Sortierung und Filter zurücksetzen». Alles nur im Speicher, nichts wird gespeichert oder gesendet. Standardwerte ergeben das bisherige Blatt.
+- **Dashboard: Umfragen und Terminsuchen direkt löschen.** Jede Karte in «Letzte Umfragen und Terminsuchen» hat einen quadratischen Knopf mit Papierkorb (44×44 px, aria-label mit Titel). Rückfrage im Design-Dialog («Endgültig löschen»). Der Browser löscht mit dem gespeicherten Admin-Token (gleicher Weg wie «Mein Konto und alle Daten löschen»), entfernt danach den Eintrag aus der Liste und aus allen lesbaren Team-Ordnern. Verweigert der Server (Admin-Link ungültig), bleibt der Eintrag und es erscheint ein Hinweis.
+- **Gelöschte Einträge verschwinden zuverlässig aus Liste und Ordnern.**
+  - Ursache: Das Löschen im Admin-Link einer Terminsuche räumte weder die Liste noch die Ordner auf. Bei Umfragen wurde nur die eigene Liste bereinigt, nie die Team-Ordner. Listen anderer Konten kann ein Browser nicht entschlüsseln (Zero-Knowledge).
+  - Neu: Löschen im Admin-Link (Terminsuche und Umfrage) entfernt den Eintrag aus der eigenen Liste und aus allen lesbaren Team-Ordnern (neu `TSU_ORG.forget`). Meldet der Server beim Öffnen «nicht gefunden» (404 `not_found`, gelöscht oder abgelaufen), verschwindet der Eintrag automatisch aus Liste und Ordnern dieses Kontos, mit kurzem Hinweis. Nie bei Netzwerk- oder Serverfehlern, nie bei unvollständigem Link.
+- **Reihenfolge der Spalten ändern (Terminsuche).** Termine, Antwortmöglichkeiten und Listeneinträge tragen im Formular einen Griff. Ziehen mit Maus, Stift oder Finger, mit der Tastatur (Pfeiltasten, Pos1, Ende) oder ohne Ziehen (Griff antippen, dann Ziel antippen, gemäss WCAG 2.5.7). Beim Bearbeiten einer laufenden Terminsuche wird die Reihenfolge über die bestehenden Felder `optOrder` bzw. `listConfig.pOrder/sOrder` gespeichert (seit 2.131.0). Optionen und Stimmen bleiben an ihrer gespeicherten Position, nichts wird umgeschrieben. Wurden Termine von Hand umsortiert, kommt ein neuer Termin ans Ende statt in die chronologische Reihenfolge.
+- **«Pro Person nur eine Option» als eigenes Kästchen** (Freitext-Abstimmung mit Ja/Nein und Terminvorschläge). Bisher nur als Unterpunkt von «Maximale Eintragungen». Neues additives Poll-Feld `oneChoice`. Eine neue Ja-Wahl ersetzt die bisherige. Abstimmen und Bearbeiten einer Stimme prüfen die Regel. Teilnehmende sehen den Hinweis «Nur eine Option wählbar». Mit Platzvergabe wird `slotOne` wie bisher mitgeschrieben (für noch zwischengespeicherte ältere Skripte). Das Kästchen ist gesperrt, sobald Antworten vorliegen.
+- **Texte:** neue Schlüssel in `termin.*.json` und `survey.*.json` (5 Sprachen) sowie Inline de/ch in `termin.js` und `survey.js`.
+- **BACKWARD COMPATIBILITY:** Keine Änderung an API, Server, Verschlüsselung oder Link-Format. Fehlt `oneChoice`, gilt wie bisher `slotOnce` mit `slotOne`. Ältere Vorlagen und Entwürfe mit Platzvergabe behalten «Pro Person nur eine Option». Unbekanntes `oneChoice` bei Freitext-Antworten oder Listen wird ignoriert. Konto- und Team-Tresore erhalten keine neuen Felder.
+- **BROWSER-KOMPATIBILITAET:** Ziehen über Pointer Events am Fenster (keine HTML5-Drag-and-Drop-API), kein transform an Klickzielen. Neue Flächen nutzen nur Farbvariablen (Hell und Dunkel). Dunkle Hover-Farbe des Papierkorbs von Hand in `ui.css`.
+
 ## 2.150.3
 
 - **Kontoerstellung: Hinweis zur Schlüssel-Mail stimmt jetzt für beide Stufen** (Befund der Prüfung von 2.150.2 auf dem Testserver, 07.12.2026). Unter «Wie möchtest du dein Konto absichern?» stand «Mit E-Mail läuft er einmal kurz über unseren Server … gespeichert wird er dort nicht». Das stimmt nur für «Ultra-sicher». Neu steht dort: Bei «Ultra-sicher» speichern wir den Schlüssel nicht. Beim Komfort-Konto («Super-sicher», Standard) liegt er verschlüsselt auf dem Server. So ist ein Reset per E-Mail-Link möglich. Gleich formuliert wie die Konto-Hilfe.

@@ -107,6 +107,7 @@
       listFormat: ['dateText', 'textDate', 'textOnly', 'rsvp'].indexOf(d.listFormat) >= 0 ? d.listFormat : 'dateText',
       listPrimary: arr(d.listPrimary), listSecondary: arr(d.listSecondary), includeNote: !!d.includeNote,
       eventStart: String(d.eventStart || '').slice(0, 5), eventEnd: String(d.eventEnd || '').slice(0, 5), eventLocation: String(d.eventLocation || '').slice(0, 160) };
+    if (typeof d.oneChoice === 'boolean') o.oneChoice = d.oneChoice; /* seit 2.151.0 (additiv): «Pro Person nur eine Option»; fehlt = wie bisher (aus slotOnce/slotOne abgeleitet) */
     o.textOptionNumbers = o.textOptions.map(function (_, i) { return !!(d.textOptionNumbers && d.textOptionNumbers[i]); });
     o.extra = (Array.isArray(d.extra) ? d.extra : []).filter(function (e) { return e && typeof e.label === 'string' && e.label.trim(); }).slice(0, 5).map(function (e) { return { label: e.label.slice(0, 60), required: !!e.required }; });
     return o;

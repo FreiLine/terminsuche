@@ -242,6 +242,15 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         </div>
       </div>
 
+      <!-- Seit 2.151.0: «Pro Person nur eine Option» als eigenes Kästchen direkt unter den Terminen bzw. Optionen, unabhängig von «Maximale Eintragungen»
+           (Poll-Feld oneChoice; nur Terminvorschläge und Ja/Nein-Abstimmungen, per JS ein-/ausgeblendet). -->
+      <div class="field" id="oneField">
+        <div class="decision-option">
+          <input type="checkbox" id="fOneChoice">
+          <label for="fOneChoice"><strong data-i="oneChoice"></strong><span data-i="oneChoiceHint"></span></label>
+        </div>
+      </div>
+
       <!-- Seit 2.125.0: Platzvergabe (nur Terminvorschläge und Ja/Nein-Abstimmungen; per JS ein-/ausgeblendet).
            Seit 2.126.0: «Maximale Eintragungen pro Termin/Option» mit Anzahl 1, 2, 3 oder «Andere Anzahl …» (1–999). Beschriftung je Umfrageart per JS (data-i wird umgestellt). -->
       <div class="field" id="slotField">
@@ -510,6 +519,7 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
     <div class="att-view panel" id="attView" hidden></div>
     <!-- Seit 2.98.0: Hinweis bei beendeter Umfrage (nur Ansicht, keine Änderungen mehr); per JS ein-/ausgeblendet (renderPoll) -->
     <!-- Seit 2.125.0: Hinweise «Option nur 1x wählbar» und «Namen nicht sichtbar» (gleiche Gestaltung wie der Hinweis «beendet»; per JS gefüllt) -->
+    <div class="closed-note poll-note" id="oneNote" role="note" hidden><span class="tsi tsi-check" aria-hidden="true"></span><div class="closed-note-txt"><strong data-i="oneNoteH"></strong><span data-i="oneNoteT"></span></div></div><?php /* seit 2.151.0: «Pro Person nur eine Option» ohne Platzvergabe */ ?>
     <div class="closed-note poll-note" id="slotNote" role="note" hidden><span class="tsi tsi-lock" aria-hidden="true"></span><div class="closed-note-txt"><strong data-i="slotNoteH"></strong><span id="slotNoteText"></span></div></div>
     <div class="closed-note poll-note" id="namesNote" role="note" hidden><span class="tsi tsi-eye" aria-hidden="true"></span><div class="closed-note-txt"><strong data-i="namesNoteH"></strong><span id="namesNoteText"></span></div></div>
     <div class="closed-note" id="closedNote" role="note" hidden><span class="tsi tsi-lock" aria-hidden="true"></span><div class="closed-note-txt"><strong data-i="closed"></strong><span data-i="closedNote"></span></div></div>
@@ -603,6 +613,16 @@ if (!\FreiLine\Component\Terminsuche\Site\Service\Lang::isLiveHost(\Joomla\CMS\U
         <label class="pv-chk" id="pvOneRow"><input type="checkbox" id="pvOne"><span data-i="pvOne"></span></label>
         <div class="pv-scale" id="pvScaleRow"><label for="pvScale" data-i="pvScale"></label><span class="pv-scale-in"><input type="number" id="pvScale" min="30" max="200" step="5" value="100" inputmode="numeric" aria-describedby="pvScaleHint"><span class="pv-scale-u" aria-hidden="true">%</span></span></div>
         <p class="hint pv-scale-hint" id="pvScaleHint" data-i="pvScaleHint"></p>
+      </fieldset>
+      <?php /* Seit 2.151.0: Sortieren und Filtern (Teilnehmende und Spalten); nur Darstellung im Browser */ ?>
+      <fieldset class="pv-fs pv-flt" id="pvFltFs"><legend data-i="pvFlt"></legend>
+        <div class="field pv-f"><label for="pvSort" data-i="pvSortP"></label><select id="pvSort"><option value="in" data-i="pvSortIn"></option><option value="az" data-i="pvSortAz"></option><option value="za" data-i="pvSortZa"></option></select></div>
+        <div class="field pv-f"><label for="pvFName" data-i="filterName"></label><input type="search" id="pvFName" maxlength="80" autocomplete="off" enterkeyhint="search" data-i-placeholder="filterNamePh"></div>
+        <div class="field pv-f" id="pvFOptRow"><label for="pvFOpt" data-i="filterOption"></label><select id="pvFOpt"></select></div>
+        <div class="field pv-f" id="pvFVoteRow"><label for="pvFVote" data-i="filterVote"></label><select id="pvFVote"></select></div>
+        <div class="field pv-f" id="pvColSortRow"><label for="pvColSort" data-i="pvColSort"></label><select id="pvColSort"><option value="in" data-i="pvColIn"></option><option value="yes" data-i="pvColYes"></option></select></div>
+        <div class="field pv-f" id="pvColsRow"><span class="pv-fl" id="pvColsL" data-i="pvCols"></span><div class="pv-cols" id="pvCols" role="group" aria-labelledby="pvColsL"></div></div>
+        <button type="button" class="btn btn-ghost btn-sm pv-reset" id="pvFReset" data-i="pvFReset" hidden></button>
       </fieldset>
       <p class="hint pv-hint" id="pvHint" role="status" aria-live="polite" hidden></p>
       <p class="hint" id="pvPages" role="status" aria-live="polite"></p>

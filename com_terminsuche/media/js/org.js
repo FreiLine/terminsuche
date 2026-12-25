@@ -941,6 +941,24 @@
     await saveTeamVault(team, function (v) { v.items = [e].concat(v.items.filter(function (x) { return x.id !== e.id; })); return v; });
   }
 
+  /** Seit 2.151.0: Gelöschte Umfrage bzw. Terminsuche aus allen lesbaren Team-Ablagen dieses Kontos entfernen (alle Ordner). Best effort:
+      Ein Team, das nicht gespeichert werden kann, bremst die anderen nicht. Kein neues Tresorfeld, gleicher Weg wie «Aus Ablage entfernen».
+      Rückgabe: Anzahl bereinigter Teams. BACKWARD COMPATIBILITY: ohne Organisation oder ohne Treffer passiert nichts. */
+  async function forget(host, id) {
+    if (host) H = host;
+    if (!H || !H.user || !H.user() || typeof id !== 'string' || !id) return 0;
+    if (!S.loaded || S.dataUser !== H.user()) { try { await loadAll(); } catch (e) { return 0; } }
+    if (!S.org) return 0;
+    var n = 0;
+    for (var i = 0; i < S.order.length; i++) {
+      var t = S.teams[S.order[i]];
+      if (!t || !t.tk || !t.vault || !t.vault.items.some(function (x) { return x.id === id; })) continue;
+      try { await saveTeamVault(t, function (x) { x.items = x.items.filter(function (z) { return z.id !== id; }); return x; }); n++; } catch (e) { /* nächstes Team */ }
+    }
+    if (n && ctl.root && document.contains(ctl.root)) { try { draw(); } catch (e) { /* Ansicht zeichnet beim nächsten Mal neu */ } }
+    return n;
+  }
+
   /** Ordner samt Unterordnern löschen (nur Org-Admin/Team-Admin). Umfragen rücken in den übergeordneten Ordner bzw. ohne Ordner; keine Umfrage geht verloren. */
   async function deleteFolder(team, id) {
     if (!canAdminTeam(team.id)) throw Object.assign(new Error('forbidden'), { code: 'forbidden' });
@@ -2434,6 +2452,6 @@
     if (!/^#org=/.test(location.hash)) return; S.invite = readInvite(); if (ctl.root && H) { draw(); }
   });
   readJoin(); // seit 2.105.0: Beitrittslink sofort übernehmen (auch vor der Anmeldung), Fragment aus der Adresszeile entfernen
-  window.TSU_ORG = { text: function (host, key) { H = host; return tr(key); }, mount: mount, saveBox: saveBox, toolInit: toolInit, picker: picker, selected: getSel, fileEntry: fileEntry, saveTemplate: saveTemplate, pending: pendingNew, clearPending: clearNew, inviteNote: inviteNote, inviteText: inviteText, inviteCard: inviteCard, visIndex: visIndex, _crypto: { genEcdh: genEcdh, wrapKeyFor: wrapKeyFor, unwrapKeyWith: unwrapKeyWith, seal: seal, open: open, sealJoin: sealJoin, openJoin: openJoin, joinNew: joinNew, joinLookup: joinLookup, joinFmt: joinFmt } };
+  window.TSU_ORG = { text: function (host, key) { H = host; return tr(key); }, mount: mount, saveBox: saveBox, toolInit: toolInit, picker: picker, selected: getSel, fileEntry: fileEntry, saveTemplate: saveTemplate, pending: pendingNew, clearPending: clearNew, inviteNote: inviteNote, inviteText: inviteText, inviteCard: inviteCard, visIndex: visIndex, forget: forget, _crypto: { genEcdh: genEcdh, wrapKeyFor: wrapKeyFor, unwrapKeyWith: unwrapKeyWith, seal: seal, open: open, sealJoin: sealJoin, openJoin: openJoin, joinNew: joinNew, joinLookup: joinLookup, joinFmt: joinFmt } };
   try { document.dispatchEvent(new Event('tsu-org-ready')); } catch (e) { /* ignorieren */ }
 })();

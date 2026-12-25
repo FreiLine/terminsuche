@@ -91,7 +91,7 @@ verifyWarn:'Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link in d
 comfortH:'Wie soll sich dein Passwort zurücksetzen lassen?',sliderMax:'Ultra-sicher',sliderComfort:'Super-sicher',sliderMaxSub:'Zero-Knowledge-Konto',sliderComfortSub:'Komfort-Konto',sliderComfortNote:'Wie gewohnt, mit erhöhtem Schweizer Datenschutz',comfortDescMax:'Dein Schlüssel wird in deinem Browser erzeugt und nicht bei uns gespeichert. Damit wir ihn dir per E-Mail zustellen können, läuft er einmal kurz über unseren Server – in diesem Moment könnte der Betreiber ihn theoretisch einsehen. Danach liegt er nur noch in deinem Postfach. Geht die Schlüssel-Mail verloren, kann dein Konto nicht wiederhergestellt werden. Noch strenger ist ein Konto ohne E-Mail: Dort verlässt der Schlüssel deinen Browser nie.',comfortDescComfort:'Dein Schlüssel wird in deinem Browser erzeugt, läuft einmal über unseren Server (für die E-Mail) und wird dort verschlüsselt hinterlegt, solange das Konto besteht. So kannst du dein Passwort jederzeit per E-Mail-Link zurücksetzen. Der Betreiber hat damit aber technisch jederzeit die Möglichkeit, den Schlüssel zu entschlüsseln und deine gespeicherten Admin-Links zu lesen. Empfohlen nur, wenn dir Bequemlichkeit wichtiger ist als maximale Privatsphäre.',forgotMailH:'Per E-Mail zurücksetzen',forgotMailText:'Nur für Komfort-Konten («Super-sicher»): Wir senden dir einen Link zum Zurücksetzen an deine E-Mail-Adresse.',forgotMailBtn:'Link per E-Mail senden',forgotMailSent:'Falls ein Komfort-Konto mit dieser Adresse existiert, haben wir einen Link gesendet.',typeInfoComfort:'Komfort-Konto mit E-Mail («Super-sicher»). Ein Passwort-Reset per E-Mail-Link ist möglich. Dein Schlüssel liegt verschlüsselt auf dem Server. Der Betreiber könnte deine Daten technisch lesen.',modeH:'Sicherheitsstufe',modeToComfort:'Auf «Super-sicher» umstellen',modeToMax:'Auf «Ultra-sicher» umstellen',modeComfortText:'Dein Konto ist «Super-sicher» (Komfort-Konto). Dein Schlüssel liegt verschlüsselt auf dem Server. Du kannst dein Passwort per E-Mail-Link zurücksetzen. Der Betreiber könnte deinen Tresor aber technisch lesen.',modeMaxText:'Dein Konto ist «Ultra-sicher» (Zero-Knowledge-Konto). Wir speichern deinen Schlüssel nicht. Er läuft nur beim Versand der Schlüssel-Mail einmal kurz über unseren Server. Ein Reset per E-Mail-Link ist deshalb nicht möglich. Du brauchst deine Schlüssel-Mail.',confirmToComfort:'Auf «Super-sicher» umstellen? Dein Schlüssel läuft einmal über unseren Server und wird dort verschlüsselt hinterlegt. Der Betreiber könnte deine Admin-Links dadurch technisch lesen. Du erhältst eine neue Schlüssel-Mail.',confirmToMax:'Auf «Ultra-sicher» umstellen? Die hinterlegte Kopie wird gelöscht. Du erhältst eine neue Schlüssel-Mail. Der alte Schlüssel wird ungültig.',modeChanged:'Gespeichert. Wir haben dir eine neue Schlüssel-Mail gesendet.',errComfort:'Komfort-Konten sind auf diesem Server nicht verfügbar.',typeInfoMail:'Zero-Knowledge-Konto mit E-Mail («Ultra-sicher»). Dein Ersatzschlüssel liegt in deinem Postfach. Wir speichern ihn nicht. Er lief nur einmal kurz über unseren Server, um dir die Mail zu senden.',typeInfoZk:'Zero-Knowledge-Konto ohne E-Mail. Dein Ersatzschlüssel ist ein Code. Der Schlüssel verlässt deinen Browser nie. Nicht einmal wir können deine Daten lesen.',
 keyMailText:'Schlüssel-Mail gelöscht oder verloren? Fordere eine neue an. Die alte Mail wird dabei ungültig.',keyMailBtn:'Neue Schlüssel-Mail senden',
 accLogin:'Anmelden',accRegister:'Konto erstellen',accRecover:'Passwort vergessen',accUser:'Benutzername',accUserHint:'3–40 Zeichen: Kleinbuchstaben, Zahlen, Punkt, Unterstrich, Bindestrich. Keine E-Mail-Adresse nötig.',
-accPw:'Passwort',accPw2:'Passwort wiederholen',accPwHint:'Mindestens 10 Zeichen. Wir können es nicht zurücksetzen – nur du mit deinem Wiederherstellungscode.',accCode:'Wiederherstellungscode',accNewPw:'Neues Passwort',
+accPw:'Passwort',accPw2:'Passwort wiederholen',accPwHint:'Mindestens 10 Zeichen. Wir können es nicht zurücksetzen. Das kannst nur du mit deinem Wiederherstellungscode.',accPwHintC:'Mindestens 10 Zeichen. Falls du es vergisst, kannst du es per E-Mail-Link zurücksetzen.',accPwHintM:'Mindestens 10 Zeichen. Wir können es nicht zurücksetzen. Falls du es vergisst, brauchst du den Link aus deiner Schlüssel-Mail.',accCode:'Wiederherstellungscode',accNewPw:'Neues Passwort',
 accWorking:'Wird verschlüsselt …',accPending:'Nach der Anmeldung wird «{title}» in deinem Konto gespeichert.',
 recH:'Dein Wiederherstellungscode',recText:'Mit diesem Code kannst du ein neues Passwort setzen, falls du deines vergisst. Er wird nur jetzt angezeigt. Bewahre ihn sicher auf (z. B. ausgedruckt oder im Passwort-Manager).',
 recDownload:'Als Textdatei speichern',recConfirm:'Ich habe den Code sicher aufbewahrt.',recContinue:'Weiter',
@@ -156,7 +156,7 @@ verifyWarn:'Dini E-Mail-Adrässe isch no nöd bestätigt. Mach de Link i de Schl
 comfortH:'Wie söll sich dis Passwort zrugsetze lah?',sliderMax:'Ultra-sicher',sliderComfort:'Super-sicher',sliderMaxSub:'Zero-Knowledge-Konto',sliderComfortSub:'Komfort-Konto',sliderComfortNote:'Wie gwohnt, mit erhöhtem Schwiizer Datenschutz',comfortDescMax:'Din Schlüssel wird i dim Browser erzüügt und nöd bi eus gspeicheret. Damit mir en dir per E-Mail chönd zuestelle, louft er einisch churz über eusen Server – i dem Momänt chönnt de Betreiber en theoretisch ischaue. Danach liit er nur no i dim Postfach. Wenn d Schlüssel-Mail verlore gaht, chan s Konto nöd wiederhergstellt werde. Na strenger isch es Konto ohni E-Mail: Det verlaat de Schlüssel din Browser nie.',comfortDescComfort:'Din Schlüssel wird i dim Browser erzüügt, louft einisch über eusen Server (für d E-Mail) und wird det verschlüsslet hinterlegt, solangs s Konto git. So chasch dis Passwort jederziit per E-Mail-Link zrugsetze. De Betreiber het demit aber technisch jederziit d Möglichkeit, de Schlüssel z entschlüssle und dini gspeichereti Admin-Links z läse. Nur empfohle, wenn dir Bequemlichkeit wichtiger isch als maximali Privatsphäre.',forgotMailH:'Per E-Mail zrugsetze',forgotMailText:'Nur für Komfort-Konte («Super-sicher»): Mir schicked dir en Link zum Zrugsetze a dini E-Mail-Adrässe.',forgotMailBtn:'Link per E-Mail schicke',forgotMailSent:'Falls es Komfort-Konto mit dere Adrässe git, händ mir en Link gschickt.',typeInfoComfort:'Komfort-Konto mit E-Mail («Super-sicher»). En Passwort-Reset per E-Mail-Link isch möglich. Din Schlüssel liit verschlüsslet uf em Server. De Betreiber chönnt dini Date technisch läse.',modeH:'Sicherheitsstufe',modeToComfort:'Uf «Super-sicher» umstelle',modeToMax:'Uf «Ultra-sicher» umstelle',modeComfortText:'Dis Konto isch «Super-sicher» (Komfort-Konto). Din Schlüssel liit verschlüsslet uf em Server. Du chasch dis Passwort per E-Mail-Link zrugsetze. De Betreiber chönnt din Tresor aber technisch läse.',modeMaxText:'Dis Konto isch «Ultra-sicher» (Zero-Knowledge-Konto). Mir speicheret din Schlüssel nöd. Er louft nur bim Versand vo de Schlüssel-Mail einisch churz über eusen Server. En Reset per E-Mail-Link isch drum nöd möglich. Du bruchsch dini Schlüssel-Mail.',confirmToComfort:'Uf «Super-sicher» umstelle? Din Schlüssel louft einisch über eusen Server und wird det verschlüsslet hinterlegt. De Betreiber chönnt dini Admin-Links demit technisch läse. Du überchunnsch e neui Schlüssel-Mail.',confirmToMax:'Uf «Ultra-sicher» umstelle? D hinterlegti Kopie wird glöscht. Du überchunnsch e neui Schlüssel-Mail. De alt Schlüssel wird ungültig.',modeChanged:'Gspeicheret. Mir händ dir e neui Schlüssel-Mail gschickt.',errComfort:'Komfort-Konte sind uf dem Server nöd verfüegbar.',typeInfoMail:'Zero-Knowledge-Konto mit E-Mail («Ultra-sicher»). Din Ersatzschlüssel isch i dim Postfach. Mir speicheret en nöd. Er isch nur einisch churz über eusen Server glaufe, zum dir d Mail z schicke.',typeInfoZk:'Zero-Knowledge-Konto ohni E-Mail. Din Ersatzschlüssel isch en Code. De Schlüssel verlaat din Browser nie. Nöd emal mir chönd dini Date läse.',
 keyMailText:'Schlüssel-Mail glöscht oder verlore? Forder e neui aa. Di alt Mail wird debii ungültig.',keyMailBtn:'Neui Schlüssel-Mail schicke',
 accLogin:'Aamälde',accRegister:'Konto erstelle',accRecover:'Passwort vergässe',accUser:'Benutzername',accUserHint:'3–40 Zeiche: Chliibuechstabe, Zahle, Punkt, Understrich, Bindestrich. Kei E-Mail-Adrässe nötig.',
-accPw:'Passwort',accPw2:'Passwort widerhole',accPwHint:'Mindeschtens 10 Zeiche. Mir chönd s nöd zruggsetze – nur du mit dim Widerherstelligscode.',accCode:'Widerherstelligscode',accNewPw:'Neus Passwort',
+accPw:'Passwort',accPw2:'Passwort widerhole',accPwHint:'Mindeschtens 10 Zeiche. Mir chönd s nöd zruggsetze. Das chasch nume du mit dim Widerherstelligscode.',accPwHintC:'Mindeschtens 10 Zeiche. Falls du s vergissisch, chasch es per E-Mail-Link zruggsetze.',accPwHintM:'Mindeschtens 10 Zeiche. Mir chönd s nöd zruggsetze. Falls du s vergissisch, bruchsch de Link us dinere Schlüssel-Mail.',accCode:'Widerherstelligscode',accNewPw:'Neus Passwort',
 accWorking:'Wird verschlüsslet …',accPending:'Nach em Aamälde wird «{title}» i dim Konto gspeicheret.',
 recH:'Din Widerherstelligscode',recText:'Mit dem Code chasch es neus Passwort setze, falls du dis vergisch. Er wird nur jetzt aazeigt. Bhalt en sicher uf (z. B. usdruckt oder im Passwort-Manager).',
 recDownload:'Als Textdatei speichere',recConfirm:'Ich ha de Code sicher ufbhalte.',recContinue:'Wiiter',
@@ -280,6 +280,9 @@ Object.assign(I18N.ch,{"depBtn": "↳ Nachfrag", "depBtnN": "↳ Nachfrag ({n})"
 /* Abschnitte (Seiten) und Fortschrittsbalken (seit 2.120.0) */
 Object.assign(I18N.de,{"secAdd": "+ Abschnitt (neue Seite)", "secN": "Abschnitt {n}", "secFirst": "Erste Seite", "secSub": "Neue Seite – Teilnehmende klicken vorher auf «Weiter».", "secTitle": "Titel des Abschnitts (optional)", "secDesc": "Beschreibung des Abschnitts (optional)", "secDel": "Abschnitt entfernen – die Fragen bleiben erhalten", "secEmpty": "Füge jetzt unten eine Frage hinzu. Sie erscheint auf dieser neuen Seite.", "fpNext": "Weiter", "fpPrev": "Zurück", "fpPage": "Seite {n} von {m}", "fpAria": "Fortschritt", "fpPct": "{n} %", "fpText": "{p} % beantwortet"});
 Object.assign(I18N.ch,{"secAdd": "+ Abschnitt (neui Siite)", "secN": "Abschnitt {n}", "secFirst": "Erschti Siite", "secSub": "Neui Siite – Teilnehmende klicked vorher uf «Wiiter».", "secTitle": "Titel vom Abschnitt (optional)", "secDesc": "Beschriibig vom Abschnitt (optional)", "secDel": "Abschnitt entferne – d Frage blibed erhalte", "secEmpty": "Füeg jetzt une e Frag dezue. Si erschiint uf dere neue Siite.", "fpNext": "Wiiter", "fpPrev": "Zrugg", "fpPage": "Siite {n} vo {m}", "fpAria": "Fortschritt", "fpPct": "{n} %", "fpText": "{p} % beantwortet"});
+// seit 2.151.0: Sortieren/Filtern im Ausdruck, Löschen aus der Liste, Aufräumen gelöschter Einträge (de/ch hier, alle Sprachen in media/i18n/survey.<Sprache>.json)
+Object.assign(I18N.de,{"pvFlt": "Sortieren und filtern", "pvFrom": "Von", "pvTo": "Bis", "pvAllDays": "Alle Tage", "pvSubQ": "Teilgruppe nach Antwort", "pvSubAll": "Alle Antworten", "pvSubO": "Nur Personen mit der Antwort", "pvSubPick": "Antwort wählen …", "pvSubMeta": "Teilgruppe: {q} = {o}", "pvOptSort": "Antwortoptionen sortieren", "pvOptIn": "Wie erfasst", "pvOptCnt": "Nach Häufigkeit", "pvQs": "Fragen im Ausdruck", "pvFReset": "Sortierung und Filter zurücksetzen", "pvCountF": "Antworten: {n} von {m}", "delEntryS": "Umfrage löschen", "delEntryT": "Terminsuche löschen", "delEntryAriaS": "Umfrage «{t}» löschen", "delEntryAriaT": "Terminsuche «{t}» löschen", "delEntryAskS": "Umfrage «{t}» endgültig löschen? Alle Antworten werden gelöscht. Das lässt sich nicht rückgängig machen.", "delEntryAskT": "Terminsuche «{t}» endgültig löschen? Alle Antworten werden gelöscht. Das lässt sich nicht rückgängig machen.", "delEntryOk": "Endgültig löschen", "delEntrySkip": "Löschen nicht möglich. Der gespeicherte Admin-Link ist nicht mehr gültig. Du kannst den Eintrag mit «Aus Liste entfernen» entfernen.", "delEntryDoneS": "Umfrage gelöscht.", "delEntryDoneT": "Terminsuche gelöscht.", "goneRemoved": "Diese Umfrage wurde gelöscht oder ist abgelaufen. Sie steht nicht mehr in deiner Liste."});
+Object.assign(I18N.ch,{"pvFlt": "Sortiere und filtere", "pvFrom": "Vo", "pvTo": "Bis", "pvAllDays": "Alli Täg", "pvSubQ": "Teilgruppe nach Antwort", "pvSubAll": "Alli Antworte", "pvSubO": "Nur Persone mit de Antwort", "pvSubPick": "Antwort wähle …", "pvSubMeta": "Teilgruppe: {q} = {o}", "pvOptSort": "Antwortoptione sortiere", "pvOptIn": "Wie erfasst", "pvOptCnt": "Nach Hüüfigkeit", "pvQs": "Frage im Uusdruck", "pvFReset": "Sortierig und Filter zruggsetze", "pvCountF": "Antworte: {n} vo {m}", "delEntryS": "Umfrag lösche", "delEntryT": "Terminsuechi lösche", "delEntryAriaS": "Umfrag «{t}» lösche", "delEntryAriaT": "Terminsuechi «{t}» lösche", "delEntryAskS": "Umfrag «{t}» definitiv lösche? Alli Antworte wärded glöscht. Das chasch nöd rückgängig mache.", "delEntryAskT": "Terminsuechi «{t}» definitiv lösche? Alli Antworte wärded glöscht. Das chasch nöd rückgängig mache.", "delEntryOk": "Definitiv lösche", "delEntrySkip": "Lösche nöd möglich. De gspeicheret Admin-Link isch nüme gültig. Du chasch de Iitrag mit «Us Lischte entferne» entferne.", "delEntryDoneS": "Umfrag glöscht.", "delEntryDoneT": "Terminsuechi glöscht.", "goneRemoved": "Die Umfrag isch glöscht oder abgloffe. Si staht nüme i dinere Lischte."});
 /* Laufende Umfrage bearbeiten, gleicher Link (seit 2.131.0; de/ch eingebaut, fr/it/en aus i18n/survey.*.json) */
 Object.assign(I18N.de,{"editForm": "Umfrage bearbeiten", "editH": "Umfrage bearbeiten", "editSave": "Änderungen speichern", "editCancel": "Abbrechen", "editSaving": "Wird gespeichert …", "editHintT": "Du bearbeitest «{t}».", "editHintLinks": "Teilnehmer- und Admin-Link bleiben gleich. Bisherige Antworten bleiben erhalten.", "editHintNewQ": "Neue Fragen sind bei bisherigen Antworten leer. Bei Fragen mit Antworten lässt sich der Fragetyp nur noch eingeschränkt ändern.", "editTypeLocked": "Fragetyp gesperrt: {n} Antwort(en) vorhanden.", "editTypeLimited": "{n} Antwort(en) vorhanden: nur Fragetypen mit gleichem Antwortformat wählbar.", "editRmConfirm": "Diese Fragen bzw. Optionen haben bereits Antworten und werden entfernt:\n{list}\n\nDie Antworten werden danach nicht mehr angezeigt, ausgewertet oder exportiert. Fortfahren?", "editLeave": "Deine Änderungen sind noch nicht gespeichert. Verwerfen und zurück zur Auswertung?", "editSaved": "Änderungen gespeichert. Die Links bleiben gleich.", "editFail": "Das hat nicht geklappt. Bitte lade die Seite neu und versuche es nochmals.", "optRemoved": "(entfernte Option)"});
 Object.assign(I18N.ch,{"editForm": "Umfrag bearbeite", "editH": "Umfrag bearbeite", "editSave": "Änderige speichere", "editCancel": "Abbräche", "editSaving": "Wird gspeicheret …", "editHintT": "Du bearbeitisch «{t}».", "editHintLinks": "Teilnehmer- und Admin-Link bliibed glich. Bisherigi Antworte bliibed erhalte.", "editHintNewQ": "Neui Frage sind bi bisherige Antworte leer. Bi Frage mit Antworte chasch de Fragetyp nur no iigschränkt ändere.", "editTypeLocked": "Fragetyp gsperrt: {n} Antwort(e) da.", "editTypeLimited": "{n} Antwort(e) da: nur Fragetype mit glichem Antwortformat wählbar.", "editRmConfirm": "Die Frage bzw. Optione händ scho Antworte und werded entfernt:\n{list}\n\nD Antworte werded nachher nüme aazeigt, usgwärtet oder exportiert. Wiitermache?", "editLeave": "Dini Änderige sind no nöd gspeicheret. Verwerfe und zrugg zur Uswärtig?", "editSaved": "Änderige gspeicheret. D Links bliibed glich.", "editFail": "Das het nöd klappt. Bitte lad d Siite neu und probier nomal.", "optRemoved": "(entfernti Option)"});
@@ -2114,7 +2117,7 @@ $('btnDelete').addEventListener('click',async()=>{
   if(!await TSU_CONFIRM(t('confirmDelete')))return; // seit 2.132.6: Dialog im Design statt confirm()
   try{
     await api('delete',{body:{id:state.id,token:state.token}});
-    if(state.acc&&state.acc.forms.some(e=>e.id===state.id)){const id=state.id;try{await accUpdate(fs=>fs.filter(e=>e.id!==id));}catch(e){}}
+    await accForgetLocal(state.id); // seit 2.151.0: auch aus den Team-Ordnern (vorher nur aus der eigenen Liste)
     toast(t('deleted'));go(state.acc?TSU.routes.account:PATH_CREATE);
   }catch(e){toast(errMsg(e));}
 });
@@ -2289,7 +2292,46 @@ function qrSvg(text){
    printSheet() bleibt für den Ausdruck der persönlichen Auswertung unverändert bestehen.
    BROWSER-KOMPATIBILITAET: Querformat über benannte Seiten (@page ps2land) – Browser ohne «page»-Eigenschaft drucken hochformatig, das Blatt passt sich an.
    Das Blatt bleibt in jedem Farbmodus hell (feste Farben, keine Variablen, die im Dunkelmodus wechseln). */
-const PV={land:null,texts:true,qr:true,one:false,scale:100,_obs:null,_opener:null};
+const PV={land:null,texts:true,qr:true,one:false,scale:100,_obs:null,_opener:null,
+  hideQ:new Set(),from:'',to:'',optSort:'in',subQ:'',subO:''}; // seit 2.151.0: Fragen, Zeitraum, Sortierung, Teilgruppe (nur im Speicher)
+/* ---------- Seit 2.151.0: Sortieren und Filtern im Ausdruck ----------
+   Fragen ein-/ausblenden, Zeitraum (Eingangstag der Antwort, Feld d), Antwortoptionen nach Häufigkeit sortieren (Farbe bleibt bei der Option),
+   Teilgruppe «nur Personen mit Antwort Y bei Frage X». Alle Zahlen im Blatt beziehen sich auf die gefilterten Antworten.
+   DATENSCHUTZ: rein im Browser aus den bereits entschlüsselten Antworten; nichts wird gespeichert oder gesendet.
+   BACKWARD COMPATIBILITY: Standardwerte ergeben genau das bisherige Blatt; Antworten ohne Eingangstag fallen nur bei gesetztem Zeitraum weg. */
+const pvSubQs=()=>(state.form?state.form.questions:[]).filter(q=>(CHOICE.includes(q.type)||q.type==='image')&&Array.isArray(q.options)&&q.options.length);
+function pvFiltR(R){
+  const a=PV.from,b=PV.to,lo=a&&b&&a>b?b:a,hi=a&&b&&a>b?a:b,sq=PV.subQ?pvSubQs().find(q=>q.id===PV.subQ):null;
+  return R.filter(r=>{
+    const d=String(r.d||'');
+    if(lo&&!(d>=lo))return false;
+    if(hi&&!(d&&d<=hi))return false;
+    if(sq&&PV.subO){const v=r.a&&r.a[sq.id];if(!(Array.isArray(v)?v.includes(PV.subO):v===PV.subO))return false;}
+    return true;
+  });
+}
+function pvActive(){return PV.hideQ.size>0||!!PV.from||!!PV.to||PV.optSort!=='in'||!!(PV.subQ&&PV.subO);}
+function pvFltRender(){
+  const f=state.form,fs=$('pvFltFs');if(!f||!fs)return;
+  const R=state.responses||[];fs.hidden=!R.length;if(!R.length)return;
+  const lb=qLabels(f.questions),cut=x=>{x=String(x||'');return x.length>70?x.slice(0,69)+'…':x;};
+  const days=[...new Set(R.map(r=>String(r.d||'')).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
+  const dOpt=sel=>'<option value="">'+esc(t('pvAllDays'))+'</option>'+days.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+esc(fmtDay(d)||d)+'</option>').join('');
+  if(!days.includes(PV.from))PV.from='';if(!days.includes(PV.to))PV.to='';
+  $('pvFrom').innerHTML=dOpt(PV.from);$('pvTo').innerHTML=dOpt(PV.to);$('pvPerRow').hidden=days.length<2;
+  const sqs=pvSubQs();
+  $('pvSubQ').innerHTML='<option value="">'+esc(t('pvSubAll'))+'</option>'+sqs.map(q=>'<option value="'+esc(q.id)+'">'+esc(cut(lb[f.questions.indexOf(q)]+'. '+q.title))+'</option>').join('');
+  if(!sqs.some(q=>q.id===PV.subQ)){PV.subQ='';PV.subO='';}$('pvSubQ').value=PV.subQ;$('pvSubRow').hidden=!sqs.length;
+  const sq=sqs.find(q=>q.id===PV.subQ);
+  if(sq){$('pvSubO').innerHTML='<option value="">'+esc(t('pvSubPick'))+'</option>'+sq.options.map((o,j)=>'<option value="'+esc(o.id)+'">'+esc(cut(o.label||('#'+(j+1))))+'</option>').join('');if(!sq.options.some(o=>o.id===PV.subO))PV.subO='';$('pvSubO').value=PV.subO;}
+  $('pvSubORow').hidden=!sq;
+  $('pvOptSort').value=PV.optSort;
+  [...PV.hideQ].forEach(id=>{if(!f.questions.some(q=>q.id===id))PV.hideQ.delete(id);});
+  const box=$('pvQs');box.innerHTML=f.questions.map((q,i)=>'<label class="pv-chk pv-col"><input type="checkbox" data-pvq="'+esc(q.id)+'"'+(PV.hideQ.has(q.id)?'':' checked')+'><span>'+esc(cut(lb[i]+'. '+q.title))+'</span></label>').join('');
+  const left=f.questions.length-PV.hideQ.size;box.querySelectorAll('input').forEach(x=>{x.disabled=x.checked&&left<=1;}); // mindestens eine Frage bleibt
+  $('pvQsRow').hidden=f.questions.length<2;
+  $('pvFReset').hidden=!pvActive();
+}
 const PV_ONE_MIN=0.3,PV_ONE_WARN=0.7;
 function pvIsIOS(){
   /* BROWSER-KOMPATIBILITAET: iPhone/iPad (alle iOS-Browser nutzen WebKit; iPadOS meldet sich als «Macintosh» mit Touch). */
@@ -2307,12 +2349,12 @@ function pvDonut(rows,total){
   svg.appendChild(pvSvg('circle',{cx:60,cy:60,r:42,fill:'none',stroke:'#EFEDFB','stroke-width':16}));
   const g=pvSvg('g',{transform:'rotate(-90 60 60)'}),used=rows.filter(r=>r.count>0).length;let off=0;
   rows.forEach((r,j)=>{if(r.count>0&&total){const frac=r.count/total,len=Math.max(frac*100-(used>1?1.4:0),.2);
-    g.appendChild(pvSvg('circle',{cx:60,cy:60,r:42,fill:'none',stroke:CH_COLORS[j%CH_COLORS.length],'stroke-width':16,pathLength:100,'stroke-dasharray':len.toFixed(2)+' 100','stroke-dashoffset':(-off*100).toFixed(2)}));off+=frac;}});
+    g.appendChild(pvSvg('circle',{cx:60,cy:60,r:42,fill:'none',stroke:CH_COLORS[(r.ci??j)%CH_COLORS.length],'stroke-width':16,pathLength:100,'stroke-dasharray':len.toFixed(2)+' 100','stroke-dashoffset':(-off*100).toFixed(2)}));off+=frac;}});
   svg.appendChild(g);
   const tx=pvSvg('text',{x:60,y:60,'text-anchor':'middle','dominant-baseline':'central','font-size':24,'font-weight':700,fill:'#4A33D1'});tx.textContent=String(total);svg.appendChild(tx); // seit 2.139.2: Design-System (nur Atkinson 400/700, Akzent dunkel #4A33D1)
   fig.appendChild(svg);box.appendChild(fig);
   const ul=pvEl('ul','ps3-leg');
-  rows.forEach((r,j)=>{const li=pvEl('li'),sw=pvEl('i');sw.style.background=CH_COLORS[j%CH_COLORS.length];li.appendChild(sw);li.appendChild(pvEl('span',null,r.label));li.appendChild(pvEl('b',null,r.count+' · '+pctOf(r.count,total)+' %'));ul.appendChild(li);});
+  rows.forEach((r,j)=>{const li=pvEl('li'),sw=pvEl('i');sw.style.background=CH_COLORS[(r.ci??j)%CH_COLORS.length];li.appendChild(sw);li.appendChild(pvEl('span',null,r.label));li.appendChild(pvEl('b',null,r.count+' · '+pctOf(r.count,total)+' %'));ul.appendChild(li);});
   box.appendChild(ul);return box;
 }
 function pvBars(rows,total){
@@ -2321,7 +2363,7 @@ function pvBars(rows,total){
     const row=pvEl('div','ps3-hb-row'),lbl=pvEl('div','ps3-hb-lbl'),src=r.img?safeImg(r.img):'';
     if(src){const im=document.createElement('img');im.alt='';im.src=src;lbl.appendChild(im);}
     lbl.appendChild(pvEl('span',null,r.label));row.appendChild(lbl);
-    const tr=pvEl('div','ps3-hb-track'),fill=pvEl('i');fill.style.width=(total?r.count/total*100:0).toFixed(1)+'%';fill.style.background=CH_COLORS[j%CH_COLORS.length];tr.appendChild(fill);row.appendChild(tr);
+    const tr=pvEl('div','ps3-hb-track'),fill=pvEl('i');fill.style.width=(total?r.count/total*100:0).toFixed(1)+'%';fill.style.background=CH_COLORS[(r.ci??j)%CH_COLORS.length];tr.appendChild(fill);row.appendChild(tr);
     row.appendChild(pvEl('b','ps3-hb-val',r.count+' · '+pctOf(r.count,total)+' %'));box.appendChild(row);
   });
   return box;
@@ -2348,7 +2390,10 @@ function pvChart(q,s){
 /* Eine Frage als Karte: oberer Teil (Titel, Angaben, Kennzahlen, Diagramm) bleibt immer zusammen; Freitext-Antworten sind einzelne Zeilen und dürfen
    auf die nächste Seite umbrechen (dort mit «Fortsetzung» beschriftet). */
 function pvCard(q,i,R,lb){
-  const s=summaryData(q,R),qs=state.form.questions,card=pvEl('div','ps3-q'+(q.showIf?' ps3-dep':'')),top=pvEl('div','ps3-qtop');
+  const s=summaryData(q,R),qs=state.form.questions;
+  // Seit 2.151.0: Antwortoptionen nach Häufigkeit (nur Auswahl-, Bild- und Datumsfragen; Skalen bleiben in ihrer Reihenfolge). ci = ursprüngliche Farbe.
+  if(PV.optSort==='cnt'&&s.rows&&(CHOICE.includes(q.type)||q.type==='image'||q.type==='date'))s.rows=s.rows.map((r,j)=>Object.assign({},r,{ci:j})).sort((a,b)=>b.count-a.count||a.ci-b.ci);
+  const card=pvEl('div','ps3-q'+(q.showIf?' ps3-dep':'')),top=pvEl('div','ps3-qtop');
   let dm='';if(q.showIf){const p=qs.find(x=>x.id===q.showIf.q),j=p?p.options.findIndex(x=>x.id===q.showIf.o):-1;dm=' · '+t(q.grp?'depMetaA':'depMeta',{o:j>=0?(p.options[j].label||('#'+(j+1))):'?',n:p?lb[qs.indexOf(p)]:'?',g:q.grp||''});}
   const title=lb[i]+'. '+q.title;
   top.appendChild(pvEl('h2','ps3-qt',title));
@@ -2480,7 +2525,7 @@ function pvFitOne(root,land){
   }catch(e){return root;}
 }
 function pvBuild(mode,forceLand){
-  const f=state.form,R=state.responses||[],land=forceLand!==undefined?forceLand:PV.land===null?false:PV.land;
+  const f=state.form,R0=state.responses||[],R=pvFiltR(R0),land=forceLand!==undefined?forceLand:PV.land===null?false:PV.land;
   /* «Alles auf 1 Seite» ohne gewähltes Format: das Format mit dem grösseren Massstab (= lesbarere Schrift) wird gewählt. */
   if(PV.one&&PV.land===null&&forceLand===undefined){
     const a=pvBuild(mode,false);if(a._fitScale===1)return a;
@@ -2497,7 +2542,8 @@ function pvBuild(mode,forceLand){
   root._logo=logoImg;
   root.appendChild(pvEl('h1','ps2-title',f.title||''));
   const meta=pvEl('p','ps2-meta'),item=x=>{if(x)meta.appendChild(pvEl('span',null,x));};
-  item(t('pvCount',{n:R.length}));
+  item(R.length!==R0.length?t('pvCountF',{n:R.length,m:R0.length}):t('pvCount',{n:R.length})); // seit 2.151.0: gefiltert «n von m»
+  if(PV.subQ&&PV.subO){const q=pvSubQs().find(x=>x.id===PV.subQ),o=q&&q.options.find(x=>x.id===PV.subO);if(q&&o)item(t('pvSubMeta',{q:q.title,o:o.label||'?'}));}
   {const ds=R.map(r=>String(r.d||'')).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();if(ds.length){const a=fmtDay(ds[0]),z=fmtDay(ds[ds.length-1]);item(a===z?t('pvOn',{d:a}):t('pvPeriod',{a,b:z}));}}
   {const n=new Date(),z=x=>String(x).padStart(2,'0');item(t('pvAsOf',{d:z(n.getDate())+'.'+z(n.getMonth()+1)+'.'+n.getFullYear()}));}
   root.appendChild(meta);
@@ -2511,7 +2557,7 @@ function pvBuild(mode,forceLand){
   root.appendChild(pvEl('div','ps2-rule'));
   const body=pvEl('div','ps3-body'),lb=qLabels(f.questions);
   if(!R.length)body.appendChild(pvEl('p','ps3-empty',t('noResponses')));
-  else f.questions.forEach((q,i)=>body.appendChild(pvCard(q,i,R,lb)));
+  else f.questions.forEach((q,i)=>{if(!PV.hideQ.has(q.id))body.appendChild(pvCard(q,i,R,lb));}); // seit 2.151.0: ausgeblendete Fragen fehlen im Blatt
   root.appendChild(body);
   const foot=pvEl('div','ps2-foot'),left=pvEl('div','ps2-foot-l');
   left.appendChild(pvEl('p','ps2-status',state.closed?t('pvClosed'):t('pvOpen')));
@@ -2546,6 +2592,7 @@ function pvFit(){
 function pvRender(){
   const f=state.form,paper=$('pvPaper');if(!f||!paper)return;
   paper.textContent='';const sheet=pvBuild('preview');paper.appendChild(sheet);
+  pvFltRender(); // seit 2.151.0
   const R=state.responses||[];
   $('pvTextsRow').hidden=!R.length||!f.questions.some(q=>!chartable(q)&&R.some(r=>depVisible(q,r.a)&&r.a[q.id]!==undefined&&r.a[q.id]!==''));
   const qrOk=!!sheet._qrOk;$('pvQrRow').hidden=!qrOk;
@@ -2560,6 +2607,7 @@ function pvOpen(){
   const d=$('pvDlg');if(!state.form||!d)return;
   pvInit();
   PV.land=null;PV.texts=true;PV.qr=true;PV.one=false;PV.scale=100;PV._opener=document.activeElement;
+  PV.hideQ=new Set();PV.from='';PV.to='';PV.optSort='in';PV.subQ='';PV.subO=''; // seit 2.151.0
   pvRender();
   if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else d.setAttribute('open','');
   pvFit();
@@ -2594,6 +2642,14 @@ function pvInit(){
   $('pvTexts').addEventListener('change',e=>{PV.texts=e.target.checked;pvRender();});
   $('pvQr').addEventListener('change',e=>{PV.qr=e.target.checked;pvRender();});
   $('pvOne').addEventListener('change',e=>{PV.one=e.target.checked;pvRender();});
+  // Seit 2.151.0: Sortieren und Filtern
+  $('pvFrom').addEventListener('change',e=>{PV.from=e.target.value;pvRender();});
+  $('pvTo').addEventListener('change',e=>{PV.to=e.target.value;pvRender();});
+  $('pvSubQ').addEventListener('change',e=>{PV.subQ=e.target.value;PV.subO='';pvRender();if(PV.subQ&&$('pvSubO'))$('pvSubO').focus();});
+  $('pvSubO').addEventListener('change',e=>{PV.subO=e.target.value;pvRender();});
+  $('pvOptSort').addEventListener('change',e=>{PV.optSort=e.target.value;pvRender();});
+  $('pvQs').addEventListener('change',e=>{const x=e.target.closest('[data-pvq]');if(!x)return;const id=x.dataset.pvq;if(x.checked)PV.hideQ.delete(id);else PV.hideQ.add(id);pvRender();const n=[...$('pvQs').querySelectorAll('[data-pvq]')].find(y=>y.dataset.pvq===id);if(n)n.focus();});
+  $('pvFReset').addEventListener('click',()=>{PV.hideQ=new Set();PV.from='';PV.to='';PV.optSort='in';PV.subQ='';PV.subO='';pvRender();$('pvFrom').focus();});
   const sf=$('pvScale');
   sf.addEventListener('input',()=>{const v=parseFloat(sf.value);if(isFinite(v)&&v>=30&&v<=200){PV.scale=Math.round(v);pvRender();}});
   sf.addEventListener('change',()=>{let v=parseFloat(sf.value);v=isFinite(v)?Math.min(200,Math.max(30,Math.round(v))):100;PV.scale=v;sf.value=String(v);pvRender();});
@@ -3152,7 +3208,9 @@ function renderAccList(){
     const note=!v?'':'<p class="acc-vis-note" id="'+nid+'" hidden>'+esc(v.me?t('visMeInfo'):t(v.teams.length>1?'visTeamInfoN':'visTeamInfo',{n:v.teams.map(x=>'«'+x.name+'»').join(', ')}))+'</p>';
     return '<div class="acc-item'+(exp?' expired':' acc-link')+'"><div'+(v?' class="acc-main"':'')+'><h3><span class="pill" style="margin-right:8px">'+esc(t(termin?'kindTermin':'kindSurvey'))+'</span>'+esc(e.title||'–')+'</h3>'+(v?'<div class="acc-meta">'+badges+meta+note+'</div>':meta)+'</div><div class="row">'+
       (exp?'':open)+
-      '<button class="btn btn-sm btn-ghost acc-rm" data-accremove="'+esc(e.id)+'">'+esc(t('removeFromList'))+'</button></div></div>';
+      '<button class="btn btn-sm btn-ghost acc-rm" data-accremove="'+esc(e.id)+'">'+esc(t('removeFromList'))+'</button>'+
+      /* Seit 2.151.0: Umfrage bzw. Terminsuche direkt löschen (quadratischer Knopf mit Papierkorb, Rückfrage im Design-Dialog) */
+      '<button type="button" class="btn btn-sm btn-ghost acc-del" data-accdel="'+esc(e.id)+'" aria-label="'+esc(t(termin?'delEntryAriaT':'delEntryAriaS',{t:e.title||'–'}))+'" title="'+esc(t(termin?'delEntryT':'delEntryS'))+'"><span class="tsi tsi-trash" aria-hidden="true"></span></button></div></div>';
   }).join('');
 }
 /* ===================== Dashboard-Tabs (seit 2.89.1) =====================
@@ -3684,7 +3742,10 @@ $('comfortSlider').addEventListener('input',updateComfortText);
   wrap.addEventListener('lostpointercapture',e=>{if(d&&e.pointerId===d.id)end(e,true);});
 })();
 
+/* Seit 2.152.1: Hinweis unter «Neues Passwort» (Kontoeinstellungen) je Kontoart: Komfort-Konto = E-Mail-Link, «Ultra-sicher» mit E-Mail = Schlüssel-Mail, ohne E-Mail = Wiederherstellungscode (Text wie bisher). */
+function renderPwHint(){const a=state.acc,h=$('pwHint');if(h&&a)h.textContent=t(a.type==='mail'?(a.comfort?'accPwHintC':'accPwHintM'):'accPwHint');}
 function renderModeBox(){
+  renderPwHint();
   const a=state.acc,show=!!(a&&a.type==='mail'&&state.features.mail&&(state.features.comfort||a.comfort));
   $('modeBox').hidden=!show;if(!show)return;
   $('modeText').textContent=t(a.comfort?'modeComfortText':'modeMaxText');
@@ -4052,10 +4113,43 @@ $('formDelAll').addEventListener('submit',async e=>{
   }catch(err){toast(errMsg(err));}
   finally{delAllBusy(false);}
 });
+/* ===================== Löschen direkt aus «Letzte Umfragen und Terminsuchen» (seit 2.151.0) =====================
+   Der Browser löscht die Umfrage bzw. Terminsuche mit dem Admin-Token aus dem Tresor (gleicher Weg wie «Mein Konto und alle Daten löschen»,
+   deleteEntryOnServer) und entfernt danach den Eintrag aus der Liste dieses Kontos und aus allen lesbaren Team-Ordnern (TSU_ORG.forget).
+   «Schon weg» (404) gilt als gelöscht. Verweigert der Server (403, Admin-Link ungültig), bleibt alles unverändert und es erscheint ein Hinweis.
+   ZERO-KNOWLEDGE: Listen anderer Konten kann dieser Browser nicht entschlüsseln. Diese räumen sich beim nächsten Öffnen selbst auf (accForgetGone). */
+async function accForgetLocal(id){
+  if(state.acc&&state.acc.forms.some(x=>x&&x.id===id)){try{await accUpdate(fs=>fs.filter(x=>x.id!==id));}catch(e){/* Liste bleibt; beim nächsten Öffnen erneut */}}
+  try{if(window.TSU_ORG&&TSU_ORG.forget)await TSU_ORG.forget(ORG_HOST,id);}catch(e){/* Team-Ordner: best effort */}
+}
+async function accDeleteEntry(id,btn){
+  const a=state.acc;if(!a||state.delBusy)return;
+  const en=a.forms.find(x=>x&&x.id===id);if(!en)return;
+  const termin=en.kind==='termin';
+  if(!await TSU_CONFIRM(t(termin?'delEntryAskT':'delEntryAskS',{t:en.title||'–'}),{ok:t('delEntryOk'),danger:true}))return;
+  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');}
+  try{
+    const r=en.tok?await deleteEntryOnServer(en):'skip';
+    if(r==='fail'){toast(t('errNet'));return;}
+    if(r==='skip'){toast(t('delEntrySkip'));return;}
+    await accForgetLocal(id);
+    renderAccount();toast(t(termin?'delEntryDoneT':'delEntryDoneS'));
+    {const f=document.querySelector('#accList .acc-open,#accVisFilter button,.dash-new .btn');if(f)try{f.focus({preventScroll:true});}catch(x){}} // Fokus nicht ins Leere fallen lassen
+  }finally{if(btn&&document.contains(btn)){btn.disabled=false;btn.removeAttribute('aria-busy');}}
+}
+/* Seit 2.151.0: Meldet der Server beim Öffnen «nicht gefunden» (gelöscht oder abgelaufen), verschwindet der Eintrag automatisch aus der Liste
+   dieses Kontos und aus den Team-Ordnern. Nur bei echtem 404 «not_found», nie bei Netzwerk- oder Serverfehlern. */
+async function accForgetGone(id){
+  if(!id||!state.acc)return false;
+  const had=state.acc.forms.some(x=>x&&x.id===id);
+  await accForgetLocal(id);
+  return had;
+}
 $('accList').addEventListener('click',async e=>{
   /* Seit 2.113.0: Sichtbarkeits-Abzeichen blendet die Erklärung ein/aus (alle Abzeichen einer Karte steuern dieselbe Erklärung). */
   const vb=e.target.closest('[data-accvis]');
   if(vb){e.preventDefault();const n=$(vb.dataset.accvis);if(!n)return;n.hidden=!n.hidden;vb.closest('.acc-item').querySelectorAll('[data-accvis]').forEach(x=>x.setAttribute('aria-expanded',String(!n.hidden)));return;}
+  const db=e.target.closest('[data-accdel]');if(db){e.preventDefault();await accDeleteEntry(db.dataset.accdel,db);return;} // seit 2.151.0
   const b=e.target.closest('[data-accremove]');if(!b)return;
   if(!await TSU_CONFIRM(t('confirmRemove'),{ok:t('removeFromList'),danger:false}))return;
   try{await accUpdate(fs=>fs.filter(x=>x.id!==b.dataset.accremove));renderAccount();}catch(err){toast(errMsg(err));}
@@ -4790,7 +4884,9 @@ async function loadAdmin(quiet){
     document.title=t('adminH')+' – terminsuche'; // seit 2.132.6: ohne entschlüsselten Titel (s. o.)
     show('viewAdmin');renderAdmin();
     if(bad&&!$('badRespWarn'))toast(t('undecryptable',{n:bad})); // seit 2.100.0: sonst dauerhafter Hinweis mit Bereinigung (renderAdmin)
-  }catch(e){if(quiet)toast(errMsg(e));else showMessage('warn',errMsg(e),'',[]);}
+  }catch(e){
+    if(e&&e.code==='not_found'&&state.acc&&!state.demo){const id=state.id;accForgetGone(id).then(had=>{if(had)toast(t('goneRemoved'));}).catch(()=>{});} // seit 2.151.0
+    if(quiet)toast(errMsg(e));else showMessage('warn',errMsg(e),'',[]);}
 }
 function route(){
   if(state.demo&&window.TSU_TOUR&&TSU_TOUR.active())TSU_TOUR.stop(); // seit 2.116.0: Zurück-Taste o. Ä. mitten im Beispiel → Einführung beenden, Beispieldaten verwerfen

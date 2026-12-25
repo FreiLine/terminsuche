@@ -522,7 +522,7 @@ $createUrl = static fn (string $u): string => $u . (str_contains($u, '?') ? '&' 
         <h3 style="margin:0 0 16px" data-i="accSettings"></h3>
         <form id="formPw" novalidate>
           <input type="text" autocomplete="username" hidden id="pwUserHidden">
-          <div class="field"><label for="pNew" data-i="accNewPw"></label><input type="password" id="pNew" autocomplete="new-password" maxlength="200"><p class="hint" data-i="accPwHint"></p></div>
+          <div class="field"><label for="pNew" data-i="accNewPw"></label><input type="password" id="pNew" autocomplete="new-password" maxlength="200"><p class="hint" id="pwHint" data-i="accPwHint"></p></div>
           <div class="field"><label for="pNew2" data-i="accPw2"></label><input type="password" id="pNew2" autocomplete="new-password" maxlength="200"></div>
           <button class="btn btn-sm" type="submit" data-i="changePw"></button>
         </form>
@@ -645,6 +645,15 @@ $createUrl = static fn (string $u): string => $u . (str_contains($u, '?') ? '&' 
         <label class="pv-chk" id="pvOneRow"><input type="checkbox" id="pvOne"><span data-i="pvOne"></span></label>
         <div class="pv-scale" id="pvScaleRow"><label for="pvScale" data-i="pvScale"></label><span class="pv-scale-in"><input type="number" id="pvScale" min="30" max="200" step="5" value="100" inputmode="numeric" aria-describedby="pvScaleHint"><span class="pv-scale-u" aria-hidden="true">%</span></span></div>
         <p class="hint pv-scale-hint" id="pvScaleHint" data-i="pvScaleHint"></p>
+      </fieldset>
+      <?php /* Seit 2.151.0: Sortieren und Filtern (Zeitraum, Teilgruppe, Sortierung, Fragen); nur Darstellung im Browser */ ?>
+      <fieldset class="pv-fs pv-flt" id="pvFltFs" hidden><legend data-i="pvFlt"></legend>
+        <div class="field pv-f pv-f2" id="pvPerRow"><div><label for="pvFrom" data-i="pvFrom"></label><select id="pvFrom"></select></div><div><label for="pvTo" data-i="pvTo"></label><select id="pvTo"></select></div></div>
+        <div class="field pv-f" id="pvSubRow"><label for="pvSubQ" data-i="pvSubQ"></label><select id="pvSubQ"></select></div>
+        <div class="field pv-f" id="pvSubORow" hidden><label for="pvSubO" data-i="pvSubO"></label><select id="pvSubO"></select></div>
+        <div class="field pv-f" id="pvOptSortRow"><label for="pvOptSort" data-i="pvOptSort"></label><select id="pvOptSort"><option value="in" data-i="pvOptIn"></option><option value="cnt" data-i="pvOptCnt"></option></select></div>
+        <div class="field pv-f" id="pvQsRow"><span class="pv-fl" id="pvQsL" data-i="pvQs"></span><div class="pv-cols" id="pvQs" role="group" aria-labelledby="pvQsL"></div></div>
+        <button type="button" class="btn btn-ghost btn-sm pv-reset" id="pvFReset" data-i="pvFReset" hidden></button>
       </fieldset>
       <p class="hint pv-hint" id="pvHint" role="status" aria-live="polite" hidden></p>
       <p class="hint" id="pvPages" role="status" aria-live="polite"></p>

@@ -610,7 +610,7 @@ function addListItem(which){
   const arr=which==='primary'?state.listPrimary:state.listSecondary;if(!arr.some(v=>v.toLocaleLowerCase()===value.toLocaleLowerCase()))arr.push(value);input.value='';renderListItems();
 }
 function renderListItems(){
-  [['primary',state.listPrimary],['secondary',state.listSecondary]].forEach(([which,arr])=>{const box=$(which==='primary'?'listPrimaryItems':'listSecondaryItems');box.innerHTML='';box.style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';arr.forEach((v,i)=>{const c=document.createElement('span');c.className='date-chip';c.append(document.createTextNode(formatStoredDateTime(v)+' '));const x=document.createElement('button');x.type='button';x.textContent='✕';x.onclick=()=>{arr.splice(i,1);renderListItems()};c.appendChild(x);box.appendChild(c)})});
+  [['primary',state.listPrimary],['secondary',state.listSecondary]].forEach(([which,arr])=>{const box=$(which==='primary'?'listPrimaryItems':'listSecondaryItems');box.innerHTML='';box.style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';arr.forEach((v,i)=>{const c=document.createElement('span');c.className='date-chip';c.append(document.createTextNode(formatStoredDateTime(v)+' '));const x=document.createElement('button');x.type='button';x.textContent='✕';x.onclick=()=>{arr.splice(i,1);renderListItems()};c.appendChild(x);box.appendChild(c)});chipSort(box,arr,renderListItems)}); // seit 2.151.0: Reihenfolge ändern
   mlItems(); // seit 2.148.0: Übersetzungen der Listeneinträge
 }
 
@@ -636,8 +636,110 @@ function renderTextOptions(){
     const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label',o);x.onclick=()=>{state.textOptions.splice(i,1);state.textOptionNumbers.splice(i,1);renderTextOptions();};
     c.appendChild(x);$('optionList').appendChild(c);
   });
+  chipSort($('optionList'),state.textOptions,renderTextOptions,[state.textOptionNumbers]); // seit 2.151.0: Reihenfolge ändern («Nur Zahlen» wandert mit)
   mlItems(); // seit 2.148.0: Übersetzungen der Antwortmöglichkeiten
 }
+
+/* ===================== Reihenfolge der Termine, Optionen und Listeneinträge ändern (seit 2.151.0) =====================
+   Im Formular (Erstellen und Bearbeiten) trägt jeder Eintrag einen Griff. Drei gleichwertige Wege:
+   1) Ziehen mit Maus, Stift oder Finger (Pointer Events, Griff mit touch-action:none). Die Chips rücken während des Ziehens live nach.
+   2) Tastatur: Griff fokussieren, Pfeiltasten verschieben um eine Stelle, Pos1/Ende an den Anfang bzw. ans Ende.
+   3) Ohne Ziehen (WCAG 2.5.7): Griff antippen = Eintrag aufnehmen, dann den Ziel-Eintrag antippen. Esc oder erneutes Antippen bricht ab.
+   DATENMODELL / BACKWARD COMPATIBILITY: Es ändert sich nur die Reihenfolge der Arrays im Formular. Beim Speichern einer bestehenden Terminsuche
+   bildet editMerge() die neue Anzeige-Reihenfolge auf optOrder bzw. listConfig.pOrder/sOrder ab (seit 2.131.0). Die gespeicherten Optionen und
+   alle Stimmen bleiben an ihrer Position, nichts wird umgeschrieben. Neue Terminsuchen speichern die Reihenfolge direkt.
+   BROWSER-KOMPATIBILITAET: keine HTML5-Drag-and-Drop-API (auf iOS/Firefox Android unzuverlässig), kein transform am Klickziel, nur DOM-Verschieben. */
+const CS={pick:null,live:null};
+const CS_GRIP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>';
+function csSay(msg){
+  if(!CS.live){CS.live=document.createElement('div');CS.live.className='sr-only';CS.live.setAttribute('role','status');CS.live.setAttribute('aria-live','polite');document.body.appendChild(CS.live);}
+  CS.live.textContent='';setTimeout(()=>{if(CS.live)CS.live.textContent=msg;},30);
+}
+function csMove(arr,par,from,to){
+  if(from===to||from<0||to<0||from>=arr.length||to>=arr.length)return false;
+  const [x]=arr.splice(from,1);arr.splice(to,0,x);
+  (par||[]).forEach(a=>{if(Array.isArray(a)&&a.length>from){const [y]=a.splice(from,1);while(a.length<to)a.push(false);a.splice(to,0,y);}});
+  return true;
+}
+/** box: Behälter der Chips (.date-chip), arr: zugehöriges Array (Anzeige-Reihenfolge), redraw: zeichnet die Chips neu, par: parallele Arrays (z. B. «Nur Zahlen») */
+function chipSort(box,arr,redraw,par){
+  if(!box)return;
+  const chips=[...box.children].filter(c=>c.classList&&c.classList.contains('date-chip')),n=arr.length,on=n>1&&chips.length===n;
+  box.classList.toggle('chip-sort',on);
+  let hint=box.nextElementSibling&&box.nextElementSibling.classList.contains('cs-hint')?box.nextElementSibling:null;
+  if(!on){if(hint)hint.remove();if(CS.pick&&CS.pick.box===box.id)CS.pick=null;box.classList.remove('cs-picking');return;}
+  if(!hint){hint=document.createElement('p');hint.className='hint cs-hint';box.after(hint);}
+  hint.dataset.i='csHint';hint.textContent=t('csHint');
+  if(!box.id)box.id='cs'+Math.random().toString(36).slice(2,8);
+  const pick=CS.pick&&CS.pick.box===box.id&&CS.pick.i<n?CS.pick.i:-1;if(pick<0&&CS.pick&&CS.pick.box===box.id)CS.pick=null;
+  box.classList.toggle('cs-picking',pick>=0);
+  const done=(from,to,focus)=>{
+    const lbl=chips[from]?chips[from].dataset.lbl:'';
+    if(!csMove(arr,par,from,to))return;
+    CS.pick=null;redraw();
+    const nb=$(box.id),g=nb&&nb.querySelector('.date-chip[data-ci="'+to+'"] .chip-grip');if(focus&&g)try{g.focus({preventScroll:true});}catch(e){g.focus();}
+    csSay(t('csMoved').replace('{t}',lbl).replace('{i}',String(to+1)).replace('{n}',String(n)));
+  };
+  chips.forEach((c,i)=>{
+    const lbl=(c.firstChild&&c.firstChild.nodeType===3?c.firstChild.textContent:c.textContent).trim();
+    c.dataset.ci=String(i);c.dataset.lbl=lbl;c.classList.toggle('is-picked',i===pick);
+    const g=document.createElement('button');g.type='button';g.className='chip-grip';g.innerHTML=CS_GRIP;
+    g.setAttribute('aria-label',t('csGrip').replace('{t}',lbl).replace('{i}',String(i+1)).replace('{n}',String(n)));
+    g.title=t('csGripT');g.setAttribute('aria-pressed',String(i===pick));
+    c.insertBefore(g,c.firstChild);
+    // Tastatur
+    g.addEventListener('keydown',e=>{
+      const k=e.key;let to=-1;
+      if(k==='ArrowLeft'||k==='ArrowUp')to=i-1;else if(k==='ArrowRight'||k==='ArrowDown')to=i+1;else if(k==='Home')to=0;else if(k==='End')to=n-1;
+      else if(k==='Escape'&&CS.pick){e.preventDefault();CS.pick=null;redraw();csSay(t('csCancel'));return;}
+      else return;
+      e.preventDefault();if(to>=0&&to<n&&to!==i)done(i,to,true);
+    });
+    // Antippen = aufnehmen bzw. ablegen abbrechen (auch Enter/Leertaste)
+    g.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      if(g._dragged){g._dragged=false;return;}
+      if(CS.pick&&CS.pick.box===box.id&&CS.pick.i===i){CS.pick=null;redraw();csSay(t('csCancel'));}
+      else{CS.pick={box:box.id,i};redraw();const ng=$(box.id)&&$(box.id).querySelector('.date-chip[data-ci="'+i+'"] .chip-grip');if(ng)try{ng.focus({preventScroll:true});}catch(x){ng.focus();}csSay(t('csPicked').replace('{t}',lbl));}
+    });
+    // Ziel antippen (nur im Aufnahme-Modus, nicht auf den Knöpfen im Chip)
+    c.addEventListener('click',e=>{
+      if(!(CS.pick&&CS.pick.box===box.id)||e.target.closest('button,input,label'))return;
+      e.preventDefault();done(CS.pick.i,i,true);
+    });
+    // Ziehen
+    g.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      const sx=e.clientX,sy=e.clientY;let moved=false;
+      try{g.setPointerCapture(e.pointerId);}catch(x){}
+      const others=()=>[...box.children].filter(x=>x!==c&&x.classList.contains('date-chip'));
+      const mv=ev=>{
+        if(ev.pointerId!==e.pointerId)return;
+        if(!moved){if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)<6)return;moved=true;c.classList.add('is-drag');document.body.classList.add('cs-dragging');}
+        ev.preventDefault();
+        let best=null,bd=Infinity;
+        others().forEach(o=>{const r=o.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dy=ev.clientY<r.top?r.top-ev.clientY:ev.clientY>r.bottom?ev.clientY-r.bottom:0,d=dy*4+Math.abs(ev.clientX-cx);if(d<bd){bd=d;best={o,cx,cy};}});
+        if(!best)return;
+        const after=ev.clientX>best.cx;
+        if(after){if(best.o.nextElementSibling!==c)box.insertBefore(c,best.o.nextElementSibling);}else if(best.o.previousElementSibling!==c)box.insertBefore(c,best.o);
+      };
+      const end=ev=>{
+        if(ev.pointerId!==e.pointerId)return;
+        window.removeEventListener('pointermove',mv,{passive:false});window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
+        try{g.releasePointerCapture(ev.pointerId);}catch(x){}
+        document.body.classList.remove('cs-dragging');c.classList.remove('is-drag');
+        if(!moved)return;
+        g._dragged=true;setTimeout(()=>{g._dragged=false;},400);
+        if(ev.type==='pointercancel'){redraw();return;}
+        const to=[...box.children].filter(x=>x.classList.contains('date-chip')).indexOf(c);
+        if(to>=0&&to!==i)done(i,to,true);else redraw();
+      };
+      // Am Fenster lauschen: Das Verschieben im DOM hebt die Zeigererfassung des Griffs auf (Chromium, Firefox)
+      window.addEventListener('pointermove',mv,{passive:false});window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+    });
+  });
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CS.pick&&!e.defaultPrevented){const b=$(CS.pick.box);CS.pick=null;if(b){if(b.id==='dateList')renderChips();else if(b.id==='optionList')renderTextOptions();else renderListItems();}}});
 
 function addDate(){
 
@@ -646,7 +748,8 @@ function addDate(){
 
   const item=d+(time?' '+time:'');
 
-  if(!state.dates.includes(item)){state.dates.push(item);state.dates.sort();renderChips();}
+  // Seit 2.151.0: Wurde die Reihenfolge von Hand geändert, kommt ein neuer Termin ans Ende (sonst wie bisher chronologisch sortiert).
+  if(!state.dates.includes(item)){const sorted=state.dates.every((x,i,a)=>!i||a[i-1]<=x);state.dates.push(item);if(sorted)state.dates.sort();renderChips();}
 
   $('fTime').value='';
 
@@ -667,6 +770,8 @@ function renderChips(){
     c.appendChild(x);$('dateList').appendChild(c);
 
   });
+
+  chipSort($('dateList'),state.dates,renderChips); // seit 2.151.0: Reihenfolge ändern
 
 }
 
@@ -885,7 +990,7 @@ function tplRender(){
 function tpltIsDateField(side){return (state.listFormat==='dateText'&&side==='primary')||(state.listFormat==='textDate'&&side==='secondary');}
 function tpltDraft(){
   const d={kind:'termin',title:$('fTitle').value.trim().slice(0,120),...rtDesc($('fDesc'),1500),type:state.pollType, // seit 2.122.0: mit Formatierung
-   requiredDecision:reqChosen(),allowMaybe:maybeChosen(),slotOnce:slotChosen(),slotOne:slotOneChosen(),slotMax:slotChosen()?(slotCapForm()||1):1,hideNames:hideNamesChosen()}; // seit 2.125.0: Platzvergabe, verborgene Namen; seit 2.126.0: slotMax
+   requiredDecision:reqChosen(),allowMaybe:maybeChosen(),slotOnce:slotChosen(),slotOne:slotOneChosen(),oneChoice:oneChosen(),slotMax:slotChosen()?(slotCapForm()||1):1,hideNames:hideNamesChosen()}; // seit 2.151.0: oneChoice // seit 2.125.0: Platzvergabe, verborgene Namen; seit 2.126.0: slotMax
   if(state.pollType==='text'){d.textOptions=[...state.textOptions];d.textAnswerMode=state.textAnswerMode;d.textOptionNumbers=state.textOptions.map((_,i)=>!!state.textOptionNumbers[i]);}
   if(state.pollType==='list'){
     d.listFormat=state.listFormat;
@@ -926,6 +1031,7 @@ function tplLoad(arg,quiet){
   if(RT&&d.descFmt)RT.set($('fDesc'),String(d.desc||'').slice(0,1500),d.descFmt); // seit 2.122.0
   {const m=$('fAllowMaybe');if(m){m.disabled=false;delete m.dataset.prev;} // seit 2.125.0: Sperre durch die Platzvergabe aufheben, slotUi() setzt sie nach setPollType neu
    if($('fSlotOnce'))$('fSlotOnce').checked=d.slotOnce===true;if($('fSlotOne'))$('fSlotOne').checked=d.slotOne!==false; // BACKWARD COMPATIBILITY: fehlt = aus bzw. Standard
+   if($('fOneChoice'))$('fOneChoice').checked=typeof d.oneChoice==='boolean'?d.oneChoice:(d.slotOnce===true&&d.slotOne!==false); // seit 2.151.0; BACKWARD COMPATIBILITY: ältere Vorlagen/Entwürfe mit Platzvergabe behalten «Pro Person nur eine Option»
    setSlotCapUi(d.slotMax); // seit 2.126.0 (BACKWARD COMPATIBILITY: ältere Vorlagen/Entwürfe ohne slotMax = 1)
    if($('fHideNames')){$('fHideNames').checked=d.hideNames===true;hideNamesUi();}}
   if($('fAllowMaybe'))$('fAllowMaybe').checked=typeof d.allowMaybe==='boolean'?d.allowMaybe:!d.requiredDecision; // BACKWARD COMPATIBILITY: ältere Vorlagen ohne Feld wie bisher
@@ -967,9 +1073,9 @@ setTimeout(tplBoot,0); // erst nach vollständiger Initialisierung des Skripts (
 /* 2.69.0: Bezeichnung des Namensfelds */
 Object.assign(I18N.de,{"nameTitle": "Bezeichnung des Namensfelds", "nameHint": "Statt «Dein Name» steht im Feld für Teilnehmende Ihre Bezeichnung, z. B. «Name Kind» für Elternlisten. Leer lassen = «Dein Name».", "namePh": "z. B. Name Kind"});
 Object.assign(I18N.ch,{"nameTitle": "Bezeichnig vom Namefäld", "nameHint": "Statt «Dein Name» staht im Fäld für Teilnehmendi dini Bezeichnig, z. B. «Name Kind» für Elternlischte. Leer loh = «Dein Name».", "namePh": "z. B. Name Kind"});
-/* 2.70.0: Antwort 60 Sekunden ändern */
-Object.assign(I18N.de,{"undoInfo": "Eingetragen. Du kannst deine Antwort noch {s} Sekunden ändern, solange diese Seite offen bleibt.", "undoBtn": "Antwort ändern", "undoEditing": "Deine bisherige Antwort wird ersetzt. Noch {s} Sekunden.", "undoCancel": "Abbrechen", "undoExpired": "Die Änderungszeit ist abgelaufen. Die Antwort bleibt wie eingetragen.", "undoSaved": "Antwort geändert.", "undoSave": "Änderung speichern"});
-Object.assign(I18N.ch,{"undoInfo": "Iitreit. Du chasch dini Antwort no {s} Sekunde ändere, so lang die Site offe bliibt.", "undoBtn": "Antwort ändere", "undoEditing": "Dini bisherig Antwort wird ersetzt. No {s} Sekunde.", "undoCancel": "Abbräche", "undoExpired": "D Änderigszyt isch abgloffe. D Antwort blibt wie iitreit.", "undoSaved": "Antwort gänderet.", "undoSave": "Änderig speichere"});
+/* 2.70.0: eigene Antwort ändern (seit 2.152.0: 1 Stunde statt 60 Sekunden, mit Hinweisfenster) */
+Object.assign(I18N.de,{"undoInfo": "Du kannst deine Antwort noch {z} ändern, solange diese Seite offen bleibt. Danach kann das nur noch der Organisator.", "undoBtn": "Antwort ändern", "undoEditing": "Du änderst jetzt deine Antwort. Passe deine Auswahl an und tippe danach auf «Änderung speichern». Noch {z}.", "undoCancel": "Abbrechen", "undoExpired": "Die Änderungszeit ist abgelaufen. Deine Antwort bleibt wie eingetragen. Wende dich für Änderungen an den Organisator.", "undoSaved": "Antwort geändert.", "undoSave": "Änderung speichern", "undoInfoAdmin": "Eingetragen. Du kannst deine Antwort noch {z} hier ändern, solange diese Seite offen bleibt.", "undoGone": "Deine Antwort lässt sich nicht mehr ändern. Die Terminsuche wurde beendet oder deine Antwort gelöscht. Wende dich an den Organisator.", "undoHour": "1 Stunde", "undoMin": "{n} Minuten", "undoSec": "{n} Sekunden", "ownH": "Deine Antwort ist eingetragen", "ownChangeH": "Möchtest du etwas ändern?", "ownChangeT": "Tippe auf «Antwort ändern», hier oder in der Tabelle bei deinem Namen.", "ownTime": "Das geht bis {t} Uhr (höchstens {d}), solange diese Seite offen bleibt. Diesen Hinweis darfst du schliessen.", "ownAfterH": "Danach hilft nur noch der Organisator", "ownAfterT": "Ist die Zeit um oder schliesst du diese Seite, kannst du selbst nichts mehr ändern. Das gilt auch beim Neuladen. Wende dich dann an den Organisator der Terminsuche. Nur er kann deine Antwort noch ändern.", "ownOk": "Alles richtig", "undoEditingX": "Du änderst jetzt deine Antwort. Passe die Zusatzangaben und deine Auswahl an und tippe danach auf «Änderung speichern». Noch {z}."});
+Object.assign(I18N.ch,{"undoInfo": "Du chasch dini Antwort no {z} ändere, so lang die Siite offe bliibt. Nachher cha das nume no de Organisator.", "undoBtn": "Antwort ändere", "undoEditing": "Du änderisch jetzt dini Antwort. Pass dini Uswahl aa und tipp nachher uf «Änderig speichere». No {z}.", "undoCancel": "Abbräche", "undoExpired": "D Änderigsziit isch abgloffe. Dini Antwort bliibt wie iitreit. Mäld dich für Änderige bim Organisator.", "undoSaved": "Antwort gänderet.", "undoSave": "Änderig speichere", "undoInfoAdmin": "Iitreit. Du chasch dini Antwort no {z} da ändere, so lang die Siite offe bliibt.", "undoGone": "Dini Antwort laht sich nümme ändere. D Terminsuechi isch beändet worde oder dini Antwort isch glöscht. Mäld dich bim Organisator.", "undoHour": "1 Stund", "undoMin": "{n} Minute", "undoSec": "{n} Sekunde", "ownH": "Dini Antwort isch iitreit", "ownChangeH": "Möchtisch öppis ändere?", "ownChangeT": "Tipp uf «Antwort ändere», da oder i de Tabälle bi dim Name.", "ownTime": "Das gaht bis am {t} (höchschtens {d}), so lang die Siite offe bliibt. De Hiiwiis da dörfsch zuemache.", "ownAfterH": "Nachher hilft nume no de Organisator", "ownAfterT": "Isch d Ziit ume oder machsch die Siite zue, chasch sälber nüüt meh ändere. Das gilt au bim Neulade. Mäld dich dänn bim Organisator vo de Terminsuechi. Nume er cha dini Antwort no ändere.", "ownOk": "Alles richtig", "undoEditingX": "Du änderisch jetzt dini Antwort. Pass d Zuesatzaagabe und dini Uswahl aa und tipp nachher uf «Änderig speichere». No {z}."});
 Object.assign(I18N.de,{"attNotVerified":"Dateianhang nicht möglich: Die Premium-Lizenz konnte nicht geprüft werden. Bitte den Lizenzschlüssel im Premium-Bereich eingeben und prüfen oder mit dem Organisations-Konto anmelden."});Object.assign(I18N.ch,{"attNotVerified":"Dateiaahang nöd möglich: D Premium-Lizänz het nöd chönne prüeft wärde. Bitte de Lizänzschlüssel im Premium-Bereich iigäh und prüefe oder mit em Organisations-Konto aamälde."});
 /* seit 2.86.0: «Vielleicht» als eigene Option (vorher an «Verbindliche Antwort» gekoppelt) */
 /* seit 2.92.0: Druckvorschau für Teilnehmende */
@@ -1009,6 +1115,9 @@ Object.assign(I18N.ch,{"slotOnce": "Option darf nur 1x gwählt wärde", "slotOnc
 // seit 2.126.0: «Maximale Eintragungen pro Termin/Option» (de/ch eingebaut; fr/it/en aus i18n/termin.*.json)
 Object.assign(I18N.de,{"slotCapD": "Maximale Eintragungen pro Termin", "slotCapO": "Maximale Eintragungen pro Option", "slotCapHintD": "Ist die gewählte Anzahl erreicht, ist der Termin für alle anderen gesperrt – z. B. um Zeitfenster oder Plätze zu vergeben.", "slotCapHintO": "Ist die gewählte Anzahl erreicht, ist die Option für alle anderen gesperrt – z. B. um Plätze oder Aufgaben zu vergeben.", "slotCapSel": "Anzahl", "slotCapOther": "Andere Anzahl …", "slotCapNum": "Anzahl (1–999)", "slotCapNumHint": "Ganze Zahl von 1 bis 999.", "slotCapErr": "Bitte eine ganze Zahl von 1 bis 999 eingeben.", "maybeOffCap": "«Vielleicht» ist nicht verfügbar, solange die maximale Anzahl Eintragungen aktiv ist.", "slotNoteHD": "Höchstens {k} Eintragungen pro Termin", "slotNoteHO": "Höchstens {k} Eintragungen pro Option", "slotNoteTN": "Noch {n} von {m} Plätzen frei. Ausgebuchte Optionen sind mit einem Schloss markiert.", "slotFull": "Ausgebucht", "slotTallyT": "{n} von {k} Plätzen belegt"});
 Object.assign(I18N.ch,{"slotCapD": "Maximali Iiträg pro Termin", "slotCapO": "Maximali Iiträg pro Option", "slotCapHintD": "Isch die gwählti Aazahl erreicht, isch de Termin für alli andere gsperrt – z. B. zum Ziitfänster oder Plätz vergäh.", "slotCapHintO": "Isch die gwählti Aazahl erreicht, isch d Option für alli andere gsperrt – z. B. zum Plätz oder Ufgabe vergäh.", "slotCapSel": "Aazahl", "slotCapOther": "Anderi Aazahl …", "slotCapNum": "Aazahl (1–999)", "slotCapNumHint": "Ganzi Zahl vo 1 bis 999.", "slotCapErr": "Bitte e ganzi Zahl vo 1 bis 999 iigäh.", "maybeOffCap": "«Villicht» isch nöd verfüegbar, solang die maximal Aazahl Iiträg aktiv isch.", "slotNoteHD": "Höchschtens {k} Iiträg pro Termin", "slotNoteHO": "Höchschtens {k} Iiträg pro Option", "slotNoteTN": "No {n} vo {m} Plätz frei. Usbuechti Optione sind mit eme Schloss markiert.", "slotFull": "Usbuecht", "slotTallyT": "{n} vo {k} Plätz beleit"});
+// seit 2.151.0: «Pro Person nur eine Option», Reihenfolge per Ziehen, Sortieren/Filtern im Ausdruck, Aufräumen gelöschter Einträge (de/ch eingebaut; fr/it/en aus i18n/termin.*.json)
+Object.assign(I18N.de,{"oneChoice": "Pro Person nur eine Option", "oneChoiceHint": "Jede Person kann nur bei einem Termin oder einer Option «Ja» wählen. Eine neue Wahl ersetzt die bisherige.", "oneNoteH": "Nur eine Option wählbar", "oneNoteT": "Pro Person ist eine Option möglich. Wählst du eine andere, ersetzt sie die bisherige.", "csHint": "Reihenfolge ändern: Griff ziehen. Oder Griff antippen und danach das Ziel antippen. Mit der Tastatur gehen die Pfeiltasten.", "csGrip": "{t} verschieben, Position {i} von {n}", "csGripT": "Ziehen zum Verschieben", "csMoved": "{t} ist jetzt an Position {i} von {n}.", "csPicked": "{t} aufgenommen. Tippe auf das Ziel oder nutze die Pfeiltasten.", "csCancel": "Verschieben abgebrochen.", "pvFlt": "Sortieren und filtern", "pvSortP": "Teilnehmende sortieren", "pvSortIn": "Reihenfolge der Eingänge", "pvSortAz": "Name A bis Z", "pvSortZa": "Name Z bis A", "pvColSort": "Spalten sortieren", "pvColIn": "Wie erfasst", "pvColYes": "Meiste Zusagen zuerst", "pvCols": "Spalten im Ausdruck", "pvFReset": "Sortierung und Filter zurücksetzen", "pvCountF": "{n} von {m} Teilnehmenden", "goneRemoved": "Diese Terminsuche wurde gelöscht oder ist abgelaufen. Sie steht nicht mehr in deiner Liste."});
+Object.assign(I18N.ch,{"oneChoice": "Pro Person nur ei Option", "oneChoiceHint": "Jedi Person cha nur bi eim Termin oder einere Option «Ja» wähle. E neui Wahl ersetzt di bisherig.", "oneNoteH": "Nur ei Option wählbar", "oneNoteT": "Pro Person isch ei Option möglich. Wählsch en anderi, ersetzt si di bisherig.", "csHint": "Reihefolg ändere: Griff zieh. Oder Griff aatippe und dänn s Ziel aatippe. Mit de Tastatur gönd d Pfiiltaschte.", "csGrip": "{t} verschiebe, Position {i} vo {n}", "csGripT": "Zieh zum Verschiebe", "csMoved": "{t} isch jetzt a Position {i} vo {n}.", "csPicked": "{t} ufgnoh. Tipp uf s Ziel oder bruuch d Pfiiltaschte.", "csCancel": "Verschiebe abbroche.", "pvFlt": "Sortiere und filtere", "pvSortP": "Teilnähmendi sortiere", "pvSortIn": "Reihefolg vo de Iigäng", "pvSortAz": "Name A bis Z", "pvSortZa": "Name Z bis A", "pvColSort": "Spalte sortiere", "pvColIn": "Wie erfasst", "pvColYes": "Meischti Zuesage zersch", "pvCols": "Spalte im Uusdruck", "pvFReset": "Sortierig und Filter zruggsetze", "pvCountF": "{n} vo {m} Teilnähmende", "goneRemoved": "Die Terminsuechi isch glöscht oder abgloffe. Si staht nüme i dinere Lischte."});
 /* ===================== Als neue Umfrage kopieren (seit 2.121.0, Premium: Pro, Team oder Organisation) =====================
    Adminansicht: «Als neue Umfrage kopieren» öffnet «Neue Abstimmung» mit denselben Inhalten (wie eine Vorlage, aber vollständig): Titel, Beschreibung,
    Art, Termine bzw. Optionen (inkl. «Nur Zahlen»), Liste mit Format/Einträgen/Anlass, Ort, Dauer, «Vielleicht», Zusatzfragen, Namensfeld, Logo/Farbe.
@@ -1036,7 +1145,7 @@ function dupRender(){
 function dupDraft(p){
   const strs=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
   const d={kind:'termin',title:p.title,desc:p.desc||'',descFmt:p.descFmt||null,type:p.type, // seit 2.122.0: mit Formatierung
-   requiredDecision:!!p.requiredDecision,allowMaybe:!!p.allowMaybe,slotOnce:!!p.slotOnce,slotOne:p.slotOne!==false,slotMax:p.slotMax||1,hideNames:!!p.hideNames, // seit 2.125.0 (neues Schlüsselpaar beim Erstellen); seit 2.126.0 slotMax
+   requiredDecision:!!p.requiredDecision,allowMaybe:!!p.allowMaybe,slotOnce:!!p.slotOnce,slotOne:p.slotOne!==false,oneChoice:!!p._one,slotMax:p.slotMax||1,hideNames:!!p.hideNames, // seit 2.125.0 (neues Schlüsselpaar beim Erstellen); seit 2.126.0 slotMax
     dates:p.type==='date'?strs(p.options):[],textOptions:p.type==='text'?strs(p.options):[],textAnswerMode:p.textAnswerMode==='text'?'text':'choice',
     textOptionNumbers:p.type==='text'?(p.textOptionNumbers||[]).map(x=>!!x):[],location:p.location||'',duration:p.duration||0,
     extra:extraFieldsOf(p).map(x=>({label:x.label,required:!!x.required})),nameLabel:p.nameLabel||'',brand:p.branding||null,att:!!p.attachment};
@@ -1096,7 +1205,7 @@ function dupResume(){
    SICHERHEIT: kein neuer Endpunkt, kein neues Geheimnis; Schlüssel und Token bleiben im Speicher dieses Tabs. Premium wird wie beim Erstellen im Browser
    geprüft (Komfortprüfung); unverändertes Branding bzw. unveränderte Zusatzfragen einer Premium-Umfrage bleiben auch ohne Lizenz erhalten. */
 let EDIT=null;
-const EDIT_LOCK_IDS=['fHideNames','fSlotOnce','fSlotCap','fSlotCapNum','fSlotOne'];
+const EDIT_LOCK_IDS=['fHideNames','fSlotOnce','fSlotCap','fSlotCapNum','fSlotOne','fOneChoice']; // seit 2.151.0: fOneChoice
 function editRender(){
   const b=$('editPollBtn');if(!b)return;
   b.hidden=!state.admin||!state.poll||!!(window.TSU_DEMO&&TSU_DEMO.active()); // nicht im Beispiel der Einführung
@@ -1152,7 +1261,7 @@ function editPoll(){
   {const f=$('fTitle');if(f)try{f.focus({preventScroll:true});}catch(e){f.focus();}}
 }
 /* Stand der Maske für «ungespeicherte Änderungen» (Rückfrage beim Abbrechen bzw. bei der Zurück-Taste) */
-function editSnap(){try{const c=drCapture();return JSON.stringify([c.d,PRO.color,PRO.colorSet,PRO.logo,PRO.logoSize,!!state.att])+'|'+[...document.querySelectorAll('#extRows input,#fSlotOnce,#fHideNames,#fAllowMaybe,#nameLabel')].map(e=>e.type==='checkbox'?e.checked:e.value).join('\u0001');}catch(e){return '';}}
+function editSnap(){try{const c=drCapture();return JSON.stringify([c.d,PRO.color,PRO.colorSet,PRO.logo,PRO.logoSize,!!state.att])+'|'+[...document.querySelectorAll('#extRows input,#fSlotOnce,#fOneChoice,#fHideNames,#fAllowMaybe,#nameLabel')].map(e=>e.type==='checkbox'?e.checked:e.value).join('\u0001');}catch(e){return '';}}
 function editDirty(){return !!EDIT&&editSnap()!==EDIT.snap;}
 window.addEventListener('popstate',()=>{
   if(!EDIT)return;
@@ -1171,7 +1280,7 @@ function editUi(on){
   document.querySelectorAll('#viewCreate input[name="pollType"],#viewCreate input[name="textAnswerMode"],#viewCreate input[name="listFormat"]').forEach(r=>{r.disabled=!!lock;});
   EDIT_LOCK_IDS.forEach(id=>{const el=$(id);if(el)el.disabled=!!lock;});
   // Gesperrte Felder nicht nur abschwächen, sondern direkt beim Feld begründen (Schloss + Text)
-  [['.type-switch','editLockNoteT'],['.answer-mode-grid','editLockNoteA'],['.list-format-grid','editLockNoteL'],['#slotField .decision-option','editLockNoteS'],['#hideNamesField .decision-option','editLockNoteS']].forEach(([sel,id],k)=>{
+  [['.type-switch','editLockNoteT'],['.answer-mode-grid','editLockNoteA'],['.list-format-grid','editLockNoteL'],['#slotField .decision-option','editLockNoteS'],['#hideNamesField .decision-option','editLockNoteS'],['#oneField .decision-option','editLockNoteS']].forEach(([sel,id],k)=>{
     const host=document.querySelector('#viewCreate '+sel);if(!host)return;let n=host.parentNode.querySelector(':scope > .edit-lock-note[data-k="'+k+'"]');
     if(!lock){if(n)n.remove();return;}
     if(!n){n=document.createElement('p');n.className='hint edit-lock-note';n.dataset.k=String(k);n.innerHTML='<span class="tsi tsi-lock" aria-hidden="true"></span><span data-i="editLocked"></span>';host.after(n);}
@@ -1250,7 +1359,7 @@ async function editSave(){
     const fmtNow=type==='list'?state.listFormat:'';
     const formatChanged=type!==cur.type||(type==='text'&&state.textAnswerMode!==E.mode)||(type==='list'&&fmtNow!==(cur.listConfig&&cur.listConfig.format));
     const nameChanged=hideNamesChosen()!==!!cur.hideNames;
-    const slotNow=JSON.stringify(slotPayload()),slotWas=JSON.stringify(cur.slotOnce?{slotOnce:true,slotOne:!!cur.slotOne,...(cur.slotMax>1?{slotMax:cur.slotMax}:{})}:{});
+    const slotNow=JSON.stringify(slotPayload()),slotWas=JSON.stringify({...(cur._one?{oneChoice:true}:{}),...(cur.slotOnce?{slotOnce:true,slotOne:!!cur.slotOne,...(cur.slotMax>1?{slotMax:cur.slotMax}:{})}:{})}); // seit 2.151.0 mit oneChoice
     if(hasVotes&&!E.hasVotes&&(formatChanged||nameChanged||slotNow!==slotWas)){ // inzwischen sind Antworten eingegangen
       E.hasVotes=true;editUi(true);return toast(t('editLockedNow'));
     }
@@ -1305,7 +1414,7 @@ async function editSave(){
     // «Vielleicht»: unverändert = gespeicherte Felder unverändert (auch Altbestand ohne allowMaybe)
     if(maybeChosen()!==!!cur.allowMaybe||formatChanged){nr.allowMaybe=maybeChosen();nr.requiredDecision=reqChosen();}
     if(!hasVotes){
-      delete nr.slotOnce;delete nr.slotOne;delete nr.slotMax;Object.assign(nr,slotPayload());
+      delete nr.slotOnce;delete nr.slotOne;delete nr.slotMax;delete nr.oneChoice;Object.assign(nr,slotPayload()); // seit 2.151.0: oneChoice
       if(hideNamesChosen()&&!(raw.hideNames===true&&raw.nameKey)){
         const ns=await nsGenerate();nr.hideNames=true;nr.nameKey={pub:ns.pub,priv:await nsWrap(ns.pk8,E.admin,E.id)};ns.pk8.fill(0);
       }else if(!hideNamesChosen()){delete nr.hideNames;delete nr.nameKey;}
@@ -2248,6 +2357,10 @@ function normalizePollData(raw){
   // Seit 2.126.0 (additiv): Höchstzahl Eintragungen je Option. Fehlt/ungültig = 1 (Verhalten 2.125.x, im Zweifel die strengere Grenze).
   p.slotMax=p.slotOnce&&Number.isInteger(p.slotMax)&&p.slotMax>=1&&p.slotMax<=999?p.slotMax:1;
   if(p.slotOnce)p.allowMaybe=false;
+  // Seit 2.151.0 (additiv): «Pro Person nur eine Option» unabhängig von der Platzvergabe (Feld oneChoice; nur Terminvorschläge und Ja/Nein-Abstimmungen).
+  // BACKWARD COMPATIBILITY: fehlt = aus. Ältere Umfragen mit Platzvergabe und slotOne behalten ihr Verhalten. Laufzeitfeld _one = wirksame Regel (nie gespeichert).
+  p.oneChoice=p.oneChoice===true&&(p.type==='date'||(p.type==='text'&&p.textAnswerMode==='choice'));
+  p._one=p.oneChoice||p.slotOne;
   // Seit 2.125.0 (additiv): verborgene Namen; nameKey nur mit gültigen Base64url-Werten (sonst kann nicht versiegelt werden → Abstimmen gesperrt)
   p.hideNames=p.hideNames===true;
   {const k=p.nameKey;p.nameKey=p.hideNames&&k&&typeof k==='object'&&typeof k.pub==='string'&&/^[A-Za-z0-9_-]{80,100}$/.test(k.pub)?{pub:k.pub,priv:typeof k.priv==='string'&&/^[A-Za-z0-9_-]{40,400}$/.test(k.priv)?k.priv:''}:null;}
@@ -2354,7 +2467,12 @@ async function loadPoll(id,adminToken,keyB64){
 
     const r=await fetch(TS_API+'&action=get&id='+encodeURIComponent(id));
 
-    if(!r.ok)throw new Error('nf');const j=await r.json();
+    if(!r.ok){
+      // Seit 2.151.0: Gelöscht oder abgelaufen (404 «not_found») → Eintrag verschwindet aus der Liste dieses Kontos und aus den Team-Ordnern
+      if(r.status===404&&ACC.user&&!(window.TSU_DEMO&&TSU_DEMO.active())){let ec='';try{ec=(await r.json()).error||'';}catch(x){}if(ec==='not_found')accForget(id).then(had=>{if(had)toast(t('goneRemoved'));}).catch(()=>{});}
+      throw new Error('nf');
+    }
+    const j=await r.json();
 
     let plain;try{plain=await decrypt(state.key,j.blob);}catch(e){throw new Error('key');} // seit 2.132.9: falscher Schlüssel (Entschlüsselung scheitert) = «Link unvollständig»
     state.poll=normalizePollData(plain);
@@ -2545,7 +2663,40 @@ function qrSvg(text){
 }
 
 /* ---------- Blatt (Vorschau und Ausdruck verwenden denselben Aufbau) ---------- */
-const PV={land:null,names:true,extras:true,qr:true,one:false,scale:100,_obs:null,_opener:null};
+const PV={land:null,names:true,extras:true,qr:true,one:false,scale:100,_obs:null,_opener:null,
+  sort:'in',fName:'',fOpt:'all',fVote:'all',colSort:'in',hide:new Set()}; // seit 2.151.0: Sortieren und Filtern (nur im Speicher, nur Darstellung)
+/* ---------- Seit 2.151.0: Sortieren und Filtern im Ausdruck ----------
+   Teilnehmende: Reihenfolge (Eingang, Name A–Z, Name Z–A) und Filter (Name, Option, Antwort; wie der Admin-Filter, aber für alle).
+   Spalten: Reihenfolge (wie erfasst oder meiste Zusagen) und Auswahl der gedruckten Spalten. Summen und «Meiste Zusagen» beziehen sich auf die
+   angezeigten Teilnehmenden. Nichts wird gespeichert oder gesendet. BACKWARD COMPATIBILITY: Standardwerte ergeben genau das bisherige Blatt. */
+function pvFiltered(kind,votes){
+  const p=state.poll,nm=PV.fName.trim().toLocaleLowerCase(),o=PV.fOpt==='all'?null:+PV.fOpt,vt=PV.fVote==='all'?null:+PV.fVote;
+  let out=votes.filter(v=>{
+    if(nm&&!String(v.name??'').toLocaleLowerCase().includes(nm))return false;
+    if(kind==='free'){if(o!==null&&!String(v.answers&&v.answers[o]!==undefined?v.answers[o]:'').trim())return false;return true;}
+    if(kind==='choice'){const ch=v.choices||{};if(o!==null&&vt!==null)return ch[o]===vt;if(o!==null)return ch[o]===1||ch[o]===2||ch[o]===0;if(vt!==null)return p.options.some((_,k)=>ch[k]===vt);}
+    return true;
+  });
+  if(PV.sort==='az'||PV.sort==='za'){const d=PV.sort==='az'?1:-1,cmp=(a,b)=>String(a.name??'').localeCompare(String(b.name??''),lang==='ch'?'de':lang,{sensitivity:'base',numeric:true});out=out.map((v,i)=>[v,i]).sort((x,y)=>cmp(x[0],y[0])*d||x[1]-y[1]).map(x=>x[0]);}
+  return out;
+}
+function pvActive(){return PV.sort!=='in'||!!PV.fName.trim()||PV.fOpt!=='all'||PV.fVote!=='all'||PV.colSort!=='in'||PV.hide.size>0;}
+function pvFltRender(){
+  const p=state.poll,kind=pvKind(p),fs=$('pvFltFs');if(!p||!fs)return;
+  const heads=kind==='list'?listColumns(p.listConfig).map(c=>c.label):p.options.map(o=>p.type==='date'?fmtDate(o):String(o));
+  $('pvFOptRow').hidden=kind==='list';$('pvFVoteRow').hidden=kind!=='choice';$('pvColSortRow').hidden=kind!=='choice';
+  const so=$('pvFOpt');so.innerHTML='<option value="all">'+esc(t('filterAllOptions'))+'</option>'+(kind==='list'?'':heads.map((h,i)=>'<option value="'+i+'">'+esc(h)+'</option>').join(''));
+  if(![...so.options].some(x=>x.value===PV.fOpt))PV.fOpt='all';so.value=PV.fOpt;
+  const maybeOk=p.allowMaybe!==false||(state.votes||[]).some(v=>v&&v.choices&&Object.values(v.choices).includes(2));
+  const sv=$('pvFVote');sv.innerHTML='<option value="all">'+esc(t('filterAllVotes'))+'</option><option value="1">'+esc(t('filterYes'))+'</option>'+(maybeOk?'<option value="2">'+esc(t('filterMaybe'))+'</option>':'')+'<option value="0">'+esc(t('filterNo'))+'</option>';
+  if(![...sv.options].some(x=>x.value===PV.fVote))PV.fVote='all';sv.value=PV.fVote;
+  $('pvSort').value=PV.sort;$('pvColSort').value=PV.colSort;if(document.activeElement!==$('pvFName'))$('pvFName').value=PV.fName;
+  const box=$('pvCols');[...PV.hide].forEach(i=>{if(i>=heads.length)PV.hide.delete(i);});
+  box.innerHTML=heads.map((h,i)=>'<label class="pv-chk pv-col"><input type="checkbox" data-pvcol="'+i+'"'+(PV.hide.has(i)?'':' checked')+'><span>'+esc(h)+'</span></label>').join('');
+  const left=heads.length-PV.hide.size;box.querySelectorAll('input').forEach(x=>{x.disabled=x.checked&&left<=1;}); // mindestens eine Spalte bleibt
+  $('pvColsRow').hidden=heads.length<2;
+  $('pvFReset').hidden=!pvActive();
+}
 function pvKind(p){return p.type==='list'?'list':(p.type==='text'&&p.textAnswerMode!=='choice')?'free':'choice';}
 function pvPollUrl(){
   // Teilnehmerlink wie in partLinkFill(); nur Schlüssel (Base64url), niemals Admin-Token.
@@ -2654,6 +2805,7 @@ function pvBuild(mode,forceLand){
     return sc(b)>sc(a)?b:a;
   }
   const votes=(state.votes||[]).filter(v=>v&&typeof v==='object'&&(kind==='choice'?v.choices&&typeof v.choices==='object':kind==='free'?v.answers&&typeof v.answers==='object':v.entries&&typeof v.entries==='object')); // BACKWARD COMPATIBILITY: strukturell defekte Stimmen werden einzeln übersprungen
+  const allN=votes.length,shown=pvFiltered(kind,votes); // seit 2.151.0: Sortieren und Filtern
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e;};
   const root=el('div','ps2 '+(land?'ps2-land':'ps2-port')+(mode==='print'?' ps2-print':' ps2-prev'));
   const b=cleanBranding(p.branding);let logoImg=null;
@@ -2669,7 +2821,7 @@ function pvBuild(mode,forceLand){
   if(p.type==='date'&&p.location)item(t('locLabel')+': '+p.location);
   if(p.type==='date'&&p.duration>0)item(t('durLabel')+': '+durText(p.duration));
   if(finalOf(p))item(t('finBanner')+' '+fmtDate(finalOf(p)));
-  item(t('pvCount').replace('{n}',String(votes.length)));
+  item(shown.length!==allN?t('pvCountF').replace('{n}',String(shown.length)).replace('{m}',String(allN)):t('pvCount').replace('{n}',String(allN))); // seit 2.151.0: gefiltert «n von m»
   {const n=new Date(),z=x=>String(x).padStart(2,'0');item(t('pvAsOf')+' '+z(n.getDate())+'.'+z(n.getMonth()+1)+'.'+n.getFullYear());}
   root.appendChild(meta);
   if(p.desc){const d=String(p.desc);root.appendChild(el('p','ps2-desc',d.length>420?d.slice(0,417)+'…':d));}
@@ -2684,24 +2836,28 @@ function pvBuild(mode,forceLand){
     return {main:p.type==='date'?fmtDate(o):String(o),sub:''};});
   else if(kind==='free')heads=p.options.map(o=>({main:String(o),sub:''}));
   else heads=listColumns(p.listConfig).map(c=>({main:c.label,sub:''}));
-  heads.forEach(h=>{const e=th(h.main);if(h.sub)e.appendChild(el('span','ps2-t',h.sub));hr.appendChild(e);});
+  // Seit 2.151.0: gedruckte Spalten (Auswahl) und ihre Reihenfolge (wie erfasst oder meiste Zusagen unter den angezeigten Teilnehmenden)
+  let cols=heads.map((_,k)=>k).filter(k=>!PV.hide.has(k));if(!cols.length)cols=heads.map((_,k)=>k);
+  const yesAll=kind==='choice'?p.options.map((_,k)=>shown.reduce((s,v)=>s+(v.choices&&v.choices[k]===1?1:0),0)):null;
+  if(kind==='choice'&&PV.colSort==='yes')cols=cols.map((k,i)=>[k,i]).sort((a,b)=>yesAll[b[0]]-yesAll[a[0]]||a[1]-b[1]).map(x=>x[0]);
+  cols.forEach(k=>{const h=heads[k],e=th(h.main);if(h.sub)e.appendChild(el('span','ps2-t',h.sub));hr.appendChild(e);});
   xf.forEach(x=>hr.appendChild(th(x.label,'ps2-n')));
   thead.appendChild(hr);table.appendChild(thead);
   const tb=el('tbody'),td=(cls,txt)=>el('td',cls,txt);
   const lblCols=kind==='list'?listColumns(p.listConfig):null;
-  votes.forEach((v,i)=>{
+  shown.forEach((v,i)=>{
     const tr=el('tr'),c0=td('ps2-n');c0.textContent=names?String(v.name??''):String(i+1);tr.appendChild(c0);
-    if(kind==='choice')p.options.forEach((_,k)=>{const c=td(),ch=v.choices&&typeof v.choices==='object'?v.choices[k]:undefined;if(ch===0||ch===1||ch===2){c.appendChild(pvSymbol(ch));c.appendChild(el('span','ps2-sr',ch===1?t('yes'):ch===2?t('maybe'):t('no')));}tr.appendChild(c);});
-    else if(kind==='free')p.options.forEach((_,k)=>{const c=td();c.textContent=String(v.answers&&v.answers[k]!==undefined?v.answers[k]:'');tr.appendChild(c);});
-    else lblCols.forEach(col=>{const c=td();c.textContent=String(v.entries&&v.entries[col.key]!==undefined?v.entries[col.key]:'');tr.appendChild(c);});
+    if(kind==='choice')cols.forEach(k=>{const c=td(),ch=v.choices&&typeof v.choices==='object'?v.choices[k]:undefined;if(ch===0||ch===1||ch===2){c.appendChild(pvSymbol(ch));c.appendChild(el('span','ps2-sr',ch===1?t('yes'):ch===2?t('maybe'):t('no')));}tr.appendChild(c);});
+    else if(kind==='free')cols.forEach(k=>{const c=td();c.textContent=String(v.answers&&v.answers[k]!==undefined?v.answers[k]:'');tr.appendChild(c);});
+    else cols.map(k=>lblCols[k]).forEach(col=>{const c=td();c.textContent=String(v.entries&&v.entries[col.key]!==undefined?v.entries[col.key]:'');tr.appendChild(c);});
     xf.forEach(x=>{const c=td('ps2-n');c.textContent=String(v.extras&&v.extras[x.id]!==undefined?v.extras[x.id]:'');tr.appendChild(c);});
     tb.appendChild(tr);
   });
-  const ncols=1+heads.length+xf.length;
-  if(!votes.length){const tr=el('tr'),c=el('td','ps2-n',t('pvNoVotes'));c.colSpan=ncols;tr.appendChild(c);tb.appendChild(tr);}
+  const ncols=1+cols.length+xf.length;
+  if(!shown.length){const tr=el('tr'),c=el('td','ps2-n',t('pvNoVotes'));c.colSpan=ncols;tr.appendChild(c);tb.appendChild(tr);}
   let anyMaybe=false;
-  if(kind==='choice'&&votes.length){
-    const yes=p.options.map((_,k)=>votes.reduce((s,v)=>s+(v.choices&&v.choices[k]===1?1:0),0)),may=p.options.map((_,k)=>votes.reduce((s,v)=>s+(v.choices&&v.choices[k]===2?1:0),0)),max=Math.max(0,...yes);
+  if(kind==='choice'&&shown.length){
+    const yes=cols.map(k=>yesAll[k]),may=cols.map(k=>shown.reduce((s,v)=>s+(v.choices&&v.choices[k]===2?1:0),0)),max=Math.max(0,...yes);
     anyMaybe=may.some(x=>x>0);
     const sumRow=(label,arr,markBest)=>{const tr=el('tr','ps2-sum'),c=td('ps2-n',label);tr.appendChild(c);arr.forEach(n=>{const e=td(markBest&&max>0&&n===max?'ps2-best':'');e.textContent=String(n);tr.appendChild(e);});if(xf.length){const e=td();e.colSpan=xf.length;tr.appendChild(e);}tb.appendChild(tr);};
     sumRow(t('tally'),yes,true);if(anyMaybe)sumRow(t('maybeTally'),may,false);
@@ -2756,6 +2912,7 @@ function pvRender(){
   $('pvExtrasRow').hidden=!hasX;
   const qrOk=!!sheet._qrOk;$('pvQrRow').hidden=!qrOk;
   const land=sheet.classList.contains('ps2-land');$('pvOrientL').checked=land;$('pvOrientP').checked=!land;
+  pvFltRender(); // seit 2.151.0
   $('pvNames').checked=PV.names;$('pvExtras').checked=PV.extras;$('pvQr').checked=PV.qr;$('pvOne').checked=PV.one;
   {const sf=$('pvScale');sf.disabled=PV.one; // «Alles auf 1 Seite» bestimmt den Massstab selbst und zeigt ihn im gesperrten Feld
     if(PV.one)sf.value=String(Math.round((sheet._fitScale!==undefined?sheet._fitScale:1)*100));else if(document.activeElement!==sf)sf.value=String(PV.scale);}
@@ -2766,6 +2923,8 @@ function pvRender(){
 function pvOpen(){
   const p=state.poll,d=$('pvDlg');if(!p||!d)return;
   PV.land=null;PV.names=true;PV.extras=true;PV.qr=true;PV.one=false;PV.scale=100;PV._opener=document.activeElement;
+  PV.sort='in';PV.fName='';PV.fOpt='all';PV.fVote='all';PV.colSort='in';PV.hide=new Set();
+  if(state.admin&&state.filters){PV.fName=state.filters.name||'';PV.fOpt=String(state.filters.option||'all');PV.fVote=String(state.filters.vote||'all');} // seit 2.151.0: Admin-Filter übernehmen
   pvRender();
   if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else d.setAttribute('open','');
   pvFit();
@@ -2807,6 +2966,14 @@ function pvInit(){
   $('pvExtras').addEventListener('change',e=>{PV.extras=e.target.checked;pvRender();});
   $('pvQr').addEventListener('change',e=>{PV.qr=e.target.checked;pvRender();});
   $('pvOne').addEventListener('change',e=>{PV.one=e.target.checked;pvRender();});
+  // Seit 2.151.0: Sortieren und Filtern
+  $('pvSort').addEventListener('change',e=>{PV.sort=e.target.value;pvRender();});
+  {let tm=0;$('pvFName').addEventListener('input',e=>{PV.fName=e.target.value;clearTimeout(tm);tm=setTimeout(pvRender,220);});}
+  $('pvFOpt').addEventListener('change',e=>{PV.fOpt=e.target.value;pvRender();});
+  $('pvFVote').addEventListener('change',e=>{PV.fVote=e.target.value;pvRender();});
+  $('pvColSort').addEventListener('change',e=>{PV.colSort=e.target.value;pvRender();});
+  $('pvCols').addEventListener('change',e=>{const x=e.target.closest('[data-pvcol]');if(!x)return;const k=+x.dataset.pvcol;if(x.checked)PV.hide.delete(k);else PV.hide.add(k);pvRender();const n=$('pvCols').querySelector('[data-pvcol="'+k+'"]');if(n)n.focus();});
+  $('pvFReset').addEventListener('click',()=>{PV.sort='in';PV.fName='';PV.fOpt='all';PV.fVote='all';PV.colSort='in';PV.hide=new Set();pvRender();$('pvSort').focus();});
   /* Manuelle Skalierung (seit 2.96.0): gültige Eingabe (30–200) wirkt sofort; beim Verlassen/Enter wird korrigiert (leer/ungültig → 100, sonst auf 30–200 begrenzt, ganze Zahl). */
   const sf=$('pvScale');
   sf.addEventListener('input',()=>{const v=parseFloat(sf.value);if(isFinite(v)&&v>=30&&v<=200){PV.scale=Math.round(v);pvRender();}});
@@ -2943,14 +3110,16 @@ function extVisibility(){const mf=$('fAllowMaybe');if(mf)mf.closest('.field').hi
 const NS_ENC=new TextEncoder();
 function slotEligible(){return state.pollType==='date'||(state.pollType==='text'&&state.textAnswerMode==='choice');}
 function slotChosen(){const s=$('fSlotOnce');return !!s&&s.checked&&slotEligible();}
-function slotOneChosen(){const s=$('fSlotOne');return slotChosen()&&!!s&&s.checked;}
+/* Seit 2.151.0: «Pro Person nur eine Option» ist ein eigenes Kästchen (#fOneChoice) und gilt auch ohne Platzvergabe. slotOne bleibt für ältere Skripte gesetzt. */
+function oneChosen(){const s=$('fOneChoice');return !!s&&s.checked&&slotEligible();}
+function slotOneChosen(){return slotChosen()&&oneChosen();}
 function hideNamesChosen(){const h=$('fHideNames');return !!h&&h.checked;}
 /* Seit 2.126.0: «Maximale Eintragungen pro Termin/Option» – Anzahl aus Auswahl (1, 2, 3) oder «Andere Anzahl …» (1–999).
    slotCapForm(): Zahl 1–999, null = «Andere» mit ungültiger/leerer Eingabe. Poll-Feld slotMax nur, wenn > 1
    (BACKWARD COMPATIBILITY: Anzahl 1 erzeugt genau dieselben Daten wie 2.125.x; fehlt slotMax, gilt 1). */
 function slotCapParse(v){v=String(v??'').trim();if(!/^[0-9]{1,3}$/.test(v))return null;const n=parseInt(v,10);return n>=1&&n<=999?n:null;}
 function slotCapForm(){const sel=$('fSlotCap');if(!sel)return 1;if(sel.value==='other')return slotCapParse($('fSlotCapNum').value);return slotCapParse(sel.value)||1;}
-function slotPayload(){if(!slotChosen())return {};const k=slotCapForm()||1;return {slotOnce:true,slotOne:slotOneChosen(),...(k>1?{slotMax:k}:{})};}
+function slotPayload(){const one=oneChosen()?{oneChoice:true}:{};if(!slotChosen())return one;const k=slotCapForm()||1;return {...one,slotOnce:true,slotOne:slotOneChosen(),...(k>1?{slotMax:k}:{})};} // seit 2.151.0 mit oneChoice
 /* Formular auf eine Anzahl setzen (Vorlage, Entwurf, Kopie); ungültig/fehlend = 1 */
 function setSlotCapUi(k){
   const sel=$('fSlotCap'),num=$('fSlotCapNum');if(!sel||!num)return;k=slotCapParse(k)||1;
@@ -2975,7 +3144,8 @@ function slotUi(){
   const f=$('slotField'),m=$('fAllowMaybe');if(!f||!m)return;
   f.hidden=!slotEligible();
   const on=slotChosen();
-  $('slotOneBox').hidden=!on;
+  $('slotOneBox').hidden=true; // seit 2.151.0: ersetzt durch #oneField (eigenes Kästchen)
+  {const of=$('oneField');if(of)of.hidden=!slotEligible();}
   {const cb=$('slotCapBox');if(cb)cb.hidden=!on;slotCapSync();} // seit 2.126.0
   {const o=state.pollType==='text',l=$('slotOnceLbl'),h=$('slotOnceHintTxt'); // seit 2.126.0: «pro Termin» bzw. «pro Option»
    if(l){l.dataset.i=o?'slotCapO':'slotCapD';l.textContent=t(l.dataset.i);}if(h){h.dataset.i=o?'slotCapHintO':'slotCapHintD';h.textContent=t(h.dataset.i);}}
@@ -3051,8 +3221,9 @@ function renderPollNotes(){
     if(p.slotOnce){const free=slotFreeCount(),m=p.options.length,k=slotCap(),hd=sn.querySelector('strong');
       // seit 2.126.0: bei Höchstzahl > 1 Kopfzeile «Höchstens k Eintragungen pro Termin/Option» und freie Plätze statt freier Optionen
       if(hd)hd.textContent=k>1?t(p.type==='text'?'slotNoteHO':'slotNoteHD').replace('{k}',String(k)):t('slotNoteH');
-      $('slotNoteText').textContent=(free?(k>1?t('slotNoteTN').replace('{n}',String(slotFreePlaces())).replace('{m}',String(m*k)):t('slotNoteT').replace('{n}',String(free)).replace('{m}',String(m))):t('slotNoneFree'))+(p.slotOne&&!p.closed&&free?' '+t('slotNoteOne'):'');}
+      $('slotNoteText').textContent=(free?(k>1?t('slotNoteTN').replace('{n}',String(slotFreePlaces())).replace('{m}',String(m*k)):t('slotNoteT').replace('{n}',String(free)).replace('{m}',String(m))):t('slotNoneFree'))+(p._one&&!p.closed&&free?' '+t('slotNoteOne'):'');}
   }
+  {const on=$('oneNote');if(on)on.hidden=!(p._one&&!p.slotOnce&&!p.closed);} // seit 2.151.0: Hinweis «Pro Person nur eine Option» (bei Platzvergabe steht er im Platzhinweis)
   if(nn){nn.hidden=!p.hideNames;if(p.hideNames)$('namesNoteText').textContent=t(state.admin&&state.nsPriv?'namesNoteTA':'namesNoteT');}
 }
 /* --- Krypto: verborgene Namen --- */
@@ -3378,10 +3549,12 @@ function renderMatrixTransposed(c){
   html+='</tbody>';
   m.classList.remove('list-table');m.classList.add('t-matrix');m.classList.toggle('t-wide',!!c.wide);
   m.style.setProperty('--opt-w','0px');m.style.setProperty('--t-n',String(nV));m.style.setProperty('--t-sum-n',String(nSum));m.style.setProperty('--t-has-entry',entry?'1':'0');
-  m.innerHTML=html;if(c.afterRender)c.afterRender();syncVoteName();updateFilterSummary(nV);
+  m.innerHTML=html;
+  votes.forEach((v,k)=>{if(!undoOf(v._voteId))return;const ci=1+(entry?1:0)+nSum+k;[...m.rows].forEach(r=>{const x=r.cells[ci];if(x&&!r.classList.contains('t-actions')){x.classList.add('own-col');x.dataset.own=v._voteId;}});}); // seit 2.152.0: eigene Antwort = Spalte
+  if(c.afterRender)c.afterRender();syncVoteName();updateFilterSummary(nV);
 }
-const nameEntryHead=()=>'<textarea id="vName" class="vote-name-input" rows="1" maxlength="60" autocomplete="name" enterkeyhint="done" spellcheck="false" placeholder="'+esc(nameLbl())+'">'+esc(getVoteName())+'</textarea><span class="inline-vote-hint">'+esc(t('vNameInlineHint'))+'</span><button class="btn btn-accent btn-sm entry-submit" data-act="submitVote">'+esc(t('vSubmit'))+'</button>';
-const nameVoteHead=(v,editing)=>editing?'<input class="edit-input" id="editName" maxlength="120" value="'+esc(state.editDraft.name||'')+'">':'<span class="t-name">'+esc(v.name||'')+'</span>';
+const nameEntryHead=()=>'<textarea id="vName" class="vote-name-input" rows="1" maxlength="60" autocomplete="name" enterkeyhint="done" spellcheck="false" placeholder="'+esc(nameLbl())+'">'+esc(getVoteName())+'</textarea><span class="inline-vote-hint">'+esc(t('vNameInlineHint'))+'</span><button class="btn btn-accent btn-sm entry-submit" data-act="submitVote">'+esc(t(undoEditingNow()?'undoSave':'vSubmit'))+'</button>';
+const nameVoteHead=(v,editing)=>editing?'<input class="edit-input" id="editName" maxlength="120" value="'+esc(state.editDraft.name||'')+'">':'<span class="t-name">'+esc(v.name||'')+'</span>'+ownBtnHtml(undoOf(v._voteId));
 /* Spaltenstil der Vorlage zurücksetzen, wenn die normale Ansicht gezeichnet wird */
 function resetTransposedStyle(){const m=$('matrix');m.classList.remove('t-matrix','t-wide');['--t-n','--t-sum-n','--t-has-entry'].forEach(k=>m.style.removeProperty(k));}
 
@@ -3473,7 +3646,7 @@ function renderPoll(){
     // Stimmenformat {name, choices[]} bleiben unverändert (BACKWARD COMPATIBILITY).
     if(p.type!=='list'&&!(p.type==='text'&&p.textAnswerMode!=='choice'))p.options.forEach((_,c)=>{if(state.myChoices[c]===undefined)state.myChoices[c]=0;});
     if(p.slotOnce)p.options.forEach((_,c)=>{if(slotTaken(c,slotOwnId()))state.myChoices[c]=0;}); // seit 2.125.0: belegte Optionen nie mitsenden
-    html+='<tr class="vote-entry-row"><td><textarea id="vName" class="vote-name-input" rows="1" maxlength="60" autocomplete="name" enterkeyhint="done" spellcheck="false" placeholder="'+esc(nameLbl())+'">'+esc(currentName)+'</textarea><span class="inline-vote-hint">'+esc(t('vNameInlineHint'))+'</span><button class="btn btn-accent btn-sm entry-submit" data-act="submitVote">'+esc(t('vSubmit'))+'</button></td>'+p.options.map((_,c)=>
+    html+='<tr class="vote-entry-row"><td><textarea id="vName" class="vote-name-input" rows="1" maxlength="60" autocomplete="name" enterkeyhint="done" spellcheck="false" placeholder="'+esc(nameLbl())+'">'+esc(currentName)+'</textarea><span class="inline-vote-hint">'+esc(t('vNameInlineHint'))+'</span><button class="btn btn-accent btn-sm entry-submit" data-act="submitVote">'+esc(t(undoEditingNow()?'undoSave':'vSubmit'))+'</button></td>'+p.options.map((_,c)=>
       `<td class="${gc[c]}">${slotTaken(c,slotOwnId())?slotLockedCell(c):`<button class="vote-cell" data-c="${c}" data-v="${state.myChoices[c]??''}" data-act="cycle" aria-label="${esc(cellAria(state.myChoices[c]))}">${sym[state.myChoices[c]]??'·'}</button>`}</td>`).join('')+(state.admin?'<td></td>':'')+'</tr>';
   }
 
@@ -3483,7 +3656,8 @@ function renderPoll(){
       const d=state.editDraft;
       html+='<tr><td><input class="edit-input" id="editName" maxlength="120" value="'+esc(d.name||'')+'"></td>'+p.options.map((_,c)=>'<td class="'+gc[c]+'"><select class="edit-select" data-edit-choice="'+c+'">'+noAnsOpt(d.choices[c])+'<option value="1" '+(d.choices[c]===1?'selected':'')+(slotTaken(c,state.editVoteId)?' disabled':'')+'>'+esc(t('yes'))+'</option>'+(p.allowMaybe||d.choices[c]===2?'<option value="2" '+(d.choices[c]===2?'selected':'')+'>'+esc(t('maybe'))+'</option>':'')+'<option value="0" '+(d.choices[c]===0?'selected':'')+'>'+esc(t('no'))+'</option></select></td>').join('')+'<td><div class="edit-actions"><button class="admin-row-btn" data-act="saveVoteEdit">'+esc(t('savePerson'))+'</button><button class="admin-row-btn" data-act="cancelVoteEdit">'+esc(t('cancelEdit'))+'</button></div></td></tr>';
     }else{
-      html+='<tr><td>'+esc(v.name)+'</td>'+p.options.map((_,c)=>{const ch=v.choices[c];if(ch===null)return noAnsTd(gc[c]);return `<td class="${gc[c]}" style="color:${ch===1?'var(--yes)':ch===2?'var(--maybe)':'var(--no)'};font-weight:700">${sym[ch]??''}</td>`;}).join('')+(state.admin?'<td><div class="admin-actions"><button class="admin-row-btn" data-act="beginVoteEdit" data-arg="'+esc(v._voteId)+'">'+esc(t('editPerson'))+'</button><button class="admin-row-btn danger" data-act="deleteSingleVote" data-arg="'+esc(v._voteId)+'">'+esc(t('deletePerson'))+'</button></div></td>':'')+'</tr>';
+      const own=undoOf(v._voteId); // seit 2.152.0: eigene, noch änderbare Antwort hervorheben (mit Knopf)
+      html+='<tr'+(own?' class="own-row" data-own="'+esc(v._voteId)+'"':'')+'><td>'+esc(v.name)+ownBtnHtml(own)+'</td>'+p.options.map((_,c)=>{const ch=v.choices[c];if(ch===null)return noAnsTd(gc[c]);return `<td class="${gc[c]}" style="color:${ch===1?'var(--yes)':ch===2?'var(--maybe)':'var(--no)'};font-weight:700">${sym[ch]??''}</td>`;}).join('')+(state.admin?'<td><div class="admin-actions"><button class="admin-row-btn" data-act="beginVoteEdit" data-arg="'+esc(v._voteId)+'">'+esc(t('editPerson'))+'</button><button class="admin-row-btn danger" data-act="deleteSingleVote" data-arg="'+esc(v._voteId)+'">'+esc(t('deletePerson'))+'</button></div></td>':'')+'</tr>';
     }
   }
 
@@ -3524,7 +3698,7 @@ function renderTextResponses(){
   let html=matrixColgroup(p.options.length)+'<thead><tr><th></th>'+p.options.map(o=>'<th>'+esc(o)+'</th>').join('')+(state.admin?'<th>'+esc(t('actions'))+'</th>':'')+'</tr></thead><tbody>';
   // Seit 2.3.0: Eintragung zuoberst (mit eigener Abstimmen-Schaltfläche)
   if(!p.closed){
-    html+='<tr class="vote-entry-row"><td><textarea id="vName" class="vote-name-input" rows="1" maxlength="60" autocomplete="name" enterkeyhint="done" spellcheck="false" placeholder="'+esc(nameLbl())+'">'+esc(currentName)+'</textarea><span class="inline-vote-hint">'+esc(t('vNameInlineHint'))+'</span><button class="btn btn-accent btn-sm entry-submit" data-act="submitVote">'+esc(t('vSubmit'))+'</button></td>'+p.options.map((_,i)=>'<td class="response-cell"><input class="response-input" data-response="'+i+'" inputmode="'+(p.textOptionNumbers?.[i]?'decimal':'text')+'" maxlength="250" placeholder="'+esc(t(p.textOptionNumbers?.[i]?'numberPlaceholder':'responsePlaceholder'))+'" value="'+esc(String(state.myChoices[i]??''))+'"></td>').join('')+(state.admin?'<td></td>':'')+'</tr>';
+    html+='<tr class="vote-entry-row"><td><textarea id="vName" class="vote-name-input" rows="1" maxlength="60" autocomplete="name" enterkeyhint="done" spellcheck="false" placeholder="'+esc(nameLbl())+'">'+esc(currentName)+'</textarea><span class="inline-vote-hint">'+esc(t('vNameInlineHint'))+'</span><button class="btn btn-accent btn-sm entry-submit" data-act="submitVote">'+esc(t(undoEditingNow()?'undoSave':'vSubmit'))+'</button></td>'+p.options.map((_,i)=>'<td class="response-cell"><input class="response-input" data-response="'+i+'" inputmode="'+(p.textOptionNumbers?.[i]?'decimal':'text')+'" maxlength="250" placeholder="'+esc(t(p.textOptionNumbers?.[i]?'numberPlaceholder':'responsePlaceholder'))+'" value="'+esc(String(state.myChoices[i]??''))+'"></td>').join('')+(state.admin?'<td></td>':'')+'</tr>';
   }
   visible.forEach(v=>{
     const editing=state.admin&&state.editVoteId===v._voteId,d=state.editDraft;
@@ -3591,44 +3765,158 @@ function cycle(c,btn){
 
   btn.dataset.v=state.myChoices[c];btn.textContent={1:'✓',2:'~',0:'✕'}[state.myChoices[c]];btn.setAttribute('aria-label',cellAria(state.myChoices[c]));
   // Seit 2.125.0 «Pro Person nur eine Option»: eine neue Wahl ersetzt die bisherige (wie Optionsfelder)
-  if(state.poll?.slotOne&&state.myChoices[c]===1)document.querySelectorAll('#matrix .vote-cell[data-act="cycle"]').forEach(b=>{const k=+b.dataset.c;if(k!==c&&state.myChoices[k]===1){state.myChoices[k]=0;b.dataset.v='0';b.textContent='✕';b.setAttribute('aria-label',cellAria(0));}});
+  if(state.poll?._one&&state.myChoices[c]===1)document.querySelectorAll('#matrix .vote-cell[data-act="cycle"]').forEach(b=>{const k=+b.dataset.c;if(k!==c&&state.myChoices[k]===1){state.myChoices[k]=0;b.dataset.v='0';b.textContent='✕';b.setAttribute('aria-label',cellAria(0));}});
 
 }
 
-/* ===================== Eigene Antwort 60 Sekunden ändern (seit 2.70.0) =====================
+/* ===================== Eigene Antwort ändern (seit 2.70.0; seit 2.152.0: 1 Stunde statt 60 Sekunden, mit Hinweisfenster) =====================
    Nach dem Eintragen (Termin- und Auswahl-Umfragen) liefert der Server einen Änderungs-Code (HMAC, nur in der Antwort auf «vote»). Der Code liegt NUR im Speicher
    dieser Seite (kein Speichern, kein URL-Teil); Neuladen oder Schliessen beendet die Möglichkeit. Der Server erzwingt das Zeitfenster selbst (VOTE_EDIT_SECONDS),
-   ersetzt nur die eigene Stimme und nur in offenen Umfragen. BACKWARD COMPATIBILITY: Antworten ohne «editToken» (ältere Server) zeigen keine Änderungsmöglichkeit. */
-const UNDO_SECONDS=60;state.undo=null;let undoTimer=0;
+   ersetzt nur die eigene Stimme und nur in offenen Umfragen. BACKWARD COMPATIBILITY: Antworten ohne «editToken» (ältere Server) zeigen keine Änderungsmöglichkeit,
+   ohne «editSeconds» gelten 60 Sekunden.
+   Seit 2.152.0: state.undos = alle auf dieser Seite eingetragenen, noch änderbaren Antworten (z. B. für die ganze Familie); state.undo = die zuletzt eingetragene bzw. die gerade bearbeitete. */
+const UNDO_SECONDS=60;state.undo=null;state.undos=[];let undoTimer=0;
 function undoChoiceType(){const p=state.poll;return !!p&&p.type!=='list'&&!(p.type==='text'&&p.textAnswerMode!=='choice');}
-function undoLeft(){return state.undo?Math.max(0,Math.ceil((state.undo.until-Date.now())/1000)):0;}
-function undoStart(voteId,tok,payload){
-  if(typeof tok!=='string'||!tok||!voteId||!undoChoiceType())return;
-  clearInterval(undoTimer);state.undo={voteId,tok,until:Date.now()+UNDO_SECONDS*1000,payload:JSON.parse(JSON.stringify(payload)),editing:false};
-  undoTimer=setInterval(()=>{if(!state.undo||undoLeft()<=0)undoEnd(true);else undoRender();},1000);undoRender();
+function undoLeft(u=state.undo){return u?Math.max(0,Math.ceil((u.until-Date.now())/1000)):0;}
+function undoOf(voteId){return !!voteId&&!!state.poll&&!state.poll.closed&&state.undos.find(u=>u.voteId===voteId&&u.pid===state.id&&undoLeft(u)>0)||null;}
+function undoEditingNow(){return !!(state.undo&&state.undo.editing);}
+function undoDur(s){return s===3600?t('undoHour'):s>=120?t('undoMin').replace('{n}',String(Math.ceil(s/60))):t('undoSec').replace('{n}',String(s));}
+/* Knopf direkt beim eigenen Namen (Admins haben dort bereits «Bearbeiten») */
+function ownBtnHtml(u){return u&&!state.admin&&!u.editing?'<button type="button" class="btn btn-sm own-edit" data-act="undoEdit" data-arg="'+esc(u.voteId)+'"><span class="tsi tsi-pen" aria-hidden="true"></span><span>'+esc(t('undoBtn'))+'</span></button>':'';}
+function undoStart(voteId,tok,payload,secs){
+  if(typeof tok!=='string'||!tok||!voteId||!undoChoiceType())return null;
+  const s=Number.isFinite(secs)&&secs>0?Math.min(secs,3600):UNDO_SECONDS;
+  const u={pid:state.id,voteId,tok,secs:s,until:Date.now()+s*1000,payload:JSON.parse(JSON.stringify(payload)),editing:false};
+  state.undos.push(u);state.undo=u;clearInterval(undoTimer);undoTimer=setInterval(undoTick,1000);
+  return u;
+}
+function undoReset(){state.myChoices={};state.extraVals={};state.voteName='';if($('vName'))$('vName').value='';}
+/* Jede Sekunde: Restzeit nachführen, abgelaufene Antworten freigeben. Ohne Neuzeichnen der Tabelle, damit eine laufende Eingabe den Fokus behält. */
+function undoTick(){
+  const gone=state.undos.filter(u=>undoLeft(u)<=0);
+  if(gone.includes(state.undo)&&undoEditingNow()){undoEnd(true);toast(t('undoExpired'));return;}
+  gone.forEach(undoDrop);undoRender();
+}
+function undoDrop(u){
+  state.undos=state.undos.filter(x=>x!==u);if(state.undo===u)state.undo=state.undos[state.undos.length-1]||null;
+  if(!state.undos.length)clearInterval(undoTimer);
+  document.querySelectorAll('#matrix [data-own]').forEach(el=>{if(el.dataset.own===u.voteId){el.classList.remove('own-row','own-col');delete el.dataset.own;}});
+  document.querySelectorAll('#matrix .own-edit').forEach(el=>{if(el.dataset.arg===u.voteId)el.remove();});
+  const d=$('ownDlg');if(d&&d.dataset.id===u.voteId)d.close();
 }
 function undoEnd(rerender){
-  clearInterval(undoTimer);const was=!!(state.undo&&state.undo.editing);state.undo=null;const b=$('undoBar');if(b)b.remove();
-  if(was){state.myChoices={};state.extraVals={};state.voteName='';if($('vName'))$('vName').value='';}
+  const u=state.undo;if(u){const was=u.editing;undoDrop(u);if(was)undoReset();}
+  undoRender();
   if(rerender&&state.poll&&!state.poll.closed)renderPoll();
 }
-function undoBegin(){
-  const u=state.undo;if(!u||undoLeft()<=0)return undoEnd(true);
-  u.editing=true;state.voteName=String(u.payload.name||'');state.myChoices={};(u.payload.choices||[]).forEach((v,i)=>{state.myChoices[i]=v;});state.extraVals=Object.assign({},u.payload.extras||{});
+function undoBegin(voteId){
+  const u=(voteId&&state.undos.find(x=>x.voteId===voteId))||state.undo;if(!u)return;
+  state.undos.forEach(x=>{x.editing=false;});state.undo=u;
+  if(undoLeft(u)<=0){undoEnd(true);return toast(t('undoExpired'));}
+  u.editing=true;state.voteName=String(u.payload.name||'');state.myChoices={};(u.payload.choices||[]).forEach((v,i)=>{state.myChoices[i]=v===null?0:v;});state.extraVals=Object.assign({},u.payload.extras||{});
   if($('vName'))$('vName').value=state.voteName;renderPoll();undoRender();
+  // seit 2.152.0: zur Eingabe führen (Hinweis, Schalter und Eingabefelder stehen oben an der Tabelle); Fokus auf die erste Auswahl, ohne Bildschirmtastatur
+  const sc=document.querySelector('#viewPoll .matrix-scroll');if(sc)sc.scrollLeft=0;
+  // seit 2.152.1: Bei Zusatzfragen steht der Hinweis über diesen (siehe undoRender); Fokus dann auf den Hinweis, damit nichts ausserhalb des Bildschirms fokussiert ist
+  const b=$('undoBar'),x=undoExtras(),f=x?b:document.querySelector('#matrix .vote-cell[data-act="cycle"]');
+  scrollToY(b);if(f){if(x)b.tabIndex=-1;f.focus({preventScroll:true});}
 }
-function undoCancel(){const u=state.undo;if(!u)return;u.editing=false;state.myChoices={};state.extraVals={};state.voteName='';if($('vName'))$('vName').value='';renderPoll();undoRender();}
+function undoCancel(){const u=state.undo;if(!u)return;u.editing=false;undoReset();renderPoll();undoRender();ownScroll(u.voteId);}
+/* Seit 2.152.1: Zusatzfragen (Feld «extraFields») sichtbar? Dann gehören sie beim Ändern in den Blick. */
+function undoExtras(){const x=$('extraFill');return !!x&&!x.hidden;}
 function undoRender(){
-  if(state.poll&&state.poll.closed)state.undo=null; // seit 2.132.7: nach dem Beenden kein «Antwort ändern» mehr anbieten
-  let b=$('undoBar');
-  if(!state.undo){if(b)b.remove();return;}
-  const mode=state.undo.editing?'e':'i';
+  if(state.poll&&state.poll.closed){state.undo=null;state.undos=[];clearInterval(undoTimer);} // seit 2.132.7: nach dem Beenden kein «Antwort ändern» mehr anbieten
+  const m=$('matrix');if(m)m.classList.toggle('own-editing',undoEditingNow());
+  let b=$('undoBar');const u=state.undo;
+  if(!u){if(b)b.remove();return;}
+  const mode=u.editing?'e':'i';
   if(!b||b.dataset.mode!==mode){
-    if(!b){b=document.createElement('div');b.id='undoBar';b.className='undo-bar';const sc=document.querySelector('.matrix-scroll');if(!sc||!sc.parentNode)return;sc.parentNode.insertBefore(b,$('matrixTools')||sc);}
+    if(!b){b=document.createElement('div');b.id='undoBar';b.className='undo-bar';const sc=document.querySelector('#viewPoll .matrix-scroll');if(!sc||!sc.parentNode)return;sc.parentNode.insertBefore(b,$('matrixTools')||sc);}
+    {const x=$('extraFill'),to=mode==='e'&&undoExtras()?x:($('matrixTools')||document.querySelector('#viewPoll .matrix-scroll'));if(to&&b.nextElementSibling!==to)to.parentNode.insertBefore(b,to);} // seit 2.152.1: beim Ändern über die Zusatzfragen, sonst über die Tabelle
     b.dataset.mode=mode;b.innerHTML='<span class="undo-text"></span> <button type="button" class="btn btn-sm btn-ghost" data-act="'+(mode==='e'?'undoCancel':'undoEdit')+'"></button>';
   }
-  b.querySelector('button').textContent=t(mode==='e'?'undoCancel':'undoBtn'); // seit 2.148.1: Beschriftung folgt der Oberflächensprache (vorher blieb sie nach einem Sprachwechsel in der alten Sprache)
-  b.querySelector('.undo-text').textContent=t(mode==='e'?'undoEditing':'undoInfo').replace('{s}',String(undoLeft()));
+  // seit 2.148.1: Beschriftung folgt der Oberflächensprache. Seit 2.152.0: bei mehreren eigenen Antworten steht der Name dabei.
+  b.querySelector('button').textContent=mode==='e'?t('undoCancel'):t('undoBtn')+(state.undos.length>1?': '+String(u.payload.name||''):'');
+  b.querySelector('.undo-text').textContent=t(mode==='e'?(undoExtras()?'undoEditingX':'undoEditing'):state.admin?'undoInfoAdmin':'undoInfo').replace('{z}',undoDur(undoLeft(u)));
+}
+
+/* ---------- Seit 2.152.0: eigene Antwort zeigen (Scrollen, Hervorhebung, Hinweisfenster) ----------
+   Das Fenster (<dialog>, modal) liegt über der ganzen Seite. Ein Ausschnitt lässt die eigene Zeile (gedrehte Ansicht: Spalte) hell, der Rest ist abgedunkelt.
+   Ausgabe nur per textContent. BROWSER-KOMPATIBILITAET: Abdunkelung per box-shadow statt Filter/backdrop-filter, keine transform-Effekte (Firefox);
+   ohne <dialog>.showModal nur Scrollen und Meldung. */
+function ownCells(voteId){return [...document.querySelectorAll('#matrix [data-own]')].filter(el=>el.dataset.own===voteId);}
+/* Sichtbarer Bereich der eigenen Antwort im Fenster (auf die scrollbare Tabelle begrenzt) */
+function ownRect(voteId){
+  const els=ownCells(voteId),sc=document.querySelector('#viewPoll .matrix-scroll');if(!els.length||!sc)return null;
+  const rs=els.map(e=>e.getBoundingClientRect()),s=sc.getBoundingClientRect();
+  const l=Math.max(s.left,Math.min(...rs.map(r=>r.left))),r=Math.min(s.right,Math.max(...rs.map(r=>r.right))),tp=Math.min(...rs.map(r=>r.top)),bt=Math.max(...rs.map(r=>r.bottom));
+  return r>l?{left:l,top:tp,width:r-l,height:Math.min(bt-tp,Math.max(120,window.innerHeight*.3))}:null; // hohe Spalten: nur der obere Teil
+}
+function scrollToY(el,off){if(!el)return;const r=typeof el.getBoundingClientRect==='function'?el.getBoundingClientRect():el;window.scrollTo({top:Math.max(0,r.top+window.scrollY-(off||16)),behavior:RM_TERMIN?'auto':'smooth'});}
+function ownScroll(voteId){
+  const els=ownCells(voteId),sc=document.querySelector('#viewPoll .matrix-scroll');if(!els.length||!sc)return;
+  if(els[0].classList.contains('own-col')){const c=els[0].getBoundingClientRect(),s=sc.getBoundingClientRect(),fix=sc.querySelector('.t-corner'),fw=fix?fix.offsetWidth:0;
+    if(c.left<s.left+fw)sc.scrollLeft-=s.left+fw-c.left;else if(c.right>s.right)sc.scrollLeft+=c.right-s.right;} // Spalte waagrecht in Sicht holen
+  else sc.scrollLeft=0;
+  scrollToY(ownRect(voteId),24);
+}
+function ownSummary(u){
+  const n=k=>u.payload.choices.filter(x=>x===k).length,p=[n(1)+' × '+t('yes')];
+  if(n(2))p.push(n(2)+' × '+t('maybe'));p.push(n(0)+' × '+t('no'));return p.join(', ');
+}
+/* Die eigene Zeile steht meist zuunterst: Platzhalter am Seitenende, damit sie nach oben scrollen kann und das Fenster darunter Platz hat. Wird beim Schliessen entfernt. */
+function ownPad(voteId){
+  const r=ownRect(voteId);if(!r)return null;
+  const need=Math.ceil(r.top+window.scrollY-24+window.innerHeight-document.documentElement.scrollHeight);if(need<=0)return null;
+  const e=document.createElement('div');e.setAttribute('aria-hidden','true');e.style.height=need+'px';document.body.appendChild(e);return e;
+}
+function ownUnpad(e){
+  if(!e)return;const max=Math.max(0,document.documentElement.scrollHeight-e.offsetHeight-window.innerHeight);
+  if(window.scrollY<=max||RM_TERMIN){e.remove();return;}
+  window.scrollTo({top:max,behavior:'smooth'});setTimeout(()=>e.remove(),600);
+}
+function ownShow(u){
+  const d=document.createElement('dialog');
+  if(typeof d.showModal!=='function'){ownScroll(u.voteId);toast(t('voted'));return;}
+  const pad=ownPad(u.voteId);ownScroll(u.voteId);
+  // Erst öffnen, wenn das Scrollen ruht (höchstens 0,9 s). setInterval statt requestAnimationFrame: läuft auch im Hintergrund-Tab.
+  let y=-1,n=0,same=0;const w=setInterval(()=>{const c=window.scrollY;same=c===y?same+1:0;y=c;if(same<2&&++n<15)return;clearInterval(w);if(undoOf(u.voteId)&&!u.editing&&!$('ownDlg'))ownOpen(d,u,pad);else if(pad)pad.remove();},60);
+}
+function ownOpen(d,u,pad){
+  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+  const ic=n=>{const s=el('span','tsi tsi-'+n);s.setAttribute('aria-hidden','true');return s;};
+  d.id='ownDlg';d.className='own-dlg';d.dataset.id=u.voteId;d.setAttribute('aria-labelledby','ownH');d.setAttribute('aria-describedby','ownD');
+  const spot=el('div','own-spot'),card=el('div','own-card'),body=el('div','own-body'),h=el('h2','own-h');spot.setAttribute('aria-hidden','true');
+  h.id='ownH';h.tabIndex=-1;h.append(ic('check'),el('span','',t('ownH')));
+  const sum=el('p','own-sum');sum.append(el('strong','',String(u.payload.name||'')),document.createTextNode(': '+ownSummary(u)));
+  const desc=el('div');desc.id='ownD';
+  const ed=el('button','btn own-dlg-edit');ed.type='button';ed.append(ic('pen'),el('span','',t('undoBtn')));
+  const e=new Date(u.until),hm=String(e.getHours()).padStart(2,'0')+':'+String(e.getMinutes()).padStart(2,'0');
+  const chg=el('div','own-chg');chg.append(el('strong','',t('ownChangeH')),el('p','',t('ownChangeT')),ed,el('p','own-time',t('ownTime').replace('{t}',hm).replace('{d}',undoDur(u.secs))));
+  const aft=el('div','warn own-aft'),ax=el('div');ax.append(el('strong','',t('ownAfterH')),el('p','',t('ownAfterT')));aft.append(ic('warn'),ax);
+  desc.append(sum,chg,aft);body.append(h,desc);
+  const row=el('div','own-foot'),ok=el('button','btn btn-accent',t('ownOk'));ok.type='button';row.append(ok);
+  card.append(body,row);d.append(spot,card);document.body.appendChild(d);
+  let edit=false;
+  const place=()=>{
+    const r=ownRect(u.voteId),vh=window.innerHeight,g=12;
+    if(!r||r.top+r.height<0||r.top>vh)spot.style.cssText='left:50%;top:-20px;width:0;height:0';
+    else spot.style.cssText='left:'+(r.left-4)+'px;top:'+(r.top-4)+'px;width:'+(r.width+8)+'px;height:'+(r.height+8)+'px';
+    // Karte unter die eigene Antwort, sonst darüber, sonst unten am Bildschirm (Inhalt scrollt in der Karte, Knöpfe bleiben sichtbar)
+    card.style.top='auto';card.style.bottom='auto';const ch=card.offsetHeight,b=r?r.top+r.height+4+g:0;
+    let top=vh-ch-g;if(r&&b+ch+g<=vh)top=b;else if(r&&r.top-4-g-ch>=g)top=r.top-4-g-ch;
+    card.style.top=Math.max(g,top)+'px';
+  };
+  ok.addEventListener('click',()=>d.close());ed.addEventListener('click',()=>{edit=true;d.close();});
+  d.addEventListener('click',ev=>{if(ev.target===d)d.close();}); // Klick neben die Karte schliesst
+  window.addEventListener('scroll',place,{passive:true});window.addEventListener('resize',place);
+  d.addEventListener('close',()=>{
+    window.removeEventListener('scroll',place);window.removeEventListener('resize',place);d.remove();
+    if(edit){if(pad)pad.remove();undoBegin(u.voteId);return;}
+    ownUnpad(pad);
+    const b=[...document.querySelectorAll('#matrix .own-edit')].find(x=>x.dataset.arg===u.voteId);if(b)b.focus({preventScroll:true});
+  });
+  d.showModal();place();h.focus({preventScroll:true});
 }
 async function submitVote(){
 
@@ -3649,8 +3937,9 @@ async function submitVote(){
     const yes=state.poll.options.map((_,c)=>c).filter(c=>state.myChoices[c]===1);
     if(yes.some(c=>slotTaken(c,U?U.voteId:null)))return toast(t('slotTakenErr'));
     if(!yes.length)return toast(t('slotNeedOne'));
-    if(state.poll.slotOne&&yes.length>1)return toast(t('slotOnlyOne'));
   }
+  // Seit 2.151.0: «Pro Person nur eine Option» gilt auch ohne Platzvergabe (oneChoice). Nur im Browser durchgesetzt (der Server sieht die Wahl nicht).
+  if(state.poll._one&&Array.isArray(state.poll.options)&&state.poll.options.filter((_,c)=>state.myChoices[c]===1).length>1)return toast(t('slotOnlyOne'));
   try{
     let payload;if(state.poll.type==='list'){const entries={};$('entryFields').querySelectorAll('[data-entry]').forEach(el=>entries[el.dataset.entry]=el.value.trim());if(state.poll.listConfig.format==='rsvp'&&state.poll.requiredDecision&&!['Ja','Nein'].includes(entries.attendance))return toast(t('errChooseAttendance'));if(!Object.values(entries).some(Boolean))return toast(t('errVote'));payload={name,entries};}else if(state.poll.type==='text'&&state.poll.textAnswerMode!=='choice'){const answers=state.poll.options.map((_,c)=>{const value=String(state.myChoices[c]??'').trim();return state.poll.textOptionNumbers?.[c]&&value?normalizeDecimal(value):value;});payload={name,answers};}else{const choices=state.poll.options.map((_,c)=>state.myChoices[c]??0);payload={name,choices};{const ex=extCollect();if(Object.keys(ex).length)payload.extras=ex;}}
     if(mlPollOn(state.pollAll)&&state.flang)payload.l=state.flang; // seit 2.148.0 (additiv): Sprache der Stimme (verschlüsselt)
@@ -3660,10 +3949,10 @@ async function submitVote(){
     const slots=state.poll.type!=='list'&&payload.choices?await slotTokens(payload.choices,payload.slotSeats):undefined; // seit 2.125.0: nur bei Platzvergabe
     if(U){ // 2.70.0: eigene Stimme innerhalb des Änderungsfensters ersetzen
       const ru=await fetch(TS_API+'&action=update_vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.id,voteId:U.voteId,editToken:U.tok,blob,...(slots?{slots}:{})})});
-      if(!ru.ok){let ec='';try{ec=(await ru.json()).error||'';}catch(e){}if(ec==='slot_taken'){await slotConflict();return;}if(ec==='edit_expired'||ec==='forbidden'||ec==='closed'||ec==='not_found'){undoEnd(true);toast(t('undoExpired'));return;}throw 0;}
+      if(!ru.ok){let ec='';try{ec=(await ru.json()).error||'';}catch(e){}if(ec==='slot_taken'){await slotConflict();return;}if(ec==='edit_expired'||ec==='forbidden'||ec==='closed'||ec==='not_found'){undoEnd(true);toast(t(ec==='closed'||ec==='not_found'?'undoGone':'undoExpired'));return;}throw 0;}
       payload._voteId=U.voteId;const iu=state.votes.findIndex(v=>v._voteId===U.voteId);if(iu>=0)state.votes[iu]=payload;else state.votes.push(payload);
       U.payload=JSON.parse(JSON.stringify(payload));U.editing=false;state.extraVals={};state.myChoices={};state.voteName='';if($('vName'))$('vName').value='';
-      renderPoll();undoRender();toast(t('undoSaved'));return;
+      renderPoll();undoRender();toast(t('undoSaved'));ownScroll(U.voteId);return; // seit 2.152.0: zurück zur eigenen Zeile
     }
 
     const r=await fetch(TS_API+'&action=vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.id,blob,...(slots?{slots}:{})})});
@@ -3684,7 +3973,9 @@ async function submitVote(){
 
     state.votes.push(payload);state.extraVals={};state.myChoices={};state.voteName='';if($('vName'))$('vName').value='';
 
-    renderPoll();toast(t('voted'));undoStart(result.voteId,result.editToken,payload);
+    const own=undoStart(result.voteId,result.editToken,payload,result.editSeconds);renderPoll();undoRender();
+    // seit 2.152.0: zur eigenen Antwort scrollen und Hinweisfenster zeigen. Ohne Änderungs-Code (Listen, Freitext-Antworten, ältere Server) wie bisher nur die Meldung.
+    if(own&&!state.admin)ownShow(own);else{toast(t('voted'));if(own)ownScroll(own.voteId);}
 
   }catch(e){toast(t('errNet'));}
 
@@ -3707,8 +3998,8 @@ async function saveVoteEdit(){
   if(state.poll.slotOnce&&payload.choices){ // seit 2.125.0: Platzvergabe auch beim Bearbeiten
     const yes=payload.choices.map((v,i)=>v===1?i:-1).filter(i=>i>=0);
     if(yes.some(i=>slotTaken(i,state.editVoteId)))return toast(t('slotTakenErr'));
-    if(state.poll.slotOne&&yes.length>1)return toast(t('slotOnlyOne'));
   }
+  if(state.poll._one&&payload.choices&&payload.choices.filter(v=>v===1).length>1)return toast(t('slotOnlyOne')); // seit 2.151.0
   const d0=state.editDraft||{},keepNs=d0._anon&&d0._ns&&name===d0.name?d0._ns:''; // seit 2.125.0: nicht lesbare Versiegelung unverändert lassen
   if(keepNs)delete payload.extras;
   try{const blob=await encrypt(state.key,await nsWire(voteToStore(payload),keepNs)),slots=payload.choices?await slotTokens(payload.choices,payload.slotSeats):undefined;const r=await fetch(TS_API+'&action=update_vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.id,token:state.admin,voteId:state.editVoteId,blob,...(slots?{slots}:{})})});if(!r.ok){let ec='';try{ec=(await r.json()).error||'';}catch(e){}if(ec==='slot_taken'){await slotConflict();return;}throw 0;}if(keepNs){payload._anon=d0._anon;payload._ns=keepNs;}payload._voteId=state.editVoteId;const i=state.votes.findIndex(v=>v._voteId===state.editVoteId);if(i>=0)state.votes[i]=payload;state.editVoteId=null;state.editDraft=null;renderPoll();toast(t('personUpdated'));}catch(e){toast(t('errNet'));}
@@ -3814,7 +4105,7 @@ async function adminAct(action){
 
     if(!r.ok)throw 0;
 
-    if(action==='delete'){toast(t('deleted'));show('viewHome');history.replaceState(null,'',location.pathname);}
+    if(action==='delete'){const gid=state.id;toast(t('deleted'));show('viewHome');history.replaceState(null,'',location.pathname);accForget(gid).catch(()=>{});} // seit 2.151.0: auch aus Liste und Team-Ordnern
 
     else{state.poll.closed=true;renderPoll();}
 
@@ -3886,7 +4177,7 @@ async function accMutate(fn){
     const d=b64u.dec(j.vault);
     const v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:ACC_VAULT_AAD},vk,d.slice(12))));
     const nv=Object.assign({},v&&typeof v==='object'&&!Array.isArray(v)?v:{});nv.v=1;if(!Array.isArray(nv.forms))nv.forms=[];
-    fn(nv);
+    if(fn(nv)===false)return nv; // seit 2.151.0: nichts zu ändern → nicht speichern
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:ACC_VAULT_AAD},vk,new TextEncoder().encode(JSON.stringify(nv))));
     const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);
@@ -3894,6 +4185,14 @@ async function accMutate(fn){
     catch(e){if(e.code!=='conflict')throw e;}
   }
   throw new Error('conflict');
+}
+/* Seit 2.151.0: Gelöschte Terminsuche aus der Liste dieses Kontos und aus allen lesbaren Team-Ordnern entfernen (beim Löschen im Admin-Link
+   und automatisch, wenn der Server beim Öffnen «nicht gefunden» meldet). ZERO-KNOWLEDGE: nur der eigene Tresor und die eigenen Team-Tresore. */
+async function accForget(id){
+  if(!ACC.user||!id)return false;let had=false;
+  try{await accMutate(nv=>{const n0=nv.forms.length;nv.forms=nv.forms.filter(e=>!(e&&e.id===id));had=nv.forms.length!==n0;if(!had)return false;});}catch(e){/* Liste bleibt; beim nächsten Öffnen erneut */}
+  try{if(window.TSU_ORG&&TSU_ORG.forget&&await TSU_ORG.forget(ORG_HOST,id))had=true;}catch(e){/* Team-Ordner: best effort */}
+  return had;
 }
 async function accAddEntry(entry){return accMutate(nv=>{nv.forms=nv.forms.filter(e=>e&&e.id!==entry.id);nv.forms.unshift(entry);});}
 /* Standard-Branding und Lizenzschlüssel im Konto (seit 2.44.0) */
@@ -4173,7 +4472,7 @@ else if(TSU.mode==='create'){show('viewCreate');dupResume();terminTourResume('cr
     editPoll:function(){editPoll();},editCancel:function(){editCancel();}, // seit 2.131.0
     copy:function(el){copy(el.dataset.arg);},
     shareVia:function(el){shareVia(el.dataset.arg,el.dataset.src);},
-    submitVote:function(){submitVote();},undoEdit:function(){undoBegin();},undoCancel:function(){undoCancel();},
+    submitVote:function(){submitVote();},undoEdit:function(el){undoBegin(el.dataset.arg);},undoCancel:function(){undoCancel();},
     exportExcel:function(){exportExcel();},
     exportPdf:function(){exportPdf();},
     pvOpen:function(){pvInit();pvOpen();},

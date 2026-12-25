@@ -33,7 +33,8 @@ final class TerminApi
     public const RATE_CREATE  = 20;
     public const RATE_VOTE    = 120;
     public const RATE_ADMIN   = 30;
-    public const VOTE_EDIT_SECONDS = 75; // seit 2.70.0: Änderungsfenster für die eigene Stimme (Client zeigt 60 s, 15 s Toleranz für Netzlaufzeit)
+    public const VOTE_EDIT_SHOW    = 3600; // seit 2.152.0: 1 Stunde (vorher 60 s) – diese Frist zeigt der Browser an (Feld «editSeconds»)
+    public const VOTE_EDIT_SECONDS = self::VOTE_EDIT_SHOW + 15; // seit 2.70.0: Änderungsfenster für die eigene Stimme (15 s Toleranz für Netzlaufzeit)
     public const ATT_MAX      = 2800000;  // seit 2.37.0: Zeichen des verschlüsselten Anhangs (≈ 2 MB Datei)
     public const ATT_BODY     = 2900000;
     public const ATT_RATE     = 10;
@@ -272,7 +273,7 @@ final class TerminApi
             $this->db->exec('UPDATE ' . $this->polls() . ' SET votes_count = votes_count + 1 WHERE id = ?', [$id]);
         });
         // Seit 2.70.0 (additiv): Änderungs-Code nur für den Absender (HMAC, zustandslos, nicht aus «get» ableitbar); gilt VOTE_EDIT_SECONDS ab Eintragung.
-        return [201, ['ok' => true, 'voteId' => $voteId, 'editToken' => $this->editToken($id, $voteId, $ts), 'editSeconds' => 60]];
+        return [201, ['ok' => true, 'voteId' => $voteId, 'editToken' => $this->editToken($id, $voteId, $ts), 'editSeconds' => self::VOTE_EDIT_SHOW]];
     }
 
     /** Seit 2.70.0: zustandsloser Änderungs-Code einer Stimme (HMAC über Umfrage, Stimme und Eintragungszeit; Server-Geheimnis in meta). */

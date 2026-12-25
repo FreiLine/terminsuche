@@ -301,6 +301,8 @@ input[type=file]::file-selector-button:hover{background:var(--surface-2)}
   html:not([data-theme="light"]) .tsd-faq-chip:hover{background:#2F2850;border-color:transparent}
   html:not([data-theme="light"]){--no:#FF9AAA}
   html:not([data-theme="light"]) .vote-cell[data-v="0"]{background:#241D45;border-color:#3D3563;color:#CFC9E8}
+  html:not([data-theme="light"]) .vote-cell[data-v="1"]{background:var(--yes);border-color:var(--yes);color:#fff}
+  html:not([data-theme="light"]) .vote-cell[data-v="2"]{background:var(--maybe);border-color:var(--maybe);color:#fff}
 }
 html[data-theme="dark"] .mfa-status,html[data-theme="dark"] .org-badge,html[data-theme="dark"] .status.closed,html[data-theme="dark"] .acc-vis-me{background:#241D45;color:#CFC9E8;border-color:transparent}
 html[data-theme="dark"] .poll-type-note,html[data-theme="dark"] .answer-mode-grid .am-std,html[data-theme="dark"] .tour-badge,html[data-theme="dark"] .acc-demo-pill,html[data-theme="dark"] .dr-kind,html[data-theme="dark"] .pro-prev-pill,html[data-theme="dark"] .tm-kind{background:#2A2250;color:#C9BFFF;border-color:transparent}
@@ -319,6 +321,8 @@ html[data-theme="dark"] .tsd-faq-chip b{background:#1C1733;color:#C9BFFF}
 html[data-theme="dark"] .tsd-faq-chip:hover{background:#2F2850;border-color:transparent}
 html[data-theme="dark"]{--no:#FF9AAA}
 html[data-theme="dark"] .vote-cell[data-v="0"]{background:#241D45;border-color:#3D3563;color:#CFC9E8}
+html[data-theme="dark"] .vote-cell[data-v="1"]{background:var(--yes);border-color:var(--yes);color:#fff}
+html[data-theme="dark"] .vote-cell[data-v="2"]{background:var(--maybe);border-color:var(--maybe);color:#fff}
 
 /* ---------- 18. Befunde aus dem Audit 2.132.5 (seit 2.132.6) ---------- */
 /* Knöpfe mit hidden-Attribut wirklich ausblenden (.btn setzt display:inline-flex) */
@@ -361,7 +365,7 @@ html[data-theme="dark"] .tsu-cfm{background:#1C1733;border-color:#3D3563;color:#
 /* «+ Ordner» als Knopf mit 6 px statt Pille */
 .org-tree-new{border-radius:var(--r1)}
 /* Abstand zwischen Erklärtext und Lösch-Knöpfen in «Konto-Einstellungen» */
-#delAllBox>.hint,#accDelBox>.hint{margin-bottom:12px}
+#delAllBox>.hint,#accDelBox>.hint,#modeText{margin-bottom:12px}
 /* Dunkel */
 @media screen and (prefers-color-scheme:dark){
   html:not([data-theme="light"]) .tabs button[aria-selected="true"]{color:#C9BFFF;border-color:#C9BFFF}
@@ -489,3 +493,90 @@ html[data-theme="dark"] .tsu-mv-err{background:#3A1520;color:#FF9AAA}
 html[data-theme="dark"] .tsu-mv-hint{color:#CFC9E8}
 html[data-theme="dark"] .tsu-mv-again{color:#C9BFFF}
 html[data-theme="dark"] .tsu-mv-again:disabled{color:#B9B3D4}
+
+/* ---------- 2.151.0: Druckvorschau – Sortieren und Filtern (Terminsuche und Umfrage) ----------
+   Farben nur über Variablen (--ink-soft, --line-s, --surface) → gelten in Hell und Dunkel ohne eigene Dunkel-Regel. Das Blatt selbst bleibt hell.
+   Felder 16 px (kein Zoom auf iOS), Zeilen mind. 40 px hoch. BROWSER-KOMPATIBILITAET: echte select/input/checkbox, keine transform-Effekte. */
+.pv-flt .pv-f{margin:0 0 10px}
+.pv-flt .pv-f[hidden]{display:none}
+.pv-flt .pv-f label:not(.pv-chk),.pv-flt .pv-fl{display:block;margin:0 0 4px;font-size:.8125rem;font-weight:400;color:var(--ink-soft)}
+.pv-flt .pv-f select,.pv-flt .pv-f input:not([type=checkbox]){width:100%;min-height:44px;font-size:16px}
+.pv-flt .pv-f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv-cols{max-height:196px;overflow:auto;padding:2px 10px;border:1px solid var(--line-s);border-radius:var(--r1);background:var(--surface)}
+.pv-flt .pv-cols label.pv-chk{display:flex;align-items:center;gap:10px;min-height:40px;margin:0;font-size:.875rem;font-weight:400;color:var(--ink)}
+.pv-cols .pv-col span{min-width:0;overflow-wrap:anywhere}
+.pv-cols .pv-col input:disabled+span{color:var(--ink-soft)}
+.pv-reset{width:100%;margin-top:2px}
+
+/* ---------- 2.151.0: Reihenfolge der Termine, Optionen und Listeneinträge (Griff in den Chips) ----------
+   Griff mind. 36×44 px. Ziehen per Pointer Events (touch-action:none nur am Griff), Bewegung über DOM-Verschieben statt transform (Firefox).
+   Rückmeldung über Umriss statt Farbe allein. Farben über --accent und transparente Violett-Töne → Hell und Dunkel ohne eigene Regel. */
+.date-chip .chip-grip{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:36px;min-height:44px;margin:-4px -4px -4px -8px;padding:0;border:0;border-radius:var(--r1);background:none;color:inherit;cursor:grab;touch-action:none;opacity:.72;font-size:inherit}
+.date-chip .chip-grip:hover{opacity:1;background:rgba(91,67,232,.12)}
+.date-chip .chip-grip:focus-visible{opacity:1;outline:3px solid var(--accent);outline-offset:-3px}
+.date-chip .chip-grip[aria-pressed="true"]{opacity:1;background:var(--accent);color:#fff}
+.date-chip.is-drag{position:relative;z-index:2;outline:2px solid var(--accent);outline-offset:1px;box-shadow:var(--sh-overlay)}
+.date-chip.is-picked{outline:2px dashed var(--accent);outline-offset:2px}
+.chip-sort.cs-picking .date-chip:not(.is-picked){cursor:pointer;box-shadow:inset 3px 0 0 rgba(91,67,232,.45)}
+.chip-sort.cs-picking .date-chip:not(.is-picked):hover{box-shadow:inset 3px 0 0 var(--accent)}
+body.cs-dragging,body.cs-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.cs-hint{margin:6px 0 0}
+@media (prefers-reduced-motion:no-preference){.date-chip .chip-grip{transition:background-color var(--dur1) ease,opacity var(--dur1) ease}}
+
+/* ---------- 2.151.0: Löschen in «Letzte Umfragen und Terminsuchen» (quadratischer Knopf mit Papierkorb) ----------
+   44×44 px, Symbol in Gefahrfarbe, Bedeutung zusätzlich über aria-label und title. Liegt wie «Aus Liste entfernen» über dem Karten-Link (z-index). */
+.acc-item .acc-del{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;color:var(--danger,#B4233A)}
+.acc-item .acc-del .tsi{width:20px;height:20px;vertical-align:0}
+.acc-item .acc-del:hover{background:#FBEAEC;border-color:#B4233A;color:#B4233A}
+.acc-item .acc-del:disabled,.acc-item .acc-del[aria-busy="true"]{opacity:.6;cursor:progress}
+.acc-item.acc-link .acc-del{position:relative;z-index:1}
+@media screen and (prefers-color-scheme:dark){html:not([data-theme="light"]) .acc-item .acc-del:hover{background:#3A1520;border-color:#FF9AAA;color:#FF9AAA}}
+html[data-theme="dark"] .acc-item .acc-del:hover{background:#3A1520;border-color:#FF9AAA;color:#FF9AAA}
+
+/* ---------- 2.152.0: Eigene Antwort in der Terminsuche (Hervorhebung, Knopf beim Namen, Hinweisfenster; Skript: termin.js ownShow) ----------
+   Farben nur über Variablen (--surface, --accent-t, --accent-tx, --line) → Hell und Dunkel ohne eigene Regel. Bedeutung nicht nur über Farbe: Rahmen und Knopf.
+   BROWSER-KOMPATIBILITAET: Abdunkelung über box-shadow, keine Filter und kein transform (Firefox). */
+.result-matrix tr.own-row>td:not(.fin-col):not(.best),.result-matrix.t-matrix .own-col:not(.fin-col):not(.best){background:var(--accent-t)}
+.result-matrix tr.own-row>td{box-shadow:inset 0 2px 0 var(--accent-tx),inset 0 -2px 0 var(--accent-tx)}
+.result-matrix tr.own-row>td:first-child{box-shadow:inset 0 2px 0 var(--accent-tx),inset 0 -2px 0 var(--accent-tx),inset 2px 0 0 var(--accent-tx)}
+.result-matrix tr.own-row>td:last-child{box-shadow:inset 0 2px 0 var(--accent-tx),inset 0 -2px 0 var(--accent-tx),inset -2px 0 0 var(--accent-tx)}
+.result-matrix.t-matrix .own-col{box-shadow:inset 2px 0 0 var(--accent-tx),inset -2px 0 0 var(--accent-tx)}
+.result-matrix.t-matrix thead .own-col{box-shadow:inset 2px 0 0 var(--accent-tx),inset -2px 0 0 var(--accent-tx),inset 0 2px 0 var(--accent-tx)}
+.result-matrix.t-matrix tbody tr:last-child>.own-col{box-shadow:inset 2px 0 0 var(--accent-tx),inset -2px 0 0 var(--accent-tx),inset 0 -2px 0 var(--accent-tx)}
+.result-matrix.t-matrix tbody tr:has(+ .t-actions)>.own-col{box-shadow:inset 2px 0 0 var(--accent-tx),inset -2px 0 0 var(--accent-tx),inset 0 -2px 0 var(--accent-tx)}
+.result-matrix .own-edit:not(.btn-accent):not(.btn-ghost):not(.btn-danger):not(.btn-wa).btn.btn-sm{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:220px;min-height:44px;margin:8px 0 2px;padding:6px 10px;border-color:var(--accent-tx);color:var(--accent-tx);font-size:.875rem;line-height:1.2;white-space:normal;text-align:center}
+.result-matrix.t-matrix .own-edit.btn.btn-sm:not(.btn-accent):not(.btn-ghost):not(.btn-danger):not(.btn-wa){margin-inline:auto;padding-inline:4px}
+.result-matrix.t-matrix .own-edit .tsi,.result-matrix.m-cmpx .own-edit .tsi{display:none}
+.result-matrix.m-cmpx .own-edit.btn.btn-sm:not(.btn-accent):not(.btn-ghost):not(.btn-danger):not(.btn-wa){padding-inline:2px;font-size:.8125rem}
+.own-edit span{overflow-wrap:normal;hyphens:manual}
+.own-edit .tsi,.own-dlg-edit .tsi{flex:none}
+/* Beim Ändern: Eingabezeile bzw. Eingabespalte umrandet */
+.result-matrix.own-editing tr.vote-entry-row>td{box-shadow:inset 0 2px 0 var(--accent-tx),inset 0 -2px 0 var(--accent-tx)}
+.result-matrix.own-editing .t-entry,.result-matrix.own-editing .t-entry-head{box-shadow:inset 2px 0 0 var(--accent-tx),inset -2px 0 0 var(--accent-tx)}
+/* Hinweisfenster: Dialog über der ganzen Seite, Ausschnitt (own-spot) lässt die eigene Antwort hell */
+dialog.own-dlg{position:fixed;inset:0;box-sizing:border-box;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:hidden}
+dialog.own-dlg::backdrop{background:none}
+.own-spot{position:fixed;box-sizing:border-box;border-radius:var(--r2);outline:3px solid #fff;box-shadow:0 0 0 200vmax rgba(26,23,48,.6);pointer-events:none}
+.own-card{position:fixed;left:0;right:0;box-sizing:border-box;display:flex;flex-direction:column;width:min(calc(100vw - 24px),480px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);margin:0 auto;border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);box-shadow:var(--sh-overlay)}
+.own-body{line-height:1.45;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px 0;font-size:1rem}
+.own-body p{margin:0}
+.own-h{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:1.25rem;line-height:1.3;color:var(--ink)}
+.own-h:focus{outline:none}
+.own-h .tsi{flex:none;color:var(--yes)}
+.own-sum{overflow-wrap:anywhere}
+.own-chg{margin:10px 0;padding:10px 14px;border-radius:var(--r2);background:var(--accent-t)}
+dialog.own-dlg .own-chg .own-dlg-edit:not(.btn-accent):not(.btn-ghost):not(.btn-danger):not(.btn-wa),dialog.own-dlg .own-chg .own-dlg-edit:not(.btn-accent):not(.btn-ghost):not(.btn-danger):not(.btn-wa):hover{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:8px 0;border:2px solid var(--accent-tx);color:var(--accent-tx)}
+.own-chg .own-time{font-size:.9375rem}
+.own-aft.warn{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;margin:0;padding:10px 14px;font-size:.9375rem;line-height:1.45}
+.own-aft>.tsi{flex:none;margin-top:3px}
+.own-aft>div{flex:1 1 0;min-width:0}
+.own-aft strong{display:block}
+.own-foot{flex:none;display:flex;padding:12px 18px 14px}
+.own-foot .btn{width:100%;min-height:48px}
+/* Seit 2.152.1: Firmenfarbe gilt auch für Markierung, Hinweisleiste und «Antwort ändern». Text = Firmenfarbe zur Hälfte mit der Textfarbe gemischt (lesbar auch bei hellen
+   Farben, hell und dunkel). BROWSER-KOMPATIBILITAET: ohne color-mix bleibt es violett. */
+@supports (color:color-mix(in srgb,red 50%,blue)){
+  html.tsu-branded #matrix .own-row,html.tsu-branded #matrix .own-col,html.tsu-branded #matrix.own-editing .vote-entry-row,html.tsu-branded #matrix.own-editing .t-entry,html.tsu-branded #matrix.own-editing .t-entry-head,html.tsu-branded #ownDlg,html.tsu-branded #undoBar{
+    --accent-tx:color-mix(in srgb,var(--accent) 45%,var(--ink));--accent-t:color-mix(in srgb,var(--accent) 12%,var(--surface));--accent-soft:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+}
+@media print{.own-edit,.undo-bar{display:none!important}}
